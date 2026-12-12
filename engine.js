@@ -59,6 +59,9 @@ class World{
     for(const [x,y,w,h,t] of level.blocks)this.rect(x,y,w,h,t)
     for(const [x,y,w,h] of level.wards)this.rect(x,y,w,h,1,this.ward)
     for(const [x,y,w,h] of level.gates)this.rect(x,y,w,h,GATE)
+    this.fulfilled=false
+    this.casts=[];this.charges={...level.charges};this.moves=0
+    if(level.lab)this.charges={wind:Infinity,sun:Infinity,gate:Infinity}
     this.lost=false
     this.effects=[];this.beams=[];this.found=new Set()
   }
@@ -72,6 +75,7 @@ class World{
   }
   snapshot(){
     return {a:this.a.slice(),life:this.life.slice(),flow:this.flow.slice(),seed:this.seed,time:this.time,
+      fulfilled:this.fulfilled,moves:this.moves,casts:this.casts.map(c=>({...c})),charges:{...this.charges},
       goals:this.goals.map(g=>({...g})),danger:this.danger.map(g=>({...g})),stage:this.stage,stock:{...this.stock},lost:this.lost}
   }
   restore(s){Object.assign(this,s);this.effects=[];this.beams=[]}
@@ -109,7 +113,9 @@ class World{
     a[j]=a[i];l[j]=l[i];f[j]=dir
     a[i]=b;l[i]=age;f[i]=d;this.visited[j]=1
   }
+  earn(t){if(t===this.level.contract)this.fulfilled=true}
   countReaction(i,reagent){
+    this.earn(reagent)
     const g=this.goals[this.stage]
     if(g?.reagent===reagent&&g.n<g.max&&Math.abs(i%W-g.x)<=g.w&&Math.floor(i/W)<=g.y&&Math.floor(i/W)>=g.y-g.h)g.n++
   }
@@ -128,13 +134,14 @@ class World{
       }
       if(t===FIRE||t===LAVA){
         if(b===MIST){this.hatch(j);return true}
-        if(b===NECTAR){this.create(j,AMBER);return true}
+        if(b===NECTAR){this.earn(NECTAR);this.create(j,AMBER);return true}
         if(fuel(b)){
           if(b===OIL)this.countReaction(j,OIL)
           this.set(j,FIRE,65+this.random()%52)
           if(t===FIRE)this.life[i]=Math.max(15,this.life[i])
         }else if(b===ICE||b===CRYSTAL||b===FROST||b===WATER){
           this.set(j,b===WATER?STEAM:WATER,b===WATER?500:0)
+          if(t===LAVA&&b===WATER)this.earn(LAVA)
           this.set(i,t===LAVA?GLASS:AIR);return true
         }else if(b===SAND)this.set(j,GLASS)
       }else if(t===WATER && b===VENT){
@@ -144,12 +151,13 @@ class World{
       }else if(t===STEAM&&(b===COLD||b===ICE)){
         this.set(i,WATER);return true
       }else if(t===FROST){
-        if(b===WATER||b===SKY){this.create(j,ICE,95);this.set(i,ICE,95);return true}
+        if(b===WATER||b===SKY){this.earn(FROST);this.create(j,ICE,95);this.set(i,ICE,95);return true}
         if(b===CLOUD){this.set(i,SNOW);this.create(j,SNOW);return true}
         if(b===STEAM){this.create(j,SNOW);this.set(i,SNOW);return true}
         if(b===MIST){this.create(j,CLOUD);this.set(i,AIR);return true}
       }else if(t===MIST){
         if(b===WATER||b===SAND){
+          if(b===SAND)this.earn(MIST)
           const result=b===WATER?SKY:DUST
           this.create(j,result,145);this.set(i,result,145);return true
         }
@@ -157,7 +165,7 @@ class World{
         if(b===FROST){this.create(i,CLOUD);this.set(j,AIR);return true}
       }else if(t===SPORE&&(b===WATER||b===NECTAR||b===WET)){
         if(b!==WET)this.set(j,VINE)
-        this.create(i,VINE,b===NECTAR?100:68)
+        this.earn(SPORE);this.create(i,VINE,b===NECTAR?100:68)
         return true
       }else if(t===ACID && (soluble(b)||b===WATER||b===COPPER||b===AMBER||b===IRON||b===WET)){
         if(b===GLASS)this.countReaction(j,ACID)
@@ -229,6 +237,7 @@ class World{
     if(this.won||this.lost)return
     const l=this.level,a=this.a,v=this.visited
     this.time++;v.fill(0)
+    if(this.casts.length)this.magicStep()
     this.fields()
     for(const s of l.sources){
       if(this.stage<(s.start||0)||this.stage>=(s.until??Infinity))continue

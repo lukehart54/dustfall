@@ -14,6 +14,26 @@ D.experiment=function(w,product){
  }
  const mist=(x,y,width)=>box(x,y,width,4,MIST,225)
  switch(product){
+ case 'tempest':
+   w.cast('wind',97,109,254,87)
+   box(124,51,5,3,SPARK,75);box(225,74,6,52,COPPER)
+   box(225,124,78,4,COPPER);box(303,73,6,77,WOOD)
+   break
+ case 'stargate':case 'snowgate':
+   w.cast('gate',125,117,268,94)
+   box(168,45,6,115,STONE)
+   box(108,59,35,4,CLOUD)
+   if(product==='stargate'){mist(119,136,12);box(206,43,115,4,STONE)}
+   else box(119,94,13,3,FROST)
+   break
+ case 'solar':
+   for(let x=127;x<=184;x+=19){
+     box(x,106,2,65,VINE)
+     box(x-2,102,6,4,BLOOM)
+   }
+   box(239,70,7,75,WOOD);box(246,70,56,6,WOOD)
+   w.cast('sun',147,87)
+   break
  case ICE:
    pool(WATER);box(194,57,12,3,FROST);break
  case SNOW:

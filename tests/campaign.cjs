@@ -43,6 +43,16 @@ async function run(){
    console.log('Next',id,await label('modalTitle'))
    if(!id)return
    assert.match(await label('modalTitle'),/Choose (an element|a relic)/)
+   if(id===3&&process.env.SHARDS){
+     assert.equal(await p.locator('#redraw').isEnabled(),true)
+     const relics=await p.locator('.boon').allTextContents()
+     await shot('relics')
+     await click('#redraw')
+     assert.equal(await p.locator('#redraw').isEnabled(),false)
+     assert((await p.locator('.boon').allTextContents()).every(r=>!relics.includes(r)))
+     await p.reload()
+     assert.equal(await p.locator('#redraw').isEnabled(),false)
+   }
    await click('#choice0');await click('#path'+id)
    await click('#pause')
    console.log('Room',await label('title'))
@@ -50,10 +60,26 @@ async function run(){
  }
  try{
    await p.goto(url)
+   await click('#playRun')
    await click('#pause')
    await stroke(1,140,97,266,129)
    await wait();await arrive(2)
+   if(process.env.SHARDS){
+     assert.equal(await label('contract'),'Boil by spark')
+     await stroke(3,44,69,53,69);await stroke(5,46,65,51,65);await wait(20)
+     assert.equal(await label('contract'),'Shard secured')
+     await click('#undo')
+     assert.equal(await label('contract'),'Boil by spark')
+     await stroke(5,46,65,51,65);await wait(20)
+   }
    await fire(199,85);await sand(210,87);await arrive(3)
+   if(process.env.SHARDS){
+     assert.equal(await p.locator('.spell').count(),1)
+     await stroke('q',122,75,175,62)
+     assert.equal(await p.textContent('.spell b'),'0')
+     await click('#undo')
+     assert.equal(await p.textContent('.spell b'),'1')
+   }
    await stroke(1,125,100,226,133);await wait();await arrive(5)
    await stroke(1,100,81,163,127);await wait(520)
    await stroke(1,101,60,263,120,1);await wait();await arrive(8)

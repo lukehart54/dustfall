@@ -4,6 +4,8 @@
 
 ## Playing
 
+Select **Begin descent** to start the campaign. The first dotted line shows where to draw a stone bridge. Select the Dustfall logo in a chamber to return to the main menu. On the title screen, the five diamonds change the material in the hourglass.
+
 Draw materials directly into the cavern. The gold arrow points to the active altar. The objective counts particles arriving there. Each solved altar opens a gate or activates the next part of the room. You can pause while drawing.
 
 | Action | Control |
@@ -18,22 +20,45 @@ Draw materials directly into the cavern. The gold arrow points to the active alt
 | Change simulation speed | Tab |
 | Undo a stroke or reset | Z or R |
 | Hint, Codex, Map | H, C, M |
-| Element Lab, master trials | L, T |
+| Select or cycle powers, cancel aiming | Q, Esc |
+| Element Lab, master trials, Daily Drift | L, T, D |
 | Settings | Esc |
 
-On touchscreens, use the on-screen buttons. Turn on **Straight stone lines** in Settings for precision. Landscape gives more space to draw.
+On touchscreens, a magnifier follows your finger as you draw. The on-screen buttons cover the keyboard actions. Turn on **Straight stone lines** in Settings for precision. Landscape gives more space to draw.
 
 ## The descent
 
 Choose paths through eight chambers in three regions. Run seeds shuffle the paths, drafts and relics. There are 14 regular layouts and six optional master trials. Pick three elements from a pool of 15 throughout your run. Later basins ask for reactions that depend on your choices.
 
-Starting at the third chamber, one path leads to a master trial. Each trial lends you a fixed kit, so a particular draft is never required. Get your own belt and relics back after the room. You can also open [Trials](https://lukehart54.github.io/dustfall/#trials) to practice without losing hearts or changing your run.
+After the first room, an optional task offers a shard for using your draft. Complete the reaction and solve the room to bank it. Spend one shard to reroll your choices or two for a heart. Master trials in the campaign grant a shard for clearing them.
+
+Every other room offers a choice of relics. Each includes an active power with one charge per regular chamber. Repeated picks add charges. Pick a glowing button in the lower left, then aim in the cavern. The simulation pauses as you aim. Undo restores the charge. All three powers are unlimited in the Lab.
+
+| Power | Cast | Interaction to try |
+| --- | --- | --- |
+| Slipstream | Drag from loose matter toward a destination to carry it along the arrow. | Drop Spark into the wind to send a bolt toward a copper wire. |
+| Sunburst | Tap for an expanding wave of heat that reaches into wards. | Hit a Bloom to launch a flock of phoenixes. |
+| Waygate | Drag from a stream to open air to connect two places across rock. | Feed Frost to the entrance to turn water into snow. Feed Aether to lift water or sand instead. |
+
+Starting at the third chamber, one path leads to a master trial. Each trial lends you a fixed kit without relic powers, so a particular draft is never required. Get your own belt and relics back after the room. You can also open [Trials](https://lukehart54.github.io/dustfall/#trials) to practice without losing hearts or changing your run.
 
 Purple wards block the brush. Moving particles can cross them. Every filled red thorn meter takes a heart. You can undo or reset freely before it fills. Lose the last heart and the run ends.
 
+## Daily Drift
+
+[Play today’s three rooms](https://lukehart54.github.io/dustfall/#daily). The shared card resets at midnight UTC. Nine room designs rotate through 27 combinations, with shifts and reflections. Each room provides a power, a fixed set of materials and a target stroke count. Place materials or use a power to spend a stroke.
+
+Earn a star for each of the following in every room.
+
+- Solve the room.
+- Use no more strokes than the target.
+- Solve without opening a hint.
+
+Undo is free. Replay to improve your best result. Finish all three to extend your streak. **Share result** copies the stars, strokes and a link without revealing a solution. The daily card has its own save and leaves the campaign untouched.
+
 ## The Lab
 
-Open the [Lab](https://lukehart54.github.io/dustfall/#lab) to try all 35 tools. Switch shelves above the belt. Use **Mixes** or [Codex → Reactions](https://lukehart54.github.io/dustfall/#mixes) for 19 live examples. Select **Watch** and the game builds a working setup. Pause and edit it, or undo to restore your previous Lab board.
+Open the [Lab](https://lukehart54.github.io/dustfall/#lab) to try all 35 tools. Switch shelves above the belt. Use **Mixes** or [Codex → Reactions](https://lukehart54.github.io/dustfall/#mixes) for 23 live examples. Select **Watch** and the game builds a working setup. Pause and edit it, or undo to restore your previous Lab board.
 
 - **Basics** has stone, sand, water, fire, timber, ice and oil.
 - **Sky** has frost, aether, snow, cloud, gale, spark and rime.
@@ -43,7 +68,7 @@ Open the [Lab](https://lukehart54.github.io/dustfall/#lab) to try all 35 tools. 
 
 Try Spore on a pond, then see how it changes when it meets Aether or Frost instead. Test an electrical circuit with a break in the copper and find a liquid that will carry the spark. Use mirrors to turn a sunray and see how the three colors leaving a prism affect water.
 
-Settings offers a new run with a daily seed. The active run, discoveries and records are stored in the browser. Keep using the same file path and browser profile to resume. Moving the standalone file or switching editions can start a separate save. The Lab and practice boards are temporary.
+Settings also offers a date-seeded version of the full campaign. Starting it replaces your campaign. Daily Drift is separate. The active run, discoveries and records are stored in the browser. Keep using the same file path and browser profile to resume. Moving the standalone file or switching editions can start a separate save. The Lab and practice boards are temporary.
 
 ## Development
 
@@ -53,10 +78,13 @@ The source uses Canvas 2D, Web Audio and plain JavaScript. The simulation has a 
 - `node tests/routes.cjs` replays 14 regular rooms. Set the environment variable `SEEDS` to 15 to cover all draft choices.
 - `node tests/trials.cjs` replays all six advanced rooms with their exact kits. It accepts the same `SEEDS` variable.
 - `node tests/alchemy.cjs` exercises the live reactions, field effects, drafts and rewind behavior.
+- `node tests/powers.cjs` checks all 15 shard tasks, charge limits, wards, power duration and collisions.
+- `node tests/daily.cjs` replays nine daily layouts and verifies the 27-day cycle. Use `SEEDS=27` for a longer simulation test.
+- `node tests/drift.cjs` plays a full daily card in Chrome, checks a nine-star result, verifies save isolation and tests copying the result.
 - `node tests/browser.cjs` checks the portable edition in Chrome.
-- `node tests/campaign.cjs` plays all eight depths in the source edition.
+- `node tests/campaign.cjs` plays all eight depths in the source edition. Set both `RUN_SEED` and `SHARDS` to 1 to also test the shard economy and power rewind.
 - `node tests/lab.cjs` checks the Lab, discovery journal, practice rooms, return to run and migration of older saves.
 
-The three browser checks require Playwright on the Node module path and an installed Chrome browser. Neither is a dependency for players.
+The four browser checks require Playwright on the Node module path and an installed Chrome browser. Neither is a dependency for players.
 
 The backgrounds are original generated artwork. See [the art prompts](assets/art.md). The interface, sprites and moving scenery are drawn in code. Jersey 10 and IBM Plex Mono are included under their respective open font licenses in `assets/fonts`.

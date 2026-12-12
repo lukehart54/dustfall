@@ -8,9 +8,28 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<section id="home" hidden aria-label="Dustfall home">
+  <canvas id="orrery" aria-hidden="true"></canvas>
+  <div id="skyTools">
+    <button id="homeAudio" class="bare" aria-label="Toggle sound"></button>
+    <button id="homeHelp" class="bare" aria-label="How to play"></button>
+  </div>
+  <div id="menu">
+    <div id="wordmark" role="img" aria-label="Dustfall"></div>
+    <div id="tagline" class="eyebrow ornate">An elemental puzzle roguelike</div>
+    <button id="playRun" class="entry"></button>
+    <button id="playDaily" class="entry"></button>
+    <div class="menuPair">
+      <button id="playLab"></button>
+      <button id="playTrials"></button>
+    </div>
+    <div id="records"></div>
+  </div>
+  <div id="dial" aria-label="Change hourglass material"></div>
+</section>
 <main id="game">
   <header>
-    <div id="brand" aria-label="Dustfall" role="img"></div>
+    <button id="brand" data-tip="Return to the main menu" aria-label="Home"></button>
     <div id="location">
       <div class="eyebrow ornate" id="depth">Chamber 01 / 08</div>
       <h1 id="title">The First Spring</h1>
@@ -18,6 +37,7 @@
     <nav>
       <div id="hearts" data-tip="Hearts left in this run" role="img"></div>
       <i class="split"></i>
+      <button id="daily" class="bare" data-tip="Daily Drift [D]" aria-label="Daily Drift"></button>
       <button id="lab" class="bare" data-tip="Element lab [L]" aria-label="Element lab"></button>
       <button id="trials" class="bare" data-tip="Master trials [T]" aria-label="Master trials"></button>
       <button id="map" class="bare" data-tip="Run map [M]"></button>
@@ -27,6 +47,7 @@
   </header>
   <section id="scene" class="grove" aria-label="Chamber">
     <canvas id="field" width="800" height="360" aria-label="Particle simulation. Select an element, then draw in the chamber."></canvas>
+    <canvas id="loupe" width="100" height="100" hidden aria-hidden="true"></canvas>
     <div id="objective" class="plate">
       <div class="eyebrow" id="objLabel"></div>
       <div id="goal"></div>
@@ -45,6 +66,10 @@
         <button id="reset" data-tip="Reset chamber [R]" aria-label="Reset chamber"></button>
       </div>
     </div>
+    <div id="powers" hidden></div>
+    <button id="contract" hidden></button>
+    <div id="dailyHud" hidden></div>
+    <div id="coach" hidden></div>
     <div id="status" hidden>Paused</div>
     <div id="notice" role="status"></div>
   </section>
@@ -73,10 +98,13 @@
 <div id="tip" role="tooltip" hidden></div>
 <script src="engine.js"></script>
 <script src="alchemy.js"></script>
+<script src="powers.js"></script>
 <script src="chambers.js"></script>
+<script src="daily.js"></script>
 <script src="experiments.js"></script>
 <script src="sprites.js"></script>
 <script src="scene.js"></script>
+<script src="sanctuary.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

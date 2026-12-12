@@ -74,9 +74,20 @@ function rgba(s){return (Number.parseInt(s.slice(6)||'ff',16)<<24)+(Number.parse
 for(const k in palettes)palettes[k]=palettes[k].split(' ').map(rgba)
 const noise=new Uint8Array(N),rand=rng(79022)
 for(let i=0;i<N;i++)noise[i]=Math.floor(rand()*250)
+// Accumulate light in coarse cells. A full river of lava costs the same
+// number of drawing passes as a single ember.
+const glow=make(80,36),gc=glow.getContext('2d'),glowMap=gc.createImageData(80,36)
+const emission={
+ [LAVA]:[24,6,1],[FIRE]:[16,4,0],[D.EMBER]:[15,2,0],[D.SPARK]:[31,27,9],
+ [D.PHOENIX]:[47,13,8],[D.SKY]:[10,1,11],[D.DUST]:[13,9,1],[MIST]:[8,1,7],
+ [D.CRYSTAL]:[1,7,10],[D.BLOOM]:[17,3,6],[FROST]:[2,5,8],[D.POLLEN]:[13,8,2]
+}
 function drawMatter(w){
  const a=w.a,k=w.time>>2
  px.fill(0)
+ const lit=glowMap.data
+ let luminous=false
+ lit.fill(0)
  for(let i=0;i<N;i++){
    const t=a[i]
    if(t<2){
@@ -96,6 +107,11 @@ function drawMatter(w){
    const n=noise[i],above=a[i-W]===t
    let b=n%4
    const age=w.life[i]
+   const hue=age&&(t===D.COPPER||t===D.IRON||t===D.BRINE)?emission[D.SPARK]:emission[t]
+   if(hue){
+     const u=4*((i%W/5|0)+80*(i/(5*W)|0))
+     lit[u]+=hue[0];lit[u+1]+=hue[1];lit[u+2]+=hue[2];lit[u+3]=255;luminous=true
+   }
    if(age&&(t===D.COPPER||t===D.BRINE||t===D.IRON)){
      px[i]=age>16?0xfffdffff:age>8?0xff76ffff:0xff27ddff;continue
    }
@@ -125,6 +141,13 @@ function drawMatter(w){
    px[i]=palettes[t][b]
  }
  pg.putImageData(img,0,0);c.drawImage(particles,0,0,width,height)
+ if(luminous){
+   gc.putImageData(glowMap,0,0)
+   c.save();c.imageSmoothingEnabled=true;c.globalCompositeOperation='lighter'
+   c.globalAlpha=.17
+   for(const [x,y] of [[0,0],[-6,0],[6,0],[0,-6],[0,6]])c.drawImage(glow,x,y,width,height)
+   c.restore()
+ }
 }
 // Render only immovable rock to this layer. Moss follows the simulation's exact top contour.
 function terrain(world,realm){
@@ -406,7 +429,96 @@ function magic(w,t){
  }
  c.restore()
 }
-function draw(ctx,w,t,brush){
+function spell(s,t,preview=false){
+ const p=D.powers[s.kind],age=p.duration-s.left,col=s.error?'#ff8273':p.color
+ const x=2*s.x+1,y=2*s.y+1,u=2*s.u+1,v=2*s.v+1
+ const dist=Math.max(1,Math.hypot(u-x,v-y)),dx=(u-x)/dist,dy=(v-y)/dist
+ const alpha=preview?.86:Math.min(1,s.left/30)
+ c.save();c.globalAlpha=alpha
+ function ring(a,b,r,color,dashed=false){
+   c.save();c.strokeStyle=color;c.lineWidth=1.4
+   if(dashed){c.setLineDash([4,5]);c.lineDashOffset=-t*14}
+   c.beginPath();c.arc(rnd(a),rnd(b),r,0,Math.PI*2);c.stroke();c.restore()
+ }
+ if(preview)star(x,y,5,col)
+ if(s.kind==='sun'){
+   const r=preview?92:Math.min(92,age*4)
+   light(x,y,r+14,'#ff6921',preview?.18:.5)
+   ring(x,y,r,col,preview)
+   if(!preview)ring(x,y,r*.89,'#fff5bc')
+   for(let n=0;n<42;n++){
+     const a=n*2.4,m=r*(preview?1:.71+.4*((n*7)%23)/23)
+     const px=x+Math.sin(a)*m,py=y+Math.cos(a)*m
+     if(n%4===0)star(px,py,3,'#fff3a3')
+     else rect(px,py,2,2,col)
+   }
+ }else{
+   if(s.kind==='wind'){
+     for(const sign of [-1,1])line(x-dy*22*sign,y+dx*22*sign,u-dy*22*sign,v+dx*22*sign,col+'68')
+     for(let j=0;j<42;j++){
+       const f=(j*.618+t*.73)%1,m=19*Math.sin(t*4+j*52)
+       const a=x+f*dx*dist-dy*m,b=y+f*dy*dist+dx*m
+       line(a,b,a+dx*8,b+dy*8,j%4===0?'#d5fffd':col+'8c')
+     }
+     light(x,y,42,col,.31);diamond(x,y,10,col,2)
+     if(s.bolt&&s.end){
+       c.save();c.globalAlpha=s.bolt/24
+       const ax=s.origin.x*2,ay=s.origin.y*2,bx=s.end.x*2,by=s.end.y*2
+       let a=ax,b=ay
+       for(let j=1;j<=21;j++){
+         const k=j===21?0:Math.sin(j*925+Math.floor(t*22))*6
+         const u=ax+(bx-ax)*j/21-dy*k,v=ay+(by-ay)*j/21+dx*k
+         line(a-2,b-2,u-2,v-2,'#c599ff77',5);line(a,b,u,v,'#fffebc',2)
+         if(j%3===1)star(u,v,3,'#ffffff')
+         a=u;b=v
+       }
+       light(bx,by,45,'#fff995',.85);c.restore()
+     }
+   }else{
+     for(const [a,b,color] of [[x,y,'#72f7ff'],[u,v,colors[s.infusion]||'#ff99f5']]){
+       light(a,b,43,color,.47)
+       ring(a,b,14,color);ring(a,b,18,color,true)
+       for(let j=0;j<14;j++){
+         const angle=t*(a===x?-3:3)+j*.45
+         star(a+Math.sin(angle)*16,b+Math.cos(angle)*16,j%4?1:3,j%2?color:'#fff8de')
+       }
+     }
+   }
+   if(s.infusion)sprite(s.infusion,u,v-20,16)
+   if(preview){
+     c.save();c.strokeStyle=col;c.lineWidth=2;c.setLineDash([5,6]);c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();c.restore()
+   }
+   const f=preview?1:.62,ex=x+(u-x)*f,ey=y+(v-y)*f
+   for(const sign of [-1,1])line(ex,ey,ex-11*dx+7*dy*sign,ey-11*dy-7*dx*sign,col,2)
+ }
+ c.restore()
+}
+function bridgeGuide(t){
+ const p=t*0.32%1,f=Math.min(1,p*1.55),x=280+f*252,y=193+f*65
+ c.save();c.globalAlpha=.77+.15*Math.sin(t*4)
+ c.setLineDash([4,7]);c.lineDashOffset=-t*6
+ c.lineWidth=2;c.strokeStyle='#ffdf94'
+ c.beginPath();c.moveTo(280,193);c.lineTo(532,258);c.stroke();c.setLineDash([])
+ for(const [a,b] of [[280,193],[532,258]]){
+   diamond(a,b,6,'#2d1b11',3);diamond(a,b,6,'#fff1b7',1)
+ }
+ light(x,y,18,'#ffc544',.68);star(x,y,4,'#fffbe3')
+ c.restore()
+}
+function celebration(w,t){
+ const g=w.goals.at(-1);if(!g)return
+ const dt=t-w.cleared
+ if(!(dt>=0&&dt<1.2))return
+ const x=g.x*2,y=g.y*2-12
+ c.save();c.globalAlpha=Math.max(0,1-dt*.9)
+ light(x,y,80+60*dt,'#ffc04d',.42)
+ for(let i=0;i<75;i++){
+   const a=2.4*i,d=(80+(i%17)*12)*dt
+   star(x+Math.cos(a)*d,y+Math.sin(a)*d-155*dt+190*dt*dt,i%4===0?3:1,i%2?'#ffda75':colors[g.t])
+ }
+ c.restore()
+}
+function draw(ctx,w,t,brush,preview,guide){
  c=ctx;c.imageSmoothingEnabled=false;c.clearRect(0,0,width,height)
  for(const [x0,y0,k,p] of motes){
    const x=x0+Math.sin(t*.55+p*43)*9,y=(y0-t*(2+k*6)%height+height)%height
@@ -461,6 +573,10 @@ function draw(ctx,w,t,brush){
    sprite(4,x,y-15,12);line(x-6,y-14,x+6,y-27,'#ff4543',2)
  }
  for(let i=0;i<w.goals.length;i++)target(w.goals[i],t,i===w.stage,i<w.stage)
+ for(const s of w.casts)spell(s,t)
+ if(preview)spell(preview,t,true)
+ if(guide)bridgeGuide(t)
+ if(w.won)celebration(w,t)
  if(brush){
    const {x,y,r,type}=brush,blocked=w.ward[x+y*W]
    if(brush.anchor){

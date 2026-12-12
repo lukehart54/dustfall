@@ -11,6 +11,7 @@ async function browserTest(){
  page.on('pageerror',e=>{console.error(e);errors.push(e)})
  page.on('console',m=>{if(m.type()==='error')console.log(m.text())})
  await go()
+ await page.locator('#playRun').click({timeout:2200})
  await page.waitForTimeout(500)
  const shot=async name=>page.screenshot({path:(process.env.TEMP||'/tmp')+'/'+name+'.png'})
  await shot('dustfall')

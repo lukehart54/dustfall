@@ -83,7 +83,7 @@ P.pulse=function(i){
      l[j]=22;this.visited[j]=1
      if(b===COPPER)this.flash(j,COPPER)
    }else if(fuel(b))this.ignite(j)
-   else if(b===WATER)this.set(j,STEAM,510)
+   else if(b===WATER){this.earn(SPARK);this.set(j,STEAM,510)}
    else if(b===CLOUD&&!l[j]){l[j]=145;this.flash(j,SPARK)}
    else if(b===MIST)this.hatch(j)
  }
@@ -96,7 +96,7 @@ P.grow=function(i,stem=VINE){
  l[i]=0
  const j=i+(down?W:-W)+d
  if(!inside(j))return
- if(age===1||a[j]&&a[j]!==WATER&&a[j]!==POLLEN&&a[j]!==MIST){
+ if(age===1||a[j]&&a[j]!==WATER&&a[j]!==POLLEN&&a[j]!==MIST&&a[j]!==SPORE){
    if(stem===CRYSTAL){this.flash(i,CRYSTAL);return}
    if(!a[i-1]||!a[i+1]){
      for(const k of [i,i-1,i+1,i-W,i+W])if(k===i||!a[k])this.set(k,BLOOM)
@@ -154,6 +154,7 @@ P.special=function(i,t){
      l[i]--
    }
    if((this.time+i*7)%(age?6:24)===0&&!a[i+W]){
+     this.earn(CLOUD)
      const storm=age&&age%18<7
      this.set(i+W,storm?SPARK:WATER,storm?76:0)
    }
@@ -164,7 +165,10 @@ P.special=function(i,t){
    if(!age&&(liquid(b)||b===SAND||b===SALT||b===SNOW||b===IRON)){
      l[i]=b;this.flash(i,ECHO)
    }
-   if(age&&(this.time+i)%5===0&&!a[i+W])this.set(i+W,age,age===SAND?1:0)
+   if(age&&(this.time+i)%5===0&&!a[i+W]){
+     if(age===SAND)this.earn(ECHO)
+     this.set(i+W,age,age===SAND?1:0)
+   }
    return true
  }
  if(t===SPARK||conductor(t)){
@@ -183,7 +187,7 @@ P.special=function(i,t){
    for(const d of neighbors){
      const b=a[i+d]
      if(b===WATER||b===ICE||b===SNOW){
-       this.create(i+d,BRINE);this.set(i,BRINE);return true
+       this.earn(SALT);this.create(i+d,BRINE);this.set(i,BRINE);return true
      }
    }
    return false
@@ -193,7 +197,7 @@ P.special=function(i,t){
      const b=a[i+d]
      if(t===SPONGE&&(b===WATER||b===WET)){
        if(b===WATER)this.set(i+d,AIR)
-       this.create(i,WET);return true
+       this.earn(SPONGE);this.create(i,WET);return true
      }
      if(t===WET&&hot(b)){
        this.set(i,STEAM,520);return true
@@ -204,14 +208,14 @@ P.special=function(i,t){
  if(t===NECTAR||t===POLLEN||t===SNOW||t===EMBER){
    for(const d of neighbors){
      const j=i+d,b=a[j]
-     if(t===POLLEN&&b===WATER){this.create(j,NECTAR);this.set(i,NECTAR);return true}
+     if(t===POLLEN&&b===WATER){this.earn(POLLEN);this.create(j,NECTAR);this.set(i,NECTAR);return true}
      if(t===NECTAR&&b===VINE){this.create(j,BLOOM);this.set(i,BLOOM);return true}
-     if(t===NECTAR&&hot(b)){this.create(i,AMBER);return true}
-     if(t===SNOW&&hot(b)){this.set(i,WATER);return true}
+     if(t===NECTAR&&hot(b)){this.earn(NECTAR);this.create(i,AMBER);return true}
+     if(t===SNOW&&hot(b)){this.earn(SNOW);this.set(i,WATER);return true}
      if(t===EMBER){
        if(fuel(b))this.ignite(j)
        if(b===ICE)this.set(j,WATER)
-       if(b===WATER){this.set(j,STEAM,520);if(++l[i]===6){this.set(i,AIR);return true}}
+       if(b===WATER){this.earn(EMBER);this.set(j,STEAM,520);if(++l[i]===6){this.set(i,AIR);return true}}
      }
    }
    if(t===POLLEN||t===SNOW){

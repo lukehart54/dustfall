@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict')
 require('../engine.js')
 require('../alchemy.js')
+require('../powers.js')
 require('../chambers.js')
 require('../experiments.js')
 const D=globalThis.Dust
