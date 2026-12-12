@@ -40,6 +40,34 @@ const palettes={
   [SPORE]:'577617 7cae1c 79e337 96ff42 f6ff6b',
   [VINE]:'116234 298f39 31ae42 6fe955 aaf76f',
   [MIST]:'ed4fc39a ff6add97 ef82e59a fba3e897 ffd0eeab',
+  [D.SALT]:'ab9fa0 ecc897 fff3bb ffffff fff4d9',
+  [D.BRINE]:'087768 00a393 28d598 57ebbe 92ffe5',
+  [D.SNOW]:'94bcf2 b7dcff caefff e0fcff ffffff',
+  [D.SKY]:'af33cf dd55e9 f990fb ffa7eb ffdaf2',
+  [D.DUST]:'db843f fcc455 e9f168 fff7ac ffffff',
+  [D.CLOUD]:'475589 676ea5 8793c6 9eaee1 e4eaff',
+  [D.GALE]:'168778 2dbb99 5be8bc 86fae2 cdffff',
+  [D.SPARK]:'ff8132 ffb337 ffd93d fff690 ffffff',
+  [D.COPPER]:'823328 b94f2d f28e49 d26a38 ffb36d',
+  [D.WET]:'0c6e98 12a9c1 22dacf 62efe3 a5faff',
+  [D.MAGNET]:'75123e cf2448 ea415b ff6e77 ffb893',
+  [D.IRON]:'39344b 545971 687997 a9b8c8 eaf6ff',
+  [D.VOID]:'100629 1f0f37 332255 7534af b17af1',
+  [D.SIEVE]:'375761 526962 819e96 b8cac0 d8fff5',
+  [D.ECHO]:'502691 7142ba 9461de ce86fd ffa9ff',
+  [D.SPRING]:'115ba6 227ec5 24c9ff 68e7ff e2ffff',
+  [D.RAY]:'be7824 ffae37 ffd664 fff097 ffffff',
+  [D.MIRROR]:'46769a 5eafe7 75daff b4f5ff ffffff',
+  [D.PRISM]:'fb84a1 ffe28b 59ffaf 7fdbff e4a2ff',
+  [D.SPONGE]:'a05c26 eb9735 e7b842 feca6b fff2a9',
+  [D.NECTAR]:'b03c20 dc671c f48f18 ffb534 ffe18a',
+  [D.POLLEN]:'f0b732 ffc12f ffe679 fff187 fffaaa',
+  [D.BLOOM]:'ba2664 e83d83 f86a91 ffb0ba ffea88',
+  [D.EMBER]:'961d2f b92a29 fb5127 ff9431 ffe58c',
+  [D.AMBER]:'aa5022 ce762a f79f1e ffc442 ffdf6b',
+  [D.PHOENIX]:'c63360 ea5672 ff8944 fff15e ffffea',
+  [D.SKYSEED]:'ce3a98 f577db ffc8f4 fc8de0 fff5fc',
+  [D.CRYSTAL]:'1995b9 3be2d9 73fafa a5ffff deffff',
   [LAVA]:'9d1a0d d92415 f94810 ff8c28 ffe452'
 }
 function rgba(s){return (Number.parseInt(s.slice(6)||'ff',16)<<24)+(Number.parseInt(s.slice(4,6),16)<<16)+(Number.parseInt(s.slice(2,4),16)<<8)+Number.parseInt(s.slice(0,2),16)}
@@ -67,6 +95,10 @@ function drawMatter(w){
    }
    const n=noise[i],above=a[i-W]===t
    let b=n%4
+   const age=w.life[i]
+   if(age&&(t===D.COPPER||t===D.BRINE||t===D.IRON)){
+     px[i]=age>16?0xfffdffff:age>8?0xff76ffff:0xff27ddff;continue
+   }
    if(t===WATER){
      if(!above&&a[i-2*W]!==WATER&&a[i+W]!==0){px[i]=n%4===0?0xffffffff:0xfffff48a;continue}
      if(!a[i+W]&&(!above||a[i+W*2]===WATER)){
@@ -84,6 +116,11 @@ function drawMatter(w){
    else if(t===ICE)b=!above||a[i-1]!==ICE||n%7===0?4:(i+Math.floor(i/W))%10<3?2:1
    else if(t===VENT||t===LAVA||t===FIRE||t===MIST||t===STEAM)b=(n+k)%5
    else if(t===GATE)b=i%4===0?1:(n+k)%3+2
+   else if(t===D.MIRROR)b=(i+(i/W|0))%3?4:1
+   else if(t===D.SIEVE)b=i%3?4:0
+   else if(t===D.COPPER)b=!above?4:a[i+W]!==t?0:i%8?2:1
+   else if(t===D.PRISM||t===D.DUST||t===D.SKY||t===D.SPARK||t===D.EMBER||t===D.PHOENIX||t===D.ECHO)b=(n+k)%5
+   else if(t===D.BLOOM)b=(n+(k>>2))%5
    else if(!above)b=4
    px[i]=palettes[t][b]
  }
@@ -314,6 +351,61 @@ function mage(x,y,t){
  light(x+10,y-14,19,'#ff7c13',.65);star(x+10,y-14,2,'#ffefa1')
 }
 const motes=Array.from({length:125},()=>[rand()*width,rand()*height,rand(),rand()])
+function magic(w,t){
+ const a=w.a
+ for(const [u,v,k] of w.beams){
+   const x=u%W*2+1,y=(u/W|0)*2+1,dx=(v%W-u%W)*2,dy=((v/W|0)-(u/W|0))*2
+   const col=colors[k],wind=k===D.GALE,water=k===D.SPRING
+   const x0=Math.min(x,x+dx),y0=Math.min(y,y+dy),ww=Math.abs(dx)+1,hh=Math.abs(dy)+1
+   if(!wind){
+     c.save();c.globalCompositeOperation='lighter'
+     rect(x0-4,y0-4,ww+8,hh+8,col+'19');rect(x0-2,y0-2,ww+4,hh+4,col+'48')
+     rect(x0-1,y0-1,ww+2,hh+2,col+'88');rect(x0,y0,ww,hh,water?'#87daff':'#fff5dc')
+     c.restore()
+     light(x+dx,y+dy,21,col,.5);star(x+dx,y+dy,3,col)
+   }
+   for(let n=0;n<(wind?16:6);n++){
+     const p=(n*.729+t*(wind?.85:.55))%1
+     const r=(wind?10:3)*Math.sin(n*7+t*4)
+     rect(x+p*dx+(dy?r:0),y+p*dy+(dx?r:0),wind?8:2,2,col+'dd')
+   }
+ }
+ for(const k of D.nodes)for(let i=a.indexOf(k);i!==-1;i=a.indexOf(k,i+1)){
+   const x=i%W*2+1,y=(i/W|0)*2+1,col=colors[k]
+   light(x,y,25,col,.42);diamond(x,y,10,'#091322',2);diamond(x,y,9,col)
+   sprite(k,x,y+6,13)
+   if(k===D.MAGNET||k===D.VOID)for(let h=0;h<8;h++){
+     const p=(h*.13+t*.36)%1,r=13+48*(1-p),z=h*4.71+t
+     rect(x+r*Math.cos(z),y+r*Math.sin(z),2,2,col+'ab')
+   }
+ }
+ // Draw a few moving silhouettes on top of each flock, independent of the
+ // cosmetic spark limit so a dense collision still reads as one bird.
+ let drawn=0,last=-100
+ for(let i=a.indexOf(D.PHOENIX);i>=0&&drawn<14;i=a.indexOf(D.PHOENIX,i+1)){
+   if(i-last<12||a[i-W]===D.PHOENIX)continue
+   const x=i%W*2,y=(i/W|0)*2
+   light(x,y,28,'#ff4c65',.55);sprite(D.PHOENIX,x,y+10,18+rnd(4*Math.sin(t*23)))
+   last=i;drawn++
+ }
+ for(let i=a.indexOf(D.BLOOM);i>=0&&drawn<95;i=a.indexOf(D.BLOOM,i+1)){
+   if(a[i-1]===D.BLOOM||a[i-W]===D.BLOOM)continue
+   const x=i%W*2,y=(i/W|0)*2
+   light(x,y,12,'#ff77ba',.25);sprite(D.BLOOM,x,y+5,9)
+   drawn++
+ }
+ c.save()
+ for(const {i,t:k,at} of w.effects){
+   const p=(w.time-at)/24,x=i%W*2,y=(i/W|0)*2,col=colors[k]
+   c.globalAlpha=1-p
+   if(k!==D.PHOENIX){
+     if(k!==D.IRON&&k!==D.COPPER)light(x,y,12,col,.36)
+     const angle=i*38.39
+     star(x+Math.cos(angle)*17*p,y+Math.sin(angle)*17*p-7*p,p<.45?2:1,col)
+   }
+ }
+ c.restore()
+}
 function draw(ctx,w,t,brush){
  c=ctx;c.imageSmoothingEnabled=false;c.clearRect(0,0,width,height)
  for(const [x0,y0,k,p] of motes){
@@ -332,7 +424,7 @@ function draw(ctx,w,t,brush){
    c.strokeStyle='#e9b8ffb8';c.setLineDash([4,3]);c.lineDashOffset=-(t*5%7);c.strokeRect(2*x+.5,2*y+.5,a*2,b*2);c.setLineDash([])
    for(let j=0;j<4;j++)diamond(2*x+(j%2)*2*a,2*y+(j>>1)*2*b,3,'#f2ceff')
  }
- drawMatter(w)
+ drawMatter(w);magic(w,t)
  for(const s of l.sources){
    const active=w.stage>=s.start&&w.stage<s.until
    source(s,t,active)

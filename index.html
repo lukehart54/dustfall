@@ -18,6 +18,8 @@
     <nav>
       <div id="hearts" data-tip="Hearts left in this run" role="img"></div>
       <i class="split"></i>
+      <button id="lab" class="bare" data-tip="Element lab [L]" aria-label="Element lab"></button>
+      <button id="trials" class="bare" data-tip="Master trials [T]" aria-label="Master trials"></button>
       <button id="map" class="bare" data-tip="Run map [M]"></button>
       <button id="audio" class="bare" aria-label="Toggle sound"></button>
       <button id="settings" class="bare" data-tip="Settings [Esc]" aria-label="Settings"></button>
@@ -47,6 +49,7 @@
     <div id="notice" role="status"></div>
   </section>
   <footer>
+    <div id="shelves" hidden></div>
     <div id="rack">
       <div class="tools">
         <div class="eyebrow">Brush size</div>
@@ -69,8 +72,9 @@
 <dialog id="modal" aria-labelledby="modalTitle"><div id="inside"></div></dialog>
 <div id="tip" role="tooltip" hidden></div>
 <script src="engine.js"></script>
+<script src="alchemy.js"></script>
 <script src="chambers.js"></script>
-<script src="seals.js"></script>
+<script src="experiments.js"></script>
 <script src="sprites.js"></script>
 <script src="scene.js"></script>
 <script src="game.js"></script>

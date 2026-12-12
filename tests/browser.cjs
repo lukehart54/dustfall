@@ -39,7 +39,7 @@ async function browserTest(){
  assert.equal(await txt('stock2'),remaining)
  await click('settings');await click('sandbox')
  await key('2');await line(160,100,200,100)
- await click('hint')
+ await click('map')
  assert.equal(await txt('stock2'),remaining)
  await click('pause');await click('speed');await click('speed')
  await page.waitForSelector('#choice0',{timeout:11000})

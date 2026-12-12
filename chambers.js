@@ -1,8 +1,10 @@
 (function(D){
 'use strict'
-const {H,ROCK,STONE,SAND,WATER,FIRE,STEAM,WOOD,ICE,VENT,COLD,OIL,ACID,MIST,SPORE,FROST,LAVA,GLASS,VINE,base,rares,names,rng,shuffle}=D
-const titles=['The First Spring','Kindling','Golden Measure','Cloud Garden','The Thaw','Twin Tributaries','The Hollow Key','Inverted Rain','The Crucible','Ember Crossing','A Glass Divide','The Long Way','The Three Keepers','Heart of the Sun','Stillwater']
-const path=[[0],[1,2],[3,4],[5,6],[7,8],[9,10],[11,12],[13]]
+const {H,ROCK,STONE,SAND,WATER,FIRE,STEAM,WOOD,ICE,VENT,COLD,OIL,ACID,MIST,SPORE,FROST,LAVA,GLASS,VINE,SALT,BRINE,SNOW,SKY,DUST,CLOUD,SPARK,COPPER,WET,MAGNET,IRON,SIEVE,ECHO,RAY,MIRROR,PRISM,SPONGE,NECTAR,POLLEN,BLOOM,EMBER,AMBER,PHOENIX,base,rares,names,rng,shuffle}=D
+const titles=['The First Spring','Kindling','Golden Measure','Cloud Garden','The Thaw','Twin Tributaries','The Hollow Key','Inverted Rain','The Crucible','Ember Crossing','A Glass Divide','The Long Way','The Three Keepers','Heart of the Sun','Stillwater','Hanging Gardens','The Broken Circuit','Starfall Mill','The Split Sun','The Lodestone','The Last Eclipse']
+const path=[[0],[1,2],[3,4,15],[5,6,16],[7,8,17],[9,10,18],[11,12,19],[13,20]]
+const trials=[15,16,17,18,19,20]
+const themes=['Reverse gravity & grow a canopy','Build a circuit across ice','Multiply a handful of sand','Bend light through a prism','Lift iron & carry a charge','Rewire a solar engine']
 const realms=['The Verdant Deeps','Violet Vaults','The Sun Forge']
 const realm=depth=>depth<3?0:depth<6?1:2
 const goalText={ [WATER]:'Guide water to the seed',[SAND]:'Fill the hourglass with sand',[FIRE]:'Light the brazier with fire',[STEAM]:'Send steam to the cloud'}
@@ -21,19 +23,31 @@ function chamber(id,inventory=base){
  const portal=(x,y,u,z)=>l.portals.push([x,y,u,z])
  const hint=(...h)=>l.hints.push(h)
  const budget=(stone,sand,water,fire)=>{l.stock={[STONE]:stone,[SAND]:sand,[WATER]:water,[FIRE]:fire}}
+ const kit=(types,amounts)=>{l.kit=types;types.forEach((t,i)=>l.stock[t]=amounts[i])}
+ const task=(x,y,t,n,label,w,h)=>{goal(x,y,t,n,w,h);l.goals.at(-1).label=label}
  const rare=inventory[4]||OIL
  // The same room demands different transformations for different drafts.
  function crucible(x,y,reagent){
    const [product,count,label,first,second]={
-    [FROST]:[ICE,22,'Freeze water in the basin','The shrine counts ice forming in its pool.','Sprinkle Frost across the surface. Each grain freezes a neighboring droplet.'],
+    [FROST]:[ICE,22,'Freeze water in the basin','The shrine counts ice forming in its pool.','Sprinkle Frost across the surface. The cold travels through connected water.'],
     [SPORE]:[VINE,26,'Grow vines in the basin','Vines root where spores meet water.','Place a little Spore at the surface of the blue pool. Give the vines time to spread.'],
     [LAVA]:[GLASS,22,'Forge glass in the basin','The shrine asks for glass. Extreme heat and water leave a solid crust.','Sweep Lava across the surface. Another recipe is to melt a layer of sand with fire.'],
-    [MIST]:[STEAM,18,'Vaporize the basin water','The shrine collects vapor as it forms. Aether rises, so aim low.','Draw Aether right along the surface of the water. Fire will also vaporize water on contact.'],
+    [MIST]:[SKY,14,'Raise a tide of skywater','Aether lifts water away from gravity. Both will rise.','Brush Aether along the surface of the water so the pink tide starts inside the basin.'],
+    [SALT]:[BRINE,18,'Mix brine in the basin','A mineral can turn water into a conductor.','Dust the surface of the pool with Salt.'],
+    [SPARK]:[FIRE,20,'Strike the oil with a spark','Oil can ignite from electricity.','Send a falling spark into the purple oil.'],
+    [SNOW]:[WATER,10,'Melt snow over the vent','A red floor melts frozen powders.','Sprinkle Snow across the hot basin floor.'],
+    [NECTAR]:[AMBER,14,'Cast an amber seal','Heat hardens golden syrup.','Brush Nectar over the glowing hot floor to cast amber.'],
+    [EMBER]:[STEAM,13,'Boil the pool with embers','A coal can heat several droplets.','Scatter Ember across the waterline to raise steam.'],
+    [POLLEN]:[NECTAR,15,'Brew nectar in the basin','Golden dust sweetens water.','Float Pollen onto the surface of the pool.'],
+    [CLOUD]:[WATER,34,'Call down rain','Your own little rainstorm will fill this empty basin.','Draw a narrow Cloud just above the rim. Wait for the rain.'],
+    [SPONGE]:[WET,12,'Soak a living wick','Water climbs porous material.','Draw Sponge along the surface. Let the water climb through the strip.'],
+    [ECHO]:[SAND,52,'Print sand in the basin','An Echo remembers a sample resting on top. The basin counts copies only.','Draw a horizontal Echo shelf above the rim. Dust it with Sand and let the copies fall.'],
     [OIL]:[FIRE,25,'Ignite oil in the basin','This altar only counts flames born from oil.','Pour Oil into the empty basin. Touch its surface with Fire to start a chain reaction.'],
     [ACID]:[ACID,26,'Dissolve the glass','The pale block in the basin is glass. The shrine counts the grains you dissolve.','Drip Acid over the glass. Avoid washing it away with water.']
    }[reagent]
    block(x-12,y-7,2,8);block(x+11,y-7,2,8)
-   if(reagent!==OIL)block(x-10,y-4,21,5,reagent===ACID?GLASS:WATER)
+   if([SNOW,NECTAR].includes(reagent))block(x-10,y,21,1,VENT)
+   else if(![OIL,CLOUD,ECHO].includes(reagent))block(x-10,y-4,21,5,reagent===ACID?GLASS:reagent===SPARK?OIL:WATER)
    l.goals.push({x,y,t:product,w:11,h:13,max:count,label,reagent,event:reagent===OIL||reagent===ACID})
    hint(first,second)
  }
@@ -172,6 +186,114 @@ function chamber(id,inventory=base){
    hint('Carry the left spring into the cyan portal. Avoid both red idols.','Pause, then channel water from high under the spring across the little island and into the cyan ring. The pink exit feeds the vent. Add a backstop at the portal.')
    hint('The spring has changed sides. The portal now leads the wrong way. Reclaim stone and cross above it.','Pause and erase the old ramp. Catch the new spring just left of the violet ward. Cross above the portal and end below the small altar so water drops onto the seed. Build a short right wall to keep the flow on the ramp.')
    break
+ case 15:
+   kit([STONE,MIST,SPORE,FROST,SALT,SPONGE,NECTAR],[95,122,65,20,35,90,16])
+   ground(0,102,47);ground(47,145,106);ground(153,112,42)
+   ground(219,113,27);ground(246,145,102);ground(348,103,52)
+   block(47,133,106,12,WATER);block(246,133,102,12,WATER)
+   block(53,43,96,5);ward(40,0,117,124)
+   gate(246,123,102,10,1);ward(240,0,111,116)
+   task(101,65,SKY,34,'Lift skywater to the left crown',21,17)
+   task(296,81,BLOOM,10,'Grow flowers in the high garden',25,26)
+   task(296,142,NECTAR,36,'Collect nectar beneath the canopy',42,13)
+   hint('The crown catches a liquid that falls upward. Leave the left pond unfrozen.','Paint Aether directly along the middle of the left waterline. A broad stroke lifts a tide through the ward.')
+   hint('A garden grows from a wet surface. It needs room above it to branch.','Sprinkle Spore over the middle of the right pool. Its tallest tips flower in the high ward.')
+   hint('The flowers keep feeding the water below. Watch what their drifting gold dust makes.','Give the pollen time to reach the pool. If it gets trapped, seed a few more vines near the edges of the canopy.')
+   break
+ case 16:
+   kit([STONE,SALT,SPARK,COPPER,FROST,IRON,SPONGE],[90,105,80,65,40,40,95])
+   ground(0,128,49);ground(49,155,306);ground(355,95,45)
+   block(53,92,73,5,COPPER);block(155,92,157,5,COPPER)
+   block(126,96,29,4);block(126,94,29,2,ICE)
+   block(312,72,6,25,WOOD);block(312,71,38,6,WOOD)
+   block(60,130,30,4,COPPER);block(105,130,192,4,COPPER)
+   block(297,125,36,9,WATER);block(290,134,51,4,COPPER);block(292,124,5,6);block(331,124,6,10)
+   block(304,98,34,4);gate(90,124,15,15,1)
+   ward(156,0,244,180);ward(76,83,50,18);ward(126,94,29,10)
+   task(341,80,FIRE,8,'Light the remote wick',11,16)
+   task(319,119,STEAM,21,'Distill the lower reservoir',18,17)
+   hint('A pale strip interrupts the top wire. Melt it into a conducting liquid without covering it in metal.','Lay Salt across the entire ice gap. When it turns mint green, drop Spark on the exposed far left of the upper wire.')
+   hint('The first pulse burned a wick. The second needs to boil water through a new wire.','Bridge the opening in the lower orange wire with a thin stroke of Copper. Drop Spark on the lower wire. Repeat after it dims.')
+   break
+ case 17:
+   kit([STONE,SAND,ECHO,MIST,FIRE,SIEVE,SPARK],[155,24,135,235,40,90,14])
+   ground(0,111,61);ground(61,151,86);ground(147,113,21)
+   ground(191,153,158);ground(349,110,51)
+   block(217,41,96,5);block(217,46,6,53);block(307,46,6,53)
+   ward(58,101,96,55);ward(210,0,111,105)
+   gate(223,99,84,6,1)
+   block(331,112,5,32,WOOD);block(331,107,41,7,WOOD)
+   ward(292,104,108,52)
+   task(105,150,SAND,144,'Multiply sand for the hourglass',21,12)
+   task(263,64,DUST,32,'Raise stardust in the tower',28,18)
+   task(363,117,FIRE,8,'Send fire across the gap',11,16)
+   hint('You have less sand than the altar needs. Keep some for the tower.','Draw a short Echo shelf over the left altar, outside the ward. Drop one small tap of Sand onto it. Save at least five grains.')
+   hint('Stardust is sand that has lost its weight. Make another endless sand supply.','Draw Echo directly under the middle tower at the height of the top of the wick. Add Sand. Brush Aether over the pile below the shelf, along its edges, so the dust can rise around it.')
+   hint('The wick is out of reach. Aether can carry a flame across a horizontal gap.','Pause. Just left of the right ward, paint Fire beside Aether at the height of the upright timber. A phoenix always flies right.')
+   break
+ case 18:
+   kit([STONE,MIRROR,PRISM,COPPER,SALT,SPONGE,IRON],[130,42,26,68,38,54,55])
+   ground(0,143,153);ground(153,157,182);ground(335,101,65)
+   block(50,126,1,1,RAY);block(38,127,21,16)
+   block(176,94,36,64);block(176,25,36,36)
+   block(241,54,59,3,GLASS);block(239,38,3,19);block(300,38,3,19)
+   block(242,43,58,11,WATER)
+   block(244,141,57,16,WATER);block(238,137,6,20);block(301,137,6,20)
+   block(341,63,5,38,WOOD);block(341,64,37,6,WOOD)
+   gate(309,50,5,51,1);gate(316,50,5,51,2)
+   ward(231,0,75,61);ward(231,94,75,65);ward(307,0,93,160)
+   task(270,54,ICE,110,'Freeze the suspended lake',22,17)
+   task(270,116,VINE,12,'Grow a vine from below',21,20)
+   task(366,74,FIRE,8,'Ignite the far beacon',12,16)
+   hint('Glass passes light. Aim a horizontal beam through the opening between the cliffs, then split it below the lake.','Tap Mirror in the low sunbeam just before the central cliff. Turn the rising ray right with another Mirror in the gap. Set a Prism in that beam under the lake.')
+   hint('The green arm of a prism starts a vine where it hits water. It grows toward the prism.','Leave a clear line down to the lower pond. A single vine will climb through the open altar.')
+   hint('The straight arm carries heat. Both gates need to be open.','The beam must cross the tall wooden post. Rewind if needed and align your upper mirror between the two cliffs.')
+   break
+ case 19:
+   kit([STONE,IRON,MAGNET,COPPER,SPARK,SALT,SIEVE],[68,225,3,85,70,45,60])
+   ground(0,138,41);ground(41,159,142);ground(183,148,166);ground(349,97,51)
+   block(82,122,54,5);block(202,126,72,4);block(202,110,4,16);block(270,110,4,16)
+   block(206,117,64,9,IRON)
+   block(154,113,78,5,COPPER);block(228,95,5,22,COPPER)
+   block(247,95,9,21,COPPER);block(247,95,64,5,COPPER)
+   block(311,72,5,28,WOOD);block(311,71,33,5,WOOD)
+   gate(233,96,14,5,1)
+   ward(60,61,94,48);ward(197,91,86,41);ward(283,0,117,139)
+   task(109,84,IRON,38,'Lift filings to the upper altar',16,20)
+   task(335,79,FIRE,8,'Close the circuit with iron',12,17)
+   hint('A magnet pulls even through a ward. Its reach is limited. Lift the iron from just below the violet border.','Tap Magnet just above the center of the left ward. Brush Iron at the very top of the open space below the ward. Repeat until the altar fills.')
+   hint('The dark filings in the right trough conduct electricity. Suspend them across the gap between the copper prongs.','Place a Magnet just above the middle of the trough ward, between the two copper posts. Once iron piles up across both sides, touch Spark to the exposed wire on the left.')
+   break
+ case 20:
+   kit([STONE,MIST,FIRE,MIRROR,SALT,OIL,SIEVE],[85,300,75,82,130,80,75])
+   ground(0,146,159);ground(159,162,137);ground(296,155,53);ground(349,132,51)
+   block(53,127,1,1,RAY);block(44,128,21,18)
+   gate(94,108,5,38,1)
+   block(135,65,6,31,WOOD);block(135,63,27,6,WOOD)
+   ward(88,40,75,63)
+   // Two optical paths use a shared vertical shaft. The lower one opens last.
+   block(189,119,24,43);block(189,29,24,34);block(189,93,24,8)
+   gate(201,101,6,18,3)
+   block(224,63,6,30,COPPER);block(230,63,16,5,COPPER)
+   block(246,65,25,3,ICE);block(245,68,27,4)
+   block(271,63,16,5,COPPER);block(287,63,5,30,WOOD)
+   ward(214,0,32,99);ward(271,0,129,101)
+   block(300,34,4,28);block(337,34,4,28)
+   block(304,46,33,13,SAND);gate(304,59,33,4,2)
+   block(293,135,4,27);block(345,132,4,23)
+   block(352,100,5,29,COPPER);block(357,124,8,5,COPPER)
+   block(365,119,22,10,WATER);block(361,129,31,3,COPPER)
+   block(360,118,5,6);block(387,117,5,12);block(357,57,37,4)
+   ward(349,101,51,79)
+   task(155,75,FIRE,8,'Send a phoenix to the wick',10,16)
+   task(289,93,FIRE,4,'Ignite the suspended fuse',8,11)
+   task(319,91,DUST,38,'Return stardust to the sky',22,17)
+   task(374,89,STEAM,38,'Reroute light to the still',18,26)
+   hint('The first lock needs a fire that flies sideways. Keep the sunbeam clear below it.','Pause and paint touching patches of Fire and Aether just left of the wick ward, level with the tall wooden post. The phoenix flies right.')
+   hint('Sunlight energizes copper. The upper circuit has a break. You can conduct across it with a liquid.','Salt the exposed blue ice until a green bridge forms. Tap Mirror in the sunbeam just left of the cliff, then turn the rising ray into the upper copper post with a second Mirror.')
+   hint('The fuse opened a vault of sand. It can return to the sky if you reverse its weight.','Wait for the fire to die down. Sweep Aether across the sloping top of the sand pile, directly under the star. Keep the space above it clear.')
+   hint('One light source can power both circuits in turn. Intercept it before it reaches the upper mirror.','Place a third Mirror in the vertical beam at the height of the new lower opening. Let the light shine through to the copper beside the still. Wait for the steam to rise.')
+   break
  case 14:
    ground(0,149,48);ground(48,171,307);ground(355,149,45);break
  }
@@ -179,5 +301,5 @@ function chamber(id,inventory=base){
 }
 function routes(seed,depth){return shuffle(path[depth],rng(seed+depth*42443))}
 function draft(seed,depth,inv){return shuffle(rares.filter(t=>!inv.includes(t)),rng(seed^((depth+1)*0x72ac341))).slice(0,3)}
-Object.assign(D,{chamber,titles,path,realms,realm,routes,draft})
+Object.assign(D,{chamber,titles,trials,themes,path,realms,realm,routes,draft})
 })(globalThis.Dust)

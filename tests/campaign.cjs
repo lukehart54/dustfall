@@ -1,4 +1,4 @@
-// Exercise the shipped UI, including all three seals, with deterministic time.
+// Exercise the shipped UI, from the first spring to the final reward, with deterministic time.
 const {chromium}=require('playwright')
 const path=require('node:path')
 const {pathToFileURL}=require('node:url')
@@ -9,10 +9,12 @@ async function run(){
  const p=await browser.newPage({viewport:{width:1280,height:760}})
  const errors=[]
  p.on('pageerror',e=>{console.error(e);errors.push(e)})
- await p.addInitScript(()=>{
+ await p.addInitScript(seed=>{
+   // The default seed makes Echo the final draft and exercises sampling over an altar.
+   Math.random=()=>(seed-.5)/999999
    // Keep rendering deterministic between gestures. Advance with the single-step control.
    window.requestAnimationFrame=f=>{window.renderOnce=f}
- })
+ },Number(process.env.RUN_SEED||9))
  const shot=async n=>{await p.evaluate(()=>window.renderOnce(0));await p.screenshot({path:(process.env.TEMP||'/tmp')+'/play'+n+'.png'})}
  const wait=async (n=950,until='')=>p.evaluate(([n,until])=>{
    for(let i=0;i<n;i++){
@@ -39,15 +41,8 @@ async function run(){
  async function arrive(id){
    await p.waitForTimeout(880)
    console.log('Next',id,await label('modalTitle'))
-   if(await label('modalTitle')==='Light every rune'){
-     for(let loop=0;loop<14&&await label('modalTitle')==='Light every rune';loop++){
-       await click('#act2')
-       if(!loop)await shot('seal'+id)
-       await click('#grid button[style]')
-       if(loop===1)await p.reload()
-     }
-     if(!id)return
-   }
+   if(!id)return
+   assert.match(await label('modalTitle'),/Choose (an element|a relic)/)
    await click('#choice0');await click('#path'+id)
    await click('#pause')
    console.log('Room',await label('title'))
@@ -70,7 +65,8 @@ async function run(){
    await wait();await arrive(13)
    await stroke(7,124,82,140,82,3);await wait(20)
    if(await label('goal')==='Ignite oil in the basin')await fire(132,84)
-   await wait(150)
+   if(await label('goal')==='Print sand in the basin')await stroke(2,125,76,139,76,2)
+   await wait(260)
    await fire(249,86);await sand(240,90)
    await stroke(1,57,65,189,83,1);await stroke(1,196,77,196,113)
    await wait(800,'Guide water')

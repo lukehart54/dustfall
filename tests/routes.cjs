@@ -1,10 +1,11 @@
 // Play through each route using the same strokes, quantities and ticks as the UI.
 require('../engine.js')
+require('../alchemy.js')
 require('../chambers.js')
 const D=globalThis.Dust
 const {STONE,SAND,WATER,FIRE}=D
 function solve(id,seed=1,rare=D.OIL){
- const inv=[...D.base,rare,D.rares[(D.rares.indexOf(rare)+1)%6],D.rares[(D.rares.indexOf(rare)+2)%6]]
+ const inv=[...D.base,rare,D.rares[(D.rares.indexOf(rare)+1)%D.rares.length],D.rares[(D.rares.indexOf(rare)+2)%D.rares.length]]
  const w=new D.World(D.chamber(id,inv),inv,{},seed)
  const wait=(ticks=780,toStage=8)=>{for(let k=0;k<ticks&&!w.lost&&!w.won&&w.stage<toStage;k++)w.step()}
  const line=(x,y,u,v,r=1.5,t=STONE)=>{
@@ -18,7 +19,8 @@ function solve(id,seed=1,rare=D.OIL){
    const g=w.goals[w.stage]
    line(g.x-8,g.y-6,g.x+8,g.y-6,2.55,g.reagent)
    if(g.reagent===D.OIL){wait(20);offer(g.x,g.y-4,FIRE)}
-   wait(120,w.stage+1)
+   if(g.reagent===D.ECHO)line(g.x-8,g.y-12,g.x+8,g.y-12,1.55,SAND)
+   wait(210,w.stage+1)
  }
  const erase=()=>{for(let y=0;y<D.H;y+=4)line(0,y,399,y,3,0)}
  wait(225)
@@ -53,4 +55,4 @@ function solve(id,seed=1,rare=D.OIL){
   process.exitCode=1
  }else console.log('Pass',id,seed,rare,w.time)
 }
-for(let seed=1;seed<=Number(process.env.SEEDS||1);seed++)for(const id of process.argv.length>2?process.argv.slice(2).map(Number):D.path.flat())solve(id,seed,D.rares[(seed-1)%6])
+for(let seed=1;seed<=Number(process.env.SEEDS||1);seed++)for(const id of process.argv.length>2?process.argv.slice(2).map(Number):D.path.flat().filter(i=>!D.trials.includes(i)))solve(id,seed,D.rares[(seed-1)%D.rares.length])
