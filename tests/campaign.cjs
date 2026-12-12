@@ -1,0 +1,87 @@
+// Exercise the shipped UI, including all three seals, with deterministic time.
+const {chromium}=require('playwright')
+const path=require('node:path')
+const {pathToFileURL}=require('node:url')
+const assert=require('node:assert/strict')
+const url=pathToFileURL(path.resolve(__dirname,'../index.html')).href
+async function run(){
+ const browser=await chromium.launch({channel:'chrome',headless:true})
+ const p=await browser.newPage({viewport:{width:1280,height:760}})
+ const errors=[]
+ p.on('pageerror',e=>{console.error(e);errors.push(e)})
+ await p.addInitScript(()=>{
+   // Keep rendering deterministic between gestures. Advance with the single-step control.
+   window.requestAnimationFrame=f=>{window.renderOnce=f}
+ })
+ const shot=async n=>{await p.evaluate(()=>window.renderOnce(0));await p.screenshot({path:(process.env.TEMP||'/tmp')+'/play'+n+'.png'})}
+ const wait=async (n=950,until='')=>p.evaluate(([n,until])=>{
+   for(let i=0;i<n;i++){
+     if(until&&document.querySelector('#goal').textContent.includes(until))break
+     document.querySelector('#step').click()
+   }
+ },[n,until])
+ const click=async s=>p.evaluate(s=>document.querySelector(s).click(),s)
+ const label=id=>p.locator('#'+id).textContent({timeout:2000})
+ async function stroke(k,x,y,u=x,v=y,r=2){
+   await p.evaluate(([k,x,y,u,v,r])=>{
+     const field=document.querySelector('#field'),b=field.getBoundingClientRect()
+     const key=k=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k}))
+     key(String(k))
+     for(let j=0;j<5;j++)key('-')
+     for(let j=1;j<r;j++)key('+')
+     const send=(type,x,y)=>field.dispatchEvent(new PointerEvent(type,{pointerId:1,clientX:b.x+(x+.5)*b.width/400,clientY:b.y+(y+.5)*b.height/180,shiftKey:true}))
+     field.setPointerCapture=()=>{}
+     send('pointerdown',x,y);send('pointerup',u,v)
+   },[k,x,y,u,v,r])
+ }
+ async function sand(x,y){await stroke(2,x,y,x,y-26,3);await wait(450)}
+ async function fire(x,y){await stroke(4,x,y,x-1,y,3);await wait(180)}
+ async function arrive(id){
+   await p.waitForTimeout(880)
+   console.log('Next',id,await label('modalTitle'))
+   if(await label('modalTitle')==='Light every rune'){
+     for(let loop=0;loop<14&&await label('modalTitle')==='Light every rune';loop++){
+       await click('#act2')
+       if(!loop)await shot('seal'+id)
+       await click('#grid button[style]')
+       if(loop===1)await p.reload()
+     }
+     if(!id)return
+   }
+   await click('#choice0');await click('#path'+id)
+   await click('#pause')
+   console.log('Room',await label('title'))
+   await shot(id)
+ }
+ try{
+   await p.goto(url)
+   await click('#pause')
+   await stroke(1,140,97,266,129)
+   await wait();await arrive(2)
+   await fire(199,85);await sand(210,87);await arrive(3)
+   await stroke(1,125,100,226,133);await wait();await arrive(5)
+   await stroke(1,100,81,163,127);await wait(520)
+   await stroke(1,101,60,263,120,1);await wait();await arrive(8)
+   await fire(153,79);await sand(144,87);await stroke(1,350,91,259,144)
+   await wait();await arrive(9)
+   await fire(151,70);await wait(520);await fire(247,117);await stroke(1,133,91,243,139)
+   await wait();await arrive(11)
+   await fire(172,76);await sand(148,88);await stroke(1,66,64,210,111);await stroke(1,221,104,221,122)
+   await wait();await arrive(13)
+   await stroke(7,124,82,140,82,3);await wait(20)
+   if(await label('goal')==='Ignite oil in the basin')await fire(132,84)
+   await wait(150)
+   await fire(249,86);await sand(240,90)
+   await stroke(1,57,65,189,83,1);await stroke(1,196,77,196,113)
+   await wait(800,'Guide water')
+   await stroke('e',57,65,189,83,5);await stroke('e',196,77,196,113,5)
+   await stroke(1,304,64,133,104,1);await stroke(1,304,58,304,64)
+   await wait();await arrive(0)
+   assert.equal(await label('modalTitle'),'Dawn returns')
+   assert.equal(errors.length,0)
+   await shot('end')
+   console.log('Campaign passed')
+ }catch(e){await shot('fail');console.error(e);process.exitCode=1}
+ finally{await browser.close()}
+}
+run()

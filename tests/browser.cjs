@@ -1,0 +1,55 @@
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const path=require('node:path')
+const assert=require('node:assert/strict')
+async function browserTest(){
+ const browser=await chromium.launch({channel:'chrome',headless:true})
+ try{
+ const page=await browser.newPage({viewport:{width:1440,height:900}})
+ const go=async()=>page.goto(pathToFileURL(path.resolve(__dirname,'../Dustfall.html')).href)
+ const errors=[]
+ page.on('pageerror',e=>{console.error(e);errors.push(e)})
+ page.on('console',m=>{if(m.type()==='error')console.log(m.text())})
+ await go()
+ await page.waitForTimeout(500)
+ const shot=async name=>page.screenshot({path:(process.env.TEMP||'/tmp')+'/'+name+'.png'})
+ await shot('dustfall')
+ const click=async id=>page.locator('#'+id).click({timeout:2500})
+ const key=async key=>page.keyboard.press(key)
+ const txt=async id=>page.locator('#'+id).textContent()
+ const resize=async (width,height,name)=>{await page.setViewportSize({width,height});await page.waitForTimeout(250);await shot(name)}
+ if(process.env.SCREENS){
+   await resize(1280,720,'dustsmall')
+   await resize(390,844,'dustphone')
+   await resize(844,390,'dustland')
+   return
+ }
+ assert(!errors.length)
+ await key('Space')
+ const box=await page.locator('#field').boundingBox()
+ const move=async (x,y)=>page.mouse.move(box.x+box.width*(x+.5)/400,box.y+box.height*(y+.5)/180)
+ const line=async(x,y,u,v)=>{await move(x,y);await page.mouse.down();await move(u,v);await page.mouse.up()}
+ await line(140,97,266,129)
+ assert(Number(await txt('stock2'))<980)
+ await key('z')
+ assert.equal(await txt('stock2'),'980')
+ await line(140,97,266,129)
+ const remaining=await txt('stock2')
+ await page.reload()
+ assert.equal(await txt('stock2'),remaining)
+ await click('settings');await click('sandbox')
+ await key('2');await line(160,100,200,100)
+ await click('hint')
+ assert.equal(await txt('stock2'),remaining)
+ await click('pause');await click('speed');await click('speed')
+ await page.waitForSelector('#choice0',{timeout:11000})
+ await shot('dustdraft');await click('choice0');await shot('dustchoose')
+ await click('path2');await shot('dustnext')
+ await key('c');await click('tab1');await click('close');await key('h');await click('act0');await click('act0')
+ await key('m');await shot('dustmap');await click('close')
+ assert.equal(await txt('title'),'Golden Measure')
+ assert(!errors.length)
+ console.log('Browser test passed')
+ }finally{await browser.close()}
+}
+browserTest().catch(e=>{console.error(e);process.exitCode=1})

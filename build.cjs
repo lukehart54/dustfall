@@ -1,0 +1,13 @@
+// Optional, dependency-free bundler for a portable offline copy.
+const fs=require('node:fs')
+const path=require('node:path')
+const read=(p,encoding='utf8')=>fs.readFileSync(path.join(__dirname,p),encoding)
+const embed=p=>'data:'+(p.endsWith('.png')?'image/png':'font/woff2')+';base64,'+read(p,'base64')
+const style=read('style.css').replace(/url\((assets\/[^)]+)\)/g,(_,p)=>'url('+embed(p)+')')
+const credits=['jersey-10','ibm-plex-mono'].map(name=>read('assets/fonts/'+name+'-LICENSE.txt')).join('\n')
+const source=read('index.html')
+ .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+style+'</style>')
+ .replace(/<script src="([a-z]+\.js)"><\/script>/g,(_,p)=>'<script>\n'+read(p)+'\n</script>')
+ .replace('</body>',()=>'<script type="text/plain" id="licenses">'+credits+'</script>\n</body>')
+fs.writeFileSync(path.join(__dirname,'Dustfall.html'),source)
+console.log('Dustfall.html · '+(Buffer.byteLength(source)/1048576).toFixed(2)+' MiB')

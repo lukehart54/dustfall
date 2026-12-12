@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dustfall · An elemental puzzle roguelike</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091322">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <header>
+    <div id="brand" aria-label="Dustfall" role="img"></div>
+    <div id="location">
+      <div class="eyebrow ornate" id="depth">Chamber 01 / 08</div>
+      <h1 id="title">The First Spring</h1>
+    </div>
+    <nav>
+      <div id="hearts" data-tip="Hearts left in this run" role="img"></div>
+      <i class="split"></i>
+      <button id="map" class="bare" data-tip="Run map [M]"></button>
+      <button id="audio" class="bare" aria-label="Toggle sound"></button>
+      <button id="settings" class="bare" data-tip="Settings [Esc]" aria-label="Settings"></button>
+    </nav>
+  </header>
+  <section id="scene" class="grove" aria-label="Chamber">
+    <canvas id="field" width="800" height="360" aria-label="Particle simulation. Select an element, then draw in the chamber."></canvas>
+    <div id="objective" class="plate">
+      <div class="eyebrow" id="objLabel"></div>
+      <div id="goal"></div>
+      <div id="meter">
+        <div id="symbol"></div><div class="track"><div id="fill"></div></div><div id="amount"></div>
+      </div>
+    </div>
+    <div id="actions">
+      <div class="plate">
+        <button id="pause" aria-label="Pause" data-tip="Pause [Space]"></button>
+        <button id="speed" data-tip="Change speed [Tab]" aria-label="Change speed">1×</button>
+        <button id="step" data-tip="Advance one tick [.]" aria-label="Single step" hidden></button>
+      </div>
+      <div class="plate">
+        <button id="undo" data-tip="Undo stroke [Z]" aria-label="Undo"></button>
+        <button id="reset" data-tip="Reset chamber [R]" aria-label="Reset chamber"></button>
+      </div>
+    </div>
+    <div id="status" hidden>Paused</div>
+    <div id="notice" role="status"></div>
+  </section>
+  <footer>
+    <div id="rack">
+      <div class="tools">
+        <div class="eyebrow">Brush size</div>
+        <div class="stepper">
+          <button id="smaller" data-tip="Smaller brush [−]" aria-label="Smaller brush"></button>
+          <button id="size" data-tip="Scroll over the cavern to resize" aria-label="Cycle brush size"></button>
+          <button id="larger" data-tip="Larger brush [+]" aria-label="Larger brush"></button>
+        </div>
+        <button id="erase" class="utility" data-tip="Reclaim drawn stone [E]"></button>
+      </div>
+      <div id="belt"></div>
+      <div class="tools right">
+        <button id="codex" class="utility" data-tip="Field guide & reactions [C]"></button>
+        <button id="hint" class="utility" data-tip="Chamber hint [H]"></button>
+      </div>
+    </div>
+    <div id="guide"></div>
+  </footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div id="inside"></div></dialog>
+<div id="tip" role="tooltip" hidden></div>
+<script src="engine.js"></script>
+<script src="chambers.js"></script>
+<script src="seals.js"></script>
+<script src="sprites.js"></script>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
