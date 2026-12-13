@@ -7,7 +7,7 @@ const {W,H,World,WATER,ICE,STEAM,FIRE,FROST,SNOW,CRYSTAL,LAVA,GLASS,SAND,IRON,SP
 const powers={
  wind:{name:'Slipstream',color:'#75ffdf',desc:'Drag a wind tunnel through grains or liquid. It carries them along the arrow, even uphill.',short:'Drag from the flow toward its destination',duration:420,range:184,r:11},
  sun:{name:'Sunburst',color:'#ffae55',desc:'Tap for an expanding wave of heat. Melt ice, boil water, ignite fuel or power a wire across a ward.',short:'Tap near the edge of a ward to send heat inside',duration:44,range:0,r:46},
- gate:{name:'Waygate',color:'#dc9bff',desc:'Drag from a stream to open air. Matter entering the blue ring exits the pink one, even across rock.',short:'Drag from the stream to open air beyond a wall',duration:540,range:250,r:8}
+ gate:{name:'Waygate',color:'#dc9bff',desc:'Drag from a stream to open air. Matter enters blue and leaves pink. Touch blue with Aether or Frost to transform the flow.',short:'Drag from the stream to open air beyond a wall',duration:540,range:250,r:8}
 }
 function mobile(t){
  return liquid(t)||gas(t)||t===SAND||t===IRON||t===FROST||t===SPORE||t===SALT||t===SNOW||t===POLLEN||t===EMBER||t===SPARK

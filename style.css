@@ -570,3 +570,104 @@ nav{gap:clamp(10px,1.03vw,22px)}
  .lab .slot .name{white-space:nowrap;font-size:3.15vw}
  .lab .key,.workshop .key{display:none}
 }
+
+/* Daily Drift */
+.driftCards{gap:14px}
+.driftCards .driftCard{display:flex;min-width:0;padding:0 0 15px;gap:8px;align-items:center;text-align:center;overflow:hidden;position:relative}
+.driftCards .driftCard.ready{border-color:#dcb071;background:linear-gradient(#173452,#172338)}
+.driftCards .driftCard.sealed{opacity:.82}
+.driftCard .vista{position:relative;isolation:isolate;width:100%;height:101px;display:grid;place-items:center;background-position:center;background-size:cover;border-bottom:1px solid #466080;margin-bottom:5px}
+.sealed .vista{filter:saturate(.62)}
+.vista:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#020a1cd6,transparent 80%),radial-gradient(ellipse,#0610244d,#08102880)}
+.tier{font:11px var(--mono);color:#ffe4a6;text-transform:uppercase;letter-spacing:1.3px;position:absolute;top:10px}
+.sigils{display:flex;align-items:center;padding-top:14px;gap:7px}
+.sigils span{display:grid;place-items:center;background:#0a1529e8;box-shadow:0 0 0 2px #071225a8,0 0 17px #05081c7a,inset 0 0 12px #6192cc47;border:1px solid var(--tone);border-radius:50%;width:43px;height:43px}
+.sigils span:only-child{height:48px;width:48px}
+.driftName{font-size:clamp(21px,2.35vw,27px);margin-top:3px}
+.driftCards small{font:12px var(--mono);color:#bbccdf}
+.recipeTrail,.recipeTrail span,.cardResult,.dayBadges,.dayBadges span{display:flex;align-items:center;justify-content:center}
+.recipeTrail{gap:7px;height:29px}
+.recipeTrail>i{display:block;width:5px;height:5px;border-top:1px solid #90a3be;border-right:1px solid #90a3be;transform:rotate(45deg)}
+.driftCard .cardResult{gap:8px;margin-top:auto;height:24px}
+.driftCard .cardResult em{font:12px var(--mono);display:flex;align-items:center;gap:7px;margin:0}
+.driftCard .cardResult .stars{margin:auto}
+.driftCard .cardResult svg{width:11px}
+.dayBadges{gap:19px;margin:0 auto 19px}
+.dayBadges span{gap:7px;font:13px var(--mono);color:#9facc5}
+.dayBadges .earned{color:#8dedbd}
+.week{margin:20px auto 4px;display:flex;align-items:center;justify-content:center;color:#9baac0;max-width:400px;font:11px var(--mono)}
+.week span{display:grid;position:relative;flex:1;gap:7px;justify-items:center}
+.week span+span:before{content:"";position:absolute;top:13px;right:calc(50% + 13px);width:calc(100% - 26px);height:1px;background:#394864}
+.week i{background:#0a172b;display:grid;place-items:center;border:1px solid #465776;width:24px;height:24px;border-radius:50%}
+.week .won{color:#82e9d4}
+.week .today{color:#ffda8a}
+.week .won i{border-color:#30837d;background:#143038}
+.week .today i{border-color:#ffe098;box-shadow:0 0 12px #ffbc4633}
+#dailyHud{pointer-events:auto;padding:5px 11px;gap:9px}
+#dailyHud:hover{border-color:#edc57d}
+#dailyHud .recipeTrail{height:28px;gap:6px}
+#dailyHud .recipeTrail>i{background:none;width:4px;height:4px}
+#dailyHud .recipeTrail span{opacity:.58;padding:3px}
+#dailyHud .recipeTrail .done{opacity:1;border-bottom:2px solid #73f1bd}
+#dailyHud .recipeTrail .here{opacity:1;border-radius:3px;outline:1px solid #ffd477;box-shadow:inset 0 0 8px #ffa94142}
+@media(max-width:820px),(max-height:600px){
+ .driftCard .vista{height:82px}
+ .driftCard .tier{top:6px;font-size:10px}
+ .driftCard .sigils span{width:35px;height:35px}
+ .driftCard .sigils img{height:20px;width:auto}
+ .driftCards .driftCard{gap:5px;padding-bottom:9px}
+ .driftCards .driftName{font-size:22px}
+ .driftCards .recipeTrail img{height:18px;width:auto}
+ #dailyHud .strokeLabel{display:none}
+ #dailyHud{font-size:10px;gap:6px;padding:3px 7px}
+ #dailyHud .recipeTrail{gap:4px;height:24px}
+ #dailyHud img{height:14px;width:auto}
+ .dayBadges{gap:10px}
+ .dayBadges span{font-size:11px}
+}
+@media(max-width:700px),(max-aspect-ratio:1/1){
+ .driftCards{gap:9px;margin-top:14px;flex-direction:column}
+ .driftCards .driftCard{display:grid;text-align:left;grid-template-columns:72px minmax(0,1fr) auto;grid-template-rows:auto auto auto;justify-items:start;gap:4px 10px;padding:0 10px 0 0;flex:auto}
+ .driftCards .driftCard .vista{height:100%;width:100%;grid-area:1/1/4/2;border:0;margin:0}
+ .driftCard .sigils{flex-wrap:wrap;gap:3px;justify-content:center;padding:2px 0}
+ .driftCard .sigils span{width:28px;height:28px}
+ .driftCard .sigils span:only-child{width:41px;height:41px}
+ .driftCard .sigils span:not(:only-child) img{height:17px}
+ .driftCards .tier{display:none}
+ .driftCards .driftName{grid-area:1/2/2/4;margin-top:10px;font-size:22px}
+ .driftCards small{grid-area:2/2/3/4;font-size:10px}
+ .driftCards .recipeTrail{grid-area:3/2/4/3;min-height:23px;gap:5px;margin-bottom:6px;height:auto}
+ .driftCards .recipeTrail img{height:16px;width:auto}
+ .driftCards .driftCard .cardResult{grid-area:3/3/4/4;margin:0 0 6px;gap:4px}
+ .driftCards .cardResult em{font-size:10px;letter-spacing:.4px}
+ .driftCards .cardResult img{width:auto;height:15px}
+ .driftCards .stars{gap:2px}
+ .driftCards+.week{margin-top:12px}
+ .driftCards~.dayRules{margin-top:15px}
+ .drift .spell span{display:none}
+ .drift .spell{padding:5px 8px;gap:5px}
+ .drift #dailyHud .recipeTrail{gap:3px}
+ .drift #dailyHud img{display:block}
+ .drift #dailyHud .recipeTrail img{height:13px;width:auto}
+ .drift #dailyHud{bottom:11px}
+}
+@media(max-width:395px){
+ .driftCards .driftCard{grid-template-columns:55px minmax(0,1fr) auto;gap:3px 7px;padding-right:6px}
+ .driftCard .sigils span:not(:only-child){width:22px;height:22px}
+ .driftCard .sigils span:not(:only-child) img{height:13px}
+ .manyPowers #dailyHud .recipeTrail+ i,.manyPowers #dailyHud .recipeTrail+ i+img,.manyPowers #dailyHud>img:last-child{display:none}
+ .manyPowers .spell{padding:5px;gap:3px}
+ .drift #dailyHud{padding:3px 5px;gap:5px}
+}
+@media(max-height:550px) and (min-aspect-ratio:1/1){
+ #dailyHud{bottom:7px}
+ .driftCard .vista{height:58px}
+ .driftCards .tier{display:none}
+ .sigils{padding:0}
+ .driftCards{gap:7px;margin-top:10px}
+ .driftCards .driftCard{gap:4px}
+ .driftCards .driftName{font-size:20px}
+ .driftCards~.dayRules{margin-top:10px}
+ .driftCards~.buttons{margin-top:10px}
+ .drift .spell span{display:none}
+}

@@ -86,7 +86,7 @@ for(let i=0;i<N;i++)noise[i]=Math.floor(rand()*250)
 const glow=make(80,36),gc=glow.getContext('2d'),glowMap=gc.createImageData(80,36)
 const emission={
  [LAVA]:[24,6,1],[FIRE]:[16,4,0],[D.EMBER]:[15,2,0],[D.SPARK]:[31,27,9],
- [D.PHOENIX]:[47,13,8],[D.SKY]:[10,1,11],[D.DUST]:[13,9,1],[MIST]:[8,1,7],
+ [D.PHOENIX]:[15,4,3],[D.SKY]:[10,1,11],[D.DUST]:[13,9,1],[MIST]:[8,1,7],
  [D.PLATE]:[4,13,14],[D.CRYSTAL]:[1,7,10],[D.BLOOM]:[17,3,6],[FROST]:[2,5,8],[D.POLLEN]:[13,8,2]
 }
 function drawMatter(w){
@@ -464,15 +464,26 @@ function magic(w,t){
      rect(x+r*Math.cos(z),y+r*Math.sin(z),2,2,col+'ab')
    }
  }
- // Draw a few moving silhouettes on top of each flock, independent of the
- // cosmetic spark limit so a dense collision still reads as one bird.
- let drawn=0,last=-100
- for(let i=a.indexOf(D.PHOENIX);i>=0&&drawn<14;i=a.indexOf(D.PHOENIX,i+1)){
-   if(i-last<12||a[i-W]===D.PHOENIX)continue
-   const x=i%W*2,y=(i/W|0)*2
-   light(x,y,28,'#ff4c65',.55);sprite(D.PHOENIX,x,y+10,18+rnd(4*Math.sin(t*23)))
-   last=i;drawn++
+ // Sparks mark the exact column where rising Aether can catch Ember heat.
+ let coals=0
+ for(let i=a.indexOf(D.EMBER);i!==-1&&coals<44;i=a.indexOf(D.EMBER,i+1)){
+   if(!a[i+W]||a[i-W]||i%3)continue
+   let head=1
+   while(head<10&&i>(head+1)*W&&!a[i-(head+1)*W])head++
+   const x=i%W*2+1,y=(i/W|0)*2
+   const age=(t*1.3+i*.391)%1
+   if(coals++%3===0)light(x,y-3,19,'#ff571c',.38)
+   rect(x+Math.sin(i+t*6)*1.5,y-2-age*(head*2-2),2,age<.5?3:1,age<.3?'#fff9b0':age<.74?'#ffbd4a':'#ff7642')
  }
+ // Adjacent hot cells form a single flock. Draw its leading edge with
+ // separate wing beats so stacked grains cannot blow out the highlights.
+ const flock=[]
+ for(let i=a.indexOf(D.PHOENIX);i>=0&&flock.length<9;i=a.indexOf(D.PHOENIX,i+1)){
+   if(a[i+1]===D.PHOENIX)continue
+   const x=i%W*2+1,y=(i/W|0)*2+1
+   if(!flock.some(b=>Math.abs(b.x-x)<51&&Math.abs(b.y-y)<26))flock.push({x,y})
+ }
+ let drawn=0
  for(let i=a.indexOf(D.BLOOM);i>=0&&drawn<95;i=a.indexOf(D.BLOOM,i+1)){
    if(a[i-1]===D.BLOOM||a[i-W]===D.BLOOM)continue
    const x=i%W*2,y=(i/W|0)*2
@@ -483,13 +494,23 @@ function magic(w,t){
  for(const {i,t:k,at} of w.effects){
    const p=(w.time-at)/24,x=i%W*2,y=(i/W|0)*2,col=colors[k]
    c.globalAlpha=1-p
-   if(k!==D.PHOENIX){
-     if(k!==D.IRON&&k!==D.COPPER)light(x,y,12,col,.36)
-     const angle=i*38.39
-     star(x+Math.cos(angle)*17*p,y+Math.sin(angle)*17*p-7*p,p<.45?2:1,col)
-   }
+   if(k===D.PHOENIX)continue
+   if(k!==D.IRON&&k!==D.COPPER)light(x,y,12,col,.36)
+   const angle=i*38.39
+   star(x+Math.cos(angle)*17*p,y+Math.sin(angle)*17*p-7*p,p<.45?2:1,col)
  }
  c.restore()
+ for(let k=0;k<flock.length;k++){
+   const {x,y}=flock[k],phase=(w.time+5*k)%28
+   const bob=Math.sin(phase*Math.PI/14)*2
+   light(x,y,38,'#ff5930',.4)
+   for(let n=0;n<20;n++){
+     const dx=3*n,dy=Math.sin(phase*.23-n*.65)*n*.32
+     rect(x-dx,y+dy,3,n<6?3:1,n<5?'#fffab1':n<11?'#fe8775':'#fa729977')
+     if(n%3===2)star(x-dx,y-dy*1.4,1,'#ffe092')
+   }
+   sprite('firewing'+[0,1,2,1][Math.floor(phase/7)],x-6,y+18+bob,34)
+ }
 }
 function spell(s,t,preview=false){
  const p=D.powers[s.kind],age=p.duration-s.left,col=s.error?'#ff8273':p.color

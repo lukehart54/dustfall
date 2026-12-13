@@ -577,6 +577,107 @@ nav{gap:clamp(10px,1.03vw,22px)}
  .lab .slot .name{white-space:nowrap;font-size:3.15vw}
  .lab .key,.workshop .key{display:none}
 }
+
+/* Daily Drift */
+.driftCards{gap:14px}
+.driftCards .driftCard{display:flex;min-width:0;padding:0 0 15px;gap:8px;align-items:center;text-align:center;overflow:hidden;position:relative}
+.driftCards .driftCard.ready{border-color:#dcb071;background:linear-gradient(#173452,#172338)}
+.driftCards .driftCard.sealed{opacity:.82}
+.driftCard .vista{position:relative;isolation:isolate;width:100%;height:101px;display:grid;place-items:center;background-position:center;background-size:cover;border-bottom:1px solid #466080;margin-bottom:5px}
+.sealed .vista{filter:saturate(.62)}
+.vista:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#020a1cd6,transparent 80%),radial-gradient(ellipse,#0610244d,#08102880)}
+.tier{font:11px var(--mono);color:#ffe4a6;text-transform:uppercase;letter-spacing:1.3px;position:absolute;top:10px}
+.sigils{display:flex;align-items:center;padding-top:14px;gap:7px}
+.sigils span{display:grid;place-items:center;background:#0a1529e8;box-shadow:0 0 0 2px #071225a8,0 0 17px #05081c7a,inset 0 0 12px #6192cc47;border:1px solid var(--tone);border-radius:50%;width:43px;height:43px}
+.sigils span:only-child{height:48px;width:48px}
+.driftName{font-size:clamp(21px,2.35vw,27px);margin-top:3px}
+.driftCards small{font:12px var(--mono);color:#bbccdf}
+.recipeTrail,.recipeTrail span,.cardResult,.dayBadges,.dayBadges span{display:flex;align-items:center;justify-content:center}
+.recipeTrail{gap:7px;height:29px}
+.recipeTrail>i{display:block;width:5px;height:5px;border-top:1px solid #90a3be;border-right:1px solid #90a3be;transform:rotate(45deg)}
+.driftCard .cardResult{gap:8px;margin-top:auto;height:24px}
+.driftCard .cardResult em{font:12px var(--mono);display:flex;align-items:center;gap:7px;margin:0}
+.driftCard .cardResult .stars{margin:auto}
+.driftCard .cardResult svg{width:11px}
+.dayBadges{gap:19px;margin:0 auto 19px}
+.dayBadges span{gap:7px;font:13px var(--mono);color:#9facc5}
+.dayBadges .earned{color:#8dedbd}
+.week{margin:20px auto 4px;display:flex;align-items:center;justify-content:center;color:#9baac0;max-width:400px;font:11px var(--mono)}
+.week span{display:grid;position:relative;flex:1;gap:7px;justify-items:center}
+.week span+span:before{content:"";position:absolute;top:13px;right:calc(50% + 13px);width:calc(100% - 26px);height:1px;background:#394864}
+.week i{background:#0a172b;display:grid;place-items:center;border:1px solid #465776;width:24px;height:24px;border-radius:50%}
+.week .won{color:#82e9d4}
+.week .today{color:#ffda8a}
+.week .won i{border-color:#30837d;background:#143038}
+.week .today i{border-color:#ffe098;box-shadow:0 0 12px #ffbc4633}
+#dailyHud{pointer-events:auto;padding:5px 11px;gap:9px}
+#dailyHud:hover{border-color:#edc57d}
+#dailyHud .recipeTrail{height:28px;gap:6px}
+#dailyHud .recipeTrail>i{background:none;width:4px;height:4px}
+#dailyHud .recipeTrail span{opacity:.58;padding:3px}
+#dailyHud .recipeTrail .done{opacity:1;border-bottom:2px solid #73f1bd}
+#dailyHud .recipeTrail .here{opacity:1;border-radius:3px;outline:1px solid #ffd477;box-shadow:inset 0 0 8px #ffa94142}
+@media(max-width:820px),(max-height:600px){
+ .driftCard .vista{height:82px}
+ .driftCard .tier{top:6px;font-size:10px}
+ .driftCard .sigils span{width:35px;height:35px}
+ .driftCard .sigils img{height:20px;width:auto}
+ .driftCards .driftCard{gap:5px;padding-bottom:9px}
+ .driftCards .driftName{font-size:22px}
+ .driftCards .recipeTrail img{height:18px;width:auto}
+ #dailyHud .strokeLabel{display:none}
+ #dailyHud{font-size:10px;gap:6px;padding:3px 7px}
+ #dailyHud .recipeTrail{gap:4px;height:24px}
+ #dailyHud img{height:14px;width:auto}
+ .dayBadges{gap:10px}
+ .dayBadges span{font-size:11px}
+}
+@media(max-width:700px),(max-aspect-ratio:1/1){
+ .driftCards{gap:9px;margin-top:14px;flex-direction:column}
+ .driftCards .driftCard{display:grid;text-align:left;grid-template-columns:72px minmax(0,1fr) auto;grid-template-rows:auto auto auto;justify-items:start;gap:4px 10px;padding:0 10px 0 0;flex:auto}
+ .driftCards .driftCard .vista{height:100%;width:100%;grid-area:1/1/4/2;border:0;margin:0}
+ .driftCard .sigils{flex-wrap:wrap;gap:3px;justify-content:center;padding:2px 0}
+ .driftCard .sigils span{width:28px;height:28px}
+ .driftCard .sigils span:only-child{width:41px;height:41px}
+ .driftCard .sigils span:not(:only-child) img{height:17px}
+ .driftCards .tier{display:none}
+ .driftCards .driftName{grid-area:1/2/2/4;margin-top:10px;font-size:22px}
+ .driftCards small{grid-area:2/2/3/4;font-size:10px}
+ .driftCards .recipeTrail{grid-area:3/2/4/3;min-height:23px;gap:5px;margin-bottom:6px;height:auto}
+ .driftCards .recipeTrail img{height:16px;width:auto}
+ .driftCards .driftCard .cardResult{grid-area:3/3/4/4;margin:0 0 6px;gap:4px}
+ .driftCards .cardResult em{font-size:10px;letter-spacing:.4px}
+ .driftCards .cardResult img{width:auto;height:15px}
+ .driftCards .stars{gap:2px}
+ .driftCards+.week{margin-top:12px}
+ .driftCards~.dayRules{margin-top:15px}
+ .drift .spell span{display:none}
+ .drift .spell{padding:5px 8px;gap:5px}
+ .drift #dailyHud .recipeTrail{gap:3px}
+ .drift #dailyHud img{display:block}
+ .drift #dailyHud .recipeTrail img{height:13px;width:auto}
+ .drift #dailyHud{bottom:11px}
+}
+@media(max-width:395px){
+ .driftCards .driftCard{grid-template-columns:55px minmax(0,1fr) auto;gap:3px 7px;padding-right:6px}
+ .driftCard .sigils span:not(:only-child){width:22px;height:22px}
+ .driftCard .sigils span:not(:only-child) img{height:13px}
+ .manyPowers #dailyHud .recipeTrail+ i,.manyPowers #dailyHud .recipeTrail+ i+img,.manyPowers #dailyHud>img:last-child{display:none}
+ .manyPowers .spell{padding:5px;gap:3px}
+ .drift #dailyHud{padding:3px 5px;gap:5px}
+}
+@media(max-height:550px) and (min-aspect-ratio:1/1){
+ #dailyHud{bottom:7px}
+ .driftCard .vista{height:58px}
+ .driftCards .tier{display:none}
+ .sigils{padding:0}
+ .driftCards{gap:7px;margin-top:10px}
+ .driftCards .driftCard{gap:4px}
+ .driftCards .driftName{font-size:20px}
+ .driftCards~.dayRules{margin-top:10px}
+ .driftCards~.buttons{margin-top:10px}
+ .drift .spell span{display:none}
+}
 </style>
 </head>
 <body>
@@ -641,7 +742,7 @@ nav{gap:clamp(10px,1.03vw,22px)}
     </div>
     <div id="powers" hidden></div>
     <button id="contract" hidden></button>
-    <div id="dailyHud" hidden></div>
+    <button id="dailyHud" data-tip="Objectives and powers" aria-label="Daily objectives and powers" hidden></button>
     <div id="gauges" aria-label="Altar targets per second"></div>
     <div id="coach" hidden></div>
     <div id="status" hidden>Paused</div>
@@ -760,6 +861,15 @@ class World{
     this.a[i]=t;this.life[i]=age;this.flow[i]=dir;this.visited[i]=1
   }
   paint(x,y,t,r){
+    if((t===MIST||t===FROST)&&this.casts.length&&this.stock[t]>0&&!this.ward[y*W+x]){
+      // Let a brush prime even a completely full Waygate inlet. Ordinary
+      // particles can also drift into the inlet and change it while running.
+      for(const s of this.casts)if(s.kind==='gate'&&(x-s.x)**2+(y-s.y)**2<=s.r*s.r){
+        if(s.infusion===t)return 0
+        s.infusion=t;this.stock[t]--;this.flash(s.x+s.y*W,t)
+        return 1
+      }
+    }
     if(root.Dust.nodes.has(t)){
       // Spaced, single-cell anchors keep fields stable even with a large brush.
       if(x<4||x>W-5||y<4||y>H-5)return 0
@@ -803,6 +913,14 @@ class World{
     if((t===ICE||t===VINE||t>=SALT)&&this.special(i,t))return true
     if(t===ICE||t===VINE)return true
     if(t>=SALT)return false
+    if(t===MIST){
+      // Aether catches the updraft directly above hot coals. Even a thin
+      // solid or liquid barrier cuts the plume off.
+      for(let j=i+W;j<=i+10*W&&j<N;j+=W){
+        if(a[j]===EMBER){this.hatch(i);return true}
+        if(a[j])break
+      }
+    }
     const start=this.random()&3
     for(let n=0;n<4;n++){
       const j=i+neighbors[(start+n)&3],b=a[j]
@@ -925,7 +1043,7 @@ class World{
       const i=y*W+x
       if(this.a[i]!==g.t)continue
       // Leave growing tips and the original Echo sample in place.
-      if(g.t===VINE&&this.life[i]||g.reagent===ECHO&&!this.life[i])continue
+      if((g.t===VINE||g.t===CRYSTAL)&&this.life[i]||g.reagent===ECHO&&!this.life[i])continue
       g.n++;this.set(i,AIR)
     }
     return g.n>=g.max
@@ -1019,7 +1137,7 @@ const catalog=[
  ['Nectar','ff9e4e',140,'A slow golden liquid. Feed a vine for flowers, grow taller trees from Spore, or cook it into solid amber.'],
  ['Pollen','ffe665',150,'Floats down slowly. Dust water to turn it into nectar. A single spark ignites a drifting veil.'],
  ['Bloom','ff799b',90,'Fixed flowers shed drifting pollen. Grow them with Spore and water, or feed vines nectar.'],
- ['Ember','fe5b49',75,'Heavy coals sink through the air and keep burning where they land. Boil water, fire a wick or cook nectar.'],
+ ['Ember','fe5b49',75,'Hot coals boil water and cook nectar. Brush Aether through the sparks above them to send a phoenix flying right.'],
  ['Amber','ffc340',0,'Heat seals nectar into a solid golden barrier. Acid can carve it open.'],
  ['Phoenix','ff7dad',0,'Aether touching flame hatches a fiery bird. It flies right over gaps, seeding fire as it goes.'],
  ['Skyseed','f0bdff',0,'A spore carried by Aether. It floats up to the roof, then takes root and sends flowering branches downward.'],
@@ -1100,7 +1218,7 @@ P.grow=function(i,stem=VINE){
  l[i]=0
  const j=i+(down?W:-W)+d
  if(!inside(j))return
- if(age===1||a[j]&&a[j]!==WATER&&a[j]!==POLLEN&&a[j]!==MIST&&a[j]!==SPORE){
+ if(age===1||a[j]&&a[j]!==WATER&&a[j]!==POLLEN&&a[j]!==MIST&&a[j]!==SPORE&&!(stem===CRYSTAL&&a[j]===FROST)){
    if(stem===CRYSTAL){this.flash(i,CRYSTAL);return}
    if(!a[i-1]||!a[i+1]){
      for(const k of [i,i-1,i+1,i-W,i+W])if(k===i||!a[k])this.set(k,BLOOM)
@@ -1378,7 +1496,7 @@ const {W,H,World,WATER,ICE,STEAM,FIRE,FROST,SNOW,CRYSTAL,LAVA,GLASS,SAND,IRON,SP
 const powers={
  wind:{name:'Slipstream',color:'#75ffdf',desc:'Drag a wind tunnel through grains or liquid. It carries them along the arrow, even uphill.',short:'Drag from the flow toward its destination',duration:420,range:184,r:11},
  sun:{name:'Sunburst',color:'#ffae55',desc:'Tap for an expanding wave of heat. Melt ice, boil water, ignite fuel or power a wire across a ward.',short:'Tap near the edge of a ward to send heat inside',duration:44,range:0,r:46},
- gate:{name:'Waygate',color:'#dc9bff',desc:'Drag from a stream to open air. Matter entering the blue ring exits the pink one, even across rock.',short:'Drag from the stream to open air beyond a wall',duration:540,range:250,r:8}
+ gate:{name:'Waygate',color:'#dc9bff',desc:'Drag from a stream to open air. Matter enters blue and leaves pink. Touch blue with Aether or Frost to transform the flow.',short:'Drag from the stream to open air beyond a wall',duration:540,range:250,r:8}
 }
 function mobile(t){
  return liquid(t)||gas(t)||t===SAND||t===IRON||t===FROST||t===SPORE||t===SALT||t===SNOW||t===POLLEN||t===EMBER||t===SPARK
@@ -1843,25 +1961,32 @@ Object.assign(D,{chamber,titles,trials,themes,path,realms,realm,routes,draft})
 </script>
 <script>
 /* Daily Drift · three rooms for everyone on the same UTC day.
-   Each 27-day cycle uses every combination once. The layouts also change
-   direction and position. Rooms do not borrow the campaign's inventory. */
+   Three powers and two layouts per power give six choices at each
+   difficulty. All 216 cards appear before the cycle starts again. */
 (function(D){
 'use strict'
 const {ROCK,STONE,SAND,WATER,FIRE,STEAM,WOOD,ICE,VENT,OIL,FROST,SPORE,VINE,MIST,GLASS,
- SALT,SNOW,SKY,DUST,SPARK,COPPER,SPONGE,SIEVE,ECHO,NECTAR,POLLEN,BLOOM,AMBER}=D
+ SALT,SNOW,SKY,DUST,SPARK,COPPER,SPONGE,SIEVE,ECHO,NECTAR,POLLEN,BLOOM,AMBER,EMBER,BRINE,IRON,PLATE,SLUICE,BELT,ACID,BOILER,MIRROR}=D
 const dayNumber=(date=new Date())=>Math.floor(+date/86400000)
 const dayLabel=day=>new Date(day*86400000).toISOString().slice(0,10)
 const chapters=['Updraft','Sunken Ember','The Fold','Amber Stair','Cinder Bloom','The Other Garden','Storm Spindle','Winter Kiln','Astral Foundry']
+const extra=['Storm Lantern','The Honeycomb','Snowmelt','Sky Apiary','Solar Orchard','The Lost Mill','Gale Cathedral','The Last Light','The Ninth Tide']
+const dailyTier=id=>Math.floor((id>=36?id-36:id-21)/3)
+const isDailyRoom=id=>id>=21&&id<=29||id>=36&&id<=44
 const signs=['wind','sun','gate']
 function dailyRoute(day){
  // Rotate the three tiers on interlocking cycles. When the fast wheel
  // wraps, the next wheel advances too. No slot repeats on adjacent days.
  const n=((day-20805)%27+27)%27,a=n%3,b=Math.floor(n/3)%3,c=Math.floor(n/9)
- return [21+a,24+(a+b+1)%3,27+(a+c+2)%3]
+ const slot=((day-20800)%216+216)%216,offset=slot%27
+ // Each occurrence of a power triple cycles through all eight ways
+ // to pair it with the original and alternate layouts.
+ const variants=(Math.floor(slot/27)+Math.floor(offset*8/5))%8
+ return [21+a,24+(a+b+1)%3,27+(a+c+2)%3].map((id,i)=>id+((variants>>i)&1)*15)
 }
 function dailyRoom(id,day){
  const rand=D.rng((day+31)*257+id*17791)
- const l={id,daily:true,title:chapters[id-21],power:signs[(id-21)%3],blocks:[],wards:[],goals:[],traps:[],sources:[],drains:[],portals:[],gates:[],stock:{},hints:[],charges:{}}
+ const l={id,daily:true,revision:[21,22,23,24,26].includes(id)?2:1,title:id>=36?extra[id-36]:chapters[id-21],power:signs[(id-21)%3],blocks:[],wards:[],goals:[],traps:[],sources:[],drains:[],portals:[],gates:[],stock:{},hints:[],charges:{}}
  const box=(x,y,w,h,t=ROCK)=>l.blocks.push([x,y,w,h,t])
  const base=(x,y,w)=>box(x,y,w,180-y)
  const goal=(x,y,t,max,label,w=12,h=13)=>l.goals.push({x,y,t,max,w,h,label})
@@ -1880,34 +2005,53 @@ function dailyRoom(id,day){
  const bank=()=>{base(0,105,43);base(43,160,90);base(134,165,36);base(335,117,65)}
  switch(id){
  case 21:
-   kit(1,2,[[STONE,200],[SAND,70],[WATER,10],[FROST,70],[SIEVE,68],[OIL,45],[ICE,60]])
-   base(0,118,46);base(46,165,77);base(242,101,100);base(342,69,58)
-   spring(93,84);ward(203,22,174,84)
-   goal(268,100,WATER,65,'Lift the stream to the high seed',24)
-   hint('Use Slipstream. Its tail needs a steady supply of water. The arrow can reach inside a ward.','Drag from the falling stream to a point just above the high ledge, near its lip. Aim a little above the seed.')
+   kit(3,2,[[STONE,210],[SALT,205],[SPARK,98],[SAND,70],[SIEVE,65],[OIL,40],[SPONGE,45]])
+   base(0,118,46);base(46,165,77);base(232,118,110);base(342,103,58)
+   spring(93,84);box(227,96,5,22);box(310,96,6,22)
+   box(283,115,69,3,COPPER);box(350,63,5,52,WOOD);box(336,61,42,5,WOOD)
+   ward(205,91,195,31);ward(309,0,91,91)
+   goal(260,117,BRINE,44,'Fill the high basin with brine',27,18)
+   goal(350,75,FIRE,5,'Carry a spark to the fuse',11,17)
+   hint('Your belt has Salt. The blue spring below is the only source of water.','Drag Slipstream from the falling stream to just over the tall lip. Once the water lands, scatter Salt over the pool.')
+   hint('Brine conducts electricity. Look for the Copper strip running from the pool to the timber.','Keep the brine in contact with the orange strip and drop Spark onto the wet end of the wire. Add Salt if the green fades.')
    break
  case 22:
-   kit(1,2,[[STONE,110],[WATER,16],[SAND,60],[SPONGE,60],[ICE,35],[OIL,45],[MIST,33]])
-   bank();base(145,146,125);box(154,41,107,4);pool(162,146,92,18)
-   ward(145,0,122,108);ward(151,121,114,30)
-   goal(208,67,STEAM,120,'Boil the pool from a distance',27,22)
-   hint('Sunburst reaches through violet borders. Tap outside the ward and the heat will travel in.','Tap the thin open strip above the pool, directly below the steam altar.')
+   kit(3,1,[[EMBER,180],[MIST,180],[STONE,195],[SAND,62],[SIEVE,90],[SPONGE,65],[OIL,46]])
+   base(0,116,55);base(55,156,123);base(185,106,49);base(306,146,94)
+   pool(88,151,76,16,ICE);box(81,44,90,5)
+   box(195,103,34,3,EMBER)
+   box(292,70,6,58,WOOD);box(292,67,66,6,WOOD)
+   ward(78,124,96,32);ward(76,0,98,79);ward(244,0,156,146)
+   gate(248,4,6,148,2)
+   goal(126,150,WATER,54,'Thaw the sunken ice',28,17)
+   goal(126,78,STEAM,95,'Raise steam from the meltwater',30,28)
+   goal(340,83,FIRE,5,'Send fire across the chasm',13,20)
+   hint('The ice is sealed behind a violet ward. A heat wave can cross the border.','Aim Sunburst in the open strip just above the ice. Save the glowing Ember powder for the meltwater.')
+   hint('An Ember sinks and keeps boiling droplets even under water.','Brush a short line of Ember above the pool. Let it fall into the blue water and watch for steam at the roof.')
+   hint('An Ember can hatch a phoenix. The red coals on the middle cliff are already hot. Which element floats up and catches fire?','Drag pink Aether across the top of the glowing coals. A phoenix flies to the right and lights the timber beyond the gate.')
    break
  case 23:
-   kit(1,2,[[STONE,95],[SAND,75],[WATER,12],[FROST,30],[ICE,28],[SIEVE,74],[OIL,40]])
+   kit(4,2,[[STONE,125],[SAND,153],[MIST,138],[SIEVE,74],[OIL,40],[SPONGE,45],[POLLEN,55]])
    base(0,91,53);base(160,0,31);base(224,147,111);base(335,115,65)
    box(234,141,90,6,VENT);box(223,39,110,5);spring(97,62)
    ward(216,0,121,85);ward(216,122,121,30)
    goal(279,68,STEAM,90,'Feed the vent beyond the wall',25,22)
-   hint('Waygate is a one-way passage. Drag from the water to the open space between the wards.','Start on the falling stream. End above the orange vent. The water will boil as soon as it lands.')
+   goal(257,70,SKY,42,'Reverse the rain into skywater',24,24)
+   goal(300,70,DUST,32,'Raise sand as stardust',27,24)
+   hint('Waygate carries falling matter through the wall. Start on the spring and aim at the gap above the glowing vent.','Drag from the water into the open strip over the vent. Place the exit between the two upper altars.')
+   hint('Powers can change when they touch an element. Feed rising Aether to the blue entrance of the Waygate.','Draw Aether just below the entrance. The ring turns pink and water leaves it flowing upward. Refresh Waygate if it has faded.')
+   hint('The same pink current lifts sand into stardust. You can also create it directly under the star.','Let Sand fall through the pink gate. Or brush Aether through falling Sand in the open strip directly below the star.')
    break
  case 24:
-   kit(3,2,[[STONE,120],[POLLEN,330],[WATER,30],[FROST,45],[SAND,70],[SPONGE,55],[ICE,28]])
-   base(0,107,66);base(66,151,117);pool(92,151,72,14)
+   kit(4,2,[[STONE,440],[POLLEN,330],[WATER,30],[FROST,45],[SAND,70],[SPONGE,55],[ICE,28]])
+   base(0,105,30);base(83,151,100);spring(56,63,0,2)
+   box(88,130,4,21);box(164,130,4,21)
    base(233,100,105);base(338,79,62);box(239,97,98,4,VENT);ward(212,0,165,107)
+   goal(128,149,WATER,64,'Fill the empty mixing bowl',32,18)
    goal(128,145,NECTAR,29,'Sweeten the lower pool',32,17)
    goal(274,98,AMBER,26,'Cast amber on the upper vent',33,14)
-   gate(201,34,7,115,1)
+   gate(201,34,7,115,2)
+   hint('The spring drains into a chasm. A bridge can carry water over the rim.','Draw Stone from under the spring down toward the open bowl. End the line above its near rim.')
    hint('Your belt contains a floating ingredient that sweetens water. Save some for the next step.','Dust the low pool broadly with Pollen. You want extra golden nectar in the water.')
    hint('Nectar cooks into amber. Find a way to carry it up to the orange ledge.','Drag Slipstream from just inside the golden surface, near the center, to the open space above the vent. Keep the flight path clear of the rim.')
    break
@@ -1922,14 +2066,14 @@ function dailyRoom(id,day){
    hint('A cold bed needs to thaw before a seed can root.','Cast Sunburst above the middle of the ice. Drop a few Spore seeds onto the new pond. Give them time to bloom.')
    break
  case 26:
-   kit(3,2,[[STONE,194],[SPORE,120],[SAND,180],[WATER,23],[ICE,55],[SIEVE,70],[POLLEN,95]])
+   kit(3,2,[[STONE,194],[SPORE,120],[FROST,140],[WATER,23],[ICE,55],[SIEVE,70],[POLLEN,95]])
    base(0,103,43);base(155,0,25);base(211,151,141);base(352,106,48)
    spring(86,62,0,1)
    box(227,124,6,27);box(322,124,6,27);ward(207,0,134,92);ward(207,116,134,40)
    goal(278,150,WATER,110,'Water the dry garden',28)
-   goal(278,92,BLOOM,6,'Grow flowers in the ward',40,52)
+   goal(278,91,D.CRYSTAL,21,'Grow a crystal canopy',40,52)
    hint('A thirsty seed needs more water than you carry. Use the spring across the wall.','Drag Waygate from the stream to the gap between the two violet borders, aligned with the seed.')
-   hint('The spring stops after the first offering. Grow a flower from the remaining water.','Drop Spore in the open strip above the wet ground. If you need more water, add a small tap before planting.')
+   hint('Frost and Spore together grow crystal instead of flowers. Mix them in the air above the garden.','Pause. Use brush size 1. Draw Spore in the open strip away from the gate exit, then Frost just below it. Let the lines touch. Resume and watch the blue branches climb.')
    break
  case 27:
    kit(5,2,[[STONE,93],[SALT,210],[SPARK,90],[MIST,158],[SAND,45],[FROST,82],[SIEVE,80]])
@@ -1970,9 +2114,138 @@ function dailyRoom(id,day){
    hint('The altar wants more sand than you carry. Multiply it before sending it through a Waygate.','Build an Echo shelf near the wall on the starting side. Draw Waygate from below it to the open strip above the altar. Pour sand onto Echo.')
    hint('Surplus sand makes stardust. Keep it dry and lift it through the ward.','Aether needs to touch sand. Turn some of the falling sand pink as it crosses the strip above the altar. Or make a fresh shelf in that strip and lift sand there.')
    break
+ case 36:
+   kit(3,2,[[SPARK,110],[SAND,230],[STONE,200],[SIEVE,120],[IRON,90],[SALT,90],[SPONGE,60]])
+   base(0,119,60);base(60,150,100);base(220,111,107);base(327,86,73)
+   box(260,48,5,45,WOOD);box(260,48,71,5,WOOD)
+   box(217,96,4,15);box(280,89,5,22)
+   ward(169,0,231,116)
+   goal(314,64,FIRE,5,'Send lightning into the wick',11,18)
+   goal(251,110,SAND,52,'Fly sand onto the high ledge',27,18)
+   hint('Slipstream can turn a falling Spark into lightning. Point the wind at the hanging timber.','Drag from the open air near the low ledge to the vertical wick. Drop Spark into the current near its tail.')
+   hint('The same current can carry solid grains. Keep the arrow above the lip of the high ledge.','Aim slightly above the hourglass. Shake Sand into the breeze near its tail. Renew the wind if it dies down.')
+   break
+ case 37:
+   kit(3,2,[[POLLEN,510],[STONE,260],[SAND,88],[SIEVE,80],[OIL,65],[SPONGE,50],[SPORE,85]])
+   base(0,100,72);base(72,145,61);base(133,154,135);base(268,134,62);base(330,98,70)
+   pool(147,148,110,20,ICE);ward(139,120,127,33)
+   goal(165,147,WATER,52,'Thaw the honeycomb',18,19)
+   goal(201,147,NECTAR,34,'Brew nectar from the thaw',21,22)
+   goal(234,147,AMBER,16,'Seal the far cell in amber',19,21)
+   hint('Two bursts of heat can have very different effects. Melt enough ice for all three cells.','Use Sunburst a little above the middle of the ice. Keep the second charge for the last step.')
+   hint('Pollen turns meltwater into nectar. Leave a surplus for the last cell.','Brush Pollen across the entire pool, including above the last altar. Wait for gold to spread through the water.')
+   hint('Heat sets golden nectar like resin.','Cast your last Sunburst over the last cell while it is full of nectar. If it is dry, undo and add more Pollen.')
+   break
+ case 38:
+   kit(3,2,[[FROST,108],[SALT,160],[STONE,142],[SAND,95],[SPONGE,88],[OIL,41],[SIEVE,130]])
+   base(0,100,59);base(155,0,39);base(221,150,124);base(345,98,55)
+   spring(90,51);box(228,112,6,38);box(320,112,6,38)
+   ward(211,0,127,61);ward(215,122,121,32)
+   goal(277,116,SNOW,42,'Make snow beyond the wall',32,21)
+   goal(277,149,BRINE,50,'Thaw snow into brine',39,26)
+   hint('A Waygate can transform its cargo. Try Frost at the entrance while water flows through.','Connect the spring to the open sky above the snow altar. Touch the blue entrance with Frost so the drops emerge as snow.')
+   hint('Snow keeps falling after the first altar fills. Salt dissolves into snow.','Let the snow pile up. Draw a band of Salt under the exit so it falls into the pile.')
+   break
+ case 39:
+   kit(5,2,[[SPORE,48],[MIST,225],[STONE,200],[WATER,44],[SIEVE,120],[SAND,55],[SPONGE,70]])
+   base(0,104,58);base(58,155,136);pool(90,155,79,13)
+   box(84,35,98,6);ward(71,0,117,98)
+   base(247,104,98);base(345,76,55);box(247,100,88,4,VENT)
+   ward(224,0,154,112);gate(205,31,5,121,2)
+   goal(130,90,BLOOM,6,'Hang flowers from the ceiling',40,44)
+   goal(130,154,NECTAR,10,'Catch pollen in the pond',32,18)
+   goal(277,102,AMBER,8,'Carry nectar to the high vent',27,15)
+   hint('Aether gives a seed the power to climb. The roof is a good place for a hanging garden.','Draw Spore just below the violet ceiling ward. Immediately brush Aether below it. You can pause to prepare both layers.')
+   hint('The flowers shed pollen from high up. Guide it into the water.','Let the pollen drift into the pond. A wide row of hanging flowers will produce more of it.')
+   hint('Gold must reach heat to turn into amber. Wait for enough gold to gather.','Start the wind in gold near the rim closest to the vent. Avoid the vines and aim high enough to clear both rims.')
+   break
+ case 40:
+   kit(4,2,[[SPORE,160],[STONE,330],[SAND,85],[ICE,48],[SIEVE,120],[NECTAR,85],[SPONGE,98]])
+   base(0,111,53);base(70,144,122);pool(87,144,88,17)
+   box(72,41,123,5);ward(70,0,131,88)
+   box(216,58,6,41,WOOD);box(216,55,110,6,WOOD)
+   ward(208,0,192,115);base(239,152,97);base(336,117,64)
+   spring(205,87,2);gate(236,118,5,35,2)
+   goal(118,92,BLOOM,9,'Grow flowers below the awning',29,43)
+   goal(307,72,FIRE,6,'Light the far fuse with wings',14,20)
+   goal(300,151,WATER,70,'Water the sleeping seed',18,13)
+   hint('Aim for flowers high enough to fly under the awning.','Drop Spore on the water near the middle of the basin. Let the vines finish growing.')
+   hint('Sunburst can turn a flower into a phoenix. One of those birds needs a clear flight to the timber.','Cast heat just beneath the flower tips near the side closest to the fuse. Birds fly right for 100 cells.')
+   hint('The spring has opened. The seed needs a route past the gap.','Draw Stone from just below the spring down to the ledge. End the ramp over the seed.')
+   break
+ case 41:
+   kit(5,2,[[COPPER,575],[BELT,490],[MIST,180],[STONE,225],[SAND,14],[SIEVE,99],[WATER,35]])
+   base(0,99,56);base(141,0,15);spring(93,55)
+   box(175,111,44,4,PLATE);box(175,115,65,4,COPPER)
+   box(259,43,4,57);box(290,43,4,57);box(263,96,27,4,SLUICE)
+   box(249,96,14,4,COPPER);box(263,49,27,47,SAND)
+   base(166,158,54);base(306,155,94)
+   ward(163,126,52,38);ward(263,30,31,71);ward(300,0,100,85)
+   goal(182,157,WATER,84,'Spill water past the sensor',18,19)
+   goal(342,154,SAND,95,'Open the silo and mill sand',23,17)
+   goal(342,79,DUST,22,'Lift the surplus into stardust',27,24)
+   hint('The plate senses passing water. The altar sits below its edge.','Open a Waygate from the spring to just above the edge of the green Sensor nearest the wall. Leave room for water to spill over.')
+   hint('A Copper bridge can open the Sluice. Catch the sand before releasing it.','Lay an East belt under the silo ending just above the hourglass. Draw Copper between the two orange contacts.')
+   hint('Aether lifts loose sand. The silo is finite, so use the pile at the hourglass.','Brush Aether over the surface of the sand pile below the star. Add a little Sand from your belt if needed.')
+   break
+ case 42:
+   kit(6,2,[[ECHO,97],[SAND,85],[ACID,180],[STONE,230],[IRON,75],[SALT,70],[SIEVE,105]])
+   l.charges.sun=1
+   base(0,117,54);base(54,163,91);base(218,116,111);base(329,86,71)
+   box(215,95,5,21);box(293,81,5,35);box(216,32,119,6)
+   ward(214,0,186,124)
+   goal(254,115,SAND,110,'Print sand into the vault',33,20)
+   goal(237,115,GLASS,32,'Cast a glass window',17,26)
+   goal(245,115,ACID,36,'Etch through the glass',25,34)
+   Object.assign(l.goals[2],{event:true,reagent:ACID})
+   hint('The vault takes more sand than your belt holds. Find a way to make a steady stream and carry it up.','Draw Echo halfway up the low side. Aim Slipstream from below it into the upper vault. Lay Sand on Echo and leave enough time for a pile to form after the first offering.')
+   hint('Sunburst fuses dry sand. The near side of the pile is within reach from outside the ward.','Wait for a deep pile. Tap Sunburst just outside the violet wall, level with the pile. Leave some extra glass for the final altar.')
+   hint('The acid must hit solid glass. More sand can bury the target.','Let the first current run out. Aim a short Slipstream just over the lip of the vault and add Acid to the breeze.')
+   break
+ case 43:
+   kit(6,1,[[MIRROR,185],[COPPER,395],[BOILER,178],[FROST,170],[STONE,315],[SPONGE,95],[SIEVE,100]])
+   l.charges.gate=2
+   base(0,152,146);pool(61,146,73,20,ICE);spring(95,65,1)
+   l.sources[0].period=6
+   box(170,0,16,107);box(170,128,16,52)
+   box(205,40,6,140);box(205,40,146,5)
+   box(205,101,6,32,GLASS)
+   base(244,151,116);base(360,101,40)
+   box(249,127,5,24);box(341,121,5,30)
+   box(142,117,1,1,D.RAY)
+   ward(53,121,89,30);ward(215,0,146,85);ward(174,97,50,42)
+   goal(98,145,WATER,50,'Thaw the lower reservoir',26,18)
+   goal(281,73,STEAM,70,'Power a distant steam still',39,26)
+   goal(285,115,SNOW,10,'Coax snow from the vapor',33,27)
+   hint('The still needs water and heat. First make liquid water. Look for a ray that can carry power through glass.','Tap Sunburst in the opening above the ice. Leave enough thawed water under the violet border for the next step.')
+   hint('Sunlight powers Copper. Lay a Boiler on the floor and run a wire from its edge up into the beam. Water can get through the wall by Waygate.','Aim the beam into a vertical Copper line by the wall of the dry tank. Connect the bottom end to a Boiler. Connect the new spring to the open air above the Boiler with Waygate.')
+   hint('The same droplets can cool all the way to snow. Let the vapor rise first.','Brush Frost across the white plume below the upper ward. Renew the Waygate if the steam stops.')
+   break
+ case 44:
+   kit(7,2,[[SPARK,96],[SPORE,165],[STONE,345],[SAND,90],[POLLEN,120],[SIEVE,115],[SPONGE,80]])
+   l.charges.wind=2;l.charges.sun=1
+   base(0,104,38);base(38,162,86);base(135,0,15)
+   box(135,52,15,36,GLASS);box(127,54,6,31,WOOD);box(79,51,54,5,WOOD)
+   ward(75,0,65,98)
+   spring(76,100,1);base(167,153,119)
+   box(179,124,5,29);box(260,124,5,29);box(164,53,122,5)
+   ward(162,0,125,96);ward(165,126,118,32)
+   box(303,70,6,57,WOOD);box(303,67,63,6,WOOD)
+   ward(294,0,106,131)
+   gate(288,39,5,94,3)
+   base(329,137,71)
+   goal(89,64,FIRE,6,'Strike the hanging match',10,16)
+   goal(222,152,WATER,144,'Fill the hidden garden',31,17)
+   goal(227,99,BLOOM,9,'Grow a solar canopy',27,34)
+   goal(353,83,FIRE,5,'Kindle the final beacon',12,19)
+   hint('The spring is locked. Save Sunburst for later. Send a lightning bolt into the hanging timber.','Aim Slipstream from just above the low ledge toward the vertical match. Sprinkle Spark into the tail of the wind.')
+   hint('The activated spring is separated from the garden by a wall.','Connect the stream to the gap between the two garden wards with Waygate. Let the pool begin to fill.')
+   hint('You need a living crown above the garden. Leave space for fire to fly from the high branches.','Drop Spore into the water near the right side of the pond. Wait for pink flowers to reach the high altar.')
+   hint('Sunburst can hatch a phoenix from a flower. The closest flowers to the last torch have the best chance.','Aim Sunburst just under the right edge of the crown. You want a bird to reach the tall hanging stem.')
+   break
  }
  // Mirror a given layout without mirroring the physical rules or the HUD.
- l.flipped=rand()<.5
+ l.flipped=rand()<.5&&![22,40,41,43,44].includes(id)
  // Shift the playable arrangement while keeping the rock at the edges.
  l.shift=Math.floor(rand()*25)-12
  for(const list of [l.blocks,l.wards,l.gates])for(const r of list){
@@ -1987,7 +2260,7 @@ function dailyRoom(id,day){
  }
  return l
 }
-Object.assign(D,{dailyRoom,dailyRoute,dayNumber,dayLabel,powersByRoom:signs})
+Object.assign(D,{dailyRoom,dailyRoute,dailyTier,isDailyRoom,dayNumber,dayLabel,powersByRoom:signs})
 })(globalThis.Dust)
 
 </script>
@@ -2692,6 +2965,29 @@ sprite('sun',gold,'......5...... .4....5....4. ..43..4..34.. ...3455543... ...45
 sprite('wind',mint,'.......4554.. ......45..54. ...4......54. ..354445554.. .23111111..4. 4555555555554 .23333333331. ...45555554.. .........45.. ....4....45.. ...34...45... ....34443....')
 sprite('gate',purple+' 35cced a9ffff','....45554.... ..454233544.. .452....2344. .52......234. 44...878..245 53..87878..35 52..77877..25 53..87878..35 542..878...44 .432......25. .4432....254. ..445332454.. ....45554....')
 sprite('star',gold,'......4...... .....454..... .....454..... ....45554.... 4555556555554 .34556665543. ..345565543.. ...3555553... ...3554553... ..345434543.. ..343...343.. ..33.....33..')
+// Three wing positions share the same eye and belly so the bird stays
+// anchored to the leading particle even as its silhouette changes.
+const phoenixPalette='33112f 9c1b53 e93235 ff782b ffbd36 fff19e ffffe6 571541 ff3b81 ff9a98'
+const birdBody=[
+ '................384..23....',
+ '..8..............23434430..',
+ '...283....000000..23465040.',
+ '.....2343434555443445565433',
+ '1123344556666666555655320..',
+ '....81234445566555432210...',
+ '..82334...10223322110......',
+ '8233.........1000..........'
+]
+const wings=[
+ [6,0,['3...........', '240..3......', '.250.24.....', '.2440240.2..', '..345344230.', '..234544430.', '...23465530.', '.8823456530.', '...88234530.', '.....882340.']],
+ [3,4,['322...............','..3443000.........','...23455543000....','..88234566555430..','.....188344565430.','........18234540..']],
+ [8,8,['....34555430','...34565530.','..23565530..','.23465530...','23845530....','384420......','8340........','240.........','3...........']]
+]
+wings.forEach(([x,y,rows],frame)=>{
+ const pixels=Array.from({length:17},(_,k)=>[...(birdBody[k-5]||'.'.repeat(27))])
+ rows.forEach((row,j)=>[...row].forEach((value,i)=>{if(value!=='.')pixels[y+j][x+i]=value}))
+ sprite('firewing'+frame,phoenixPalette,pixels.map(row=>row.join('')).join(' '))
+})
 sprite('gear',gold,`
 .....444.....
 ..43.565.44..
@@ -2752,6 +3048,60 @@ for(const ch of 'DUSTFALL'){
 }
 sheet.logo=logo
 Object.assign(D,{sheet,icon})
+})(globalThis.Dust)
+
+</script>
+<script>
+/* Daily Drift presentation. All text and icons are derived from the same
+   room descriptors that run the physics, including multi-power finales. */
+(function(D){
+'use strict'
+const {icon}=D
+const climates=['grove','vault','forge'],tiers=['Opening','Ascent','Finale']
+function trail(goals,stage,sz=20){
+ return '<span class="recipeTrail">'+goals.map((g,i)=>{
+   const state=stage===i?'here':stage>i?'done':''
+   return (i?'<i></i>':'')+'<span class="'+state+'" title="'+g.label+'">'+icon(g.t,sz)+'</span>'
+ }).join('')+'</span>'
+}
+function card(l,i,locked,score,resume,updated,stars){
+ const powers=Object.keys(l.charges),tone=D.powers[l.power].color
+ const action=updated?'Rebuilt':locked?'Locked':resume?'Resume':score?'Replay':'Play'
+ const label=[l.title,tiers[i],action,'Par '+l.par,...l.goals.map(g=>g.label)].join('. ')
+ const badge=score?stars(score.stars):'<em>'+action+(locked?'':icon('next',12))+'</em>'
+ return '<button class="choice dailyChoice driftCard '+(locked?'sealed':score?'cleared':'ready')+'" data-index="'+i+'" aria-label="'+label+'" style="--tone:'+tone+'" '+(locked?'disabled':'')+'>'+
+   '<span class="vista '+climates[i]+'"><span class="tier">0'+(i+1)+' · '+tiers[i]+'</span><span class="sigils">'+
+   powers.map(k=>'<span>'+icon(k,powers.length>1?24:30)+'</span>').join('')+'</span></span>'+
+   '<span class="driftName">'+l.title+'</span>'+
+   '<small>'+(powers.length===1?D.powers[l.power].name:powers.length+' powers')+' · Par '+l.par+'</small>'+
+   trail(l.goals,-1,21)+'<span class="cardResult">'+(locked?icon('lock',15):'')+(updated?'<em>Rebuilt</em>':badge)+'</span></button>'
+}
+function checklist(w){
+ const list=w.goals.map((g,i)=>{
+   const here=i===w.stage,done=i<w.stage
+   return '<div class="row '+(here?'current':'')+'">'+icon(g.t,24)+'<span>'+g.label+'</span>'+
+     (done?icon('check',19):'<b>'+(here?g.n+' / ':'')+g.max+'</b>')+'</div>'
+ }).join('')
+ const abilities=Object.keys(w.charges).map(k=>{
+   const p=D.powers[k]
+   return '<div class="row">'+icon(k,25)+'<span><h3>'+p.name+' · '+w.charges[k]+' left</h3><p>'+p.desc+'</p></span></div>'
+ }).join('')
+ return '<p>Complete the altars in order. Gold gates open when you finish the matching step.</p><div class="panel">'+list+'</div><div class="fieldbook">'+abilities+'</div>'
+}
+function week(daily,records){
+ const parts=[]
+ for(let day=daily.day-6;day<=daily.day;day++){
+   const today=day===daily.day
+   const results=today?daily.best:records.driftLog?.[day]
+   const stars=results?.reduce((n,r)=>n+(r?.stars||0),0)||0
+   const cleared=results?.every(Boolean)||day<=records.lastDaily&&day>records.lastDaily-(records.streak||0)
+   const weekday=new Date(day*86400000).toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short'})
+   parts.push('<span class="'+(today?'today ':'')+(cleared?'won':stars?'started':'')+'" aria-label="'+weekday+(cleared?' complete':'')+', '+stars+' stars">'+
+     '<i>'+(stars===9?icon('star',17):cleared?icon('check',15):stars?icon('crystal',12):'')+'</i>'+weekday+'</span>')
+ }
+ return '<div class="week">'+parts.join('')+'</div>'
+}
+D.almanac={card,trail,checklist,week,tiers}
 })(globalThis.Dust)
 
 </script>
@@ -2844,7 +3194,7 @@ for(let i=0;i<N;i++)noise[i]=Math.floor(rand()*250)
 const glow=make(80,36),gc=glow.getContext('2d'),glowMap=gc.createImageData(80,36)
 const emission={
  [LAVA]:[24,6,1],[FIRE]:[16,4,0],[D.EMBER]:[15,2,0],[D.SPARK]:[31,27,9],
- [D.PHOENIX]:[47,13,8],[D.SKY]:[10,1,11],[D.DUST]:[13,9,1],[MIST]:[8,1,7],
+ [D.PHOENIX]:[15,4,3],[D.SKY]:[10,1,11],[D.DUST]:[13,9,1],[MIST]:[8,1,7],
  [D.PLATE]:[4,13,14],[D.CRYSTAL]:[1,7,10],[D.BLOOM]:[17,3,6],[FROST]:[2,5,8],[D.POLLEN]:[13,8,2]
 }
 function drawMatter(w){
@@ -3222,15 +3572,26 @@ function magic(w,t){
      rect(x+r*Math.cos(z),y+r*Math.sin(z),2,2,col+'ab')
    }
  }
- // Draw a few moving silhouettes on top of each flock, independent of the
- // cosmetic spark limit so a dense collision still reads as one bird.
- let drawn=0,last=-100
- for(let i=a.indexOf(D.PHOENIX);i>=0&&drawn<14;i=a.indexOf(D.PHOENIX,i+1)){
-   if(i-last<12||a[i-W]===D.PHOENIX)continue
-   const x=i%W*2,y=(i/W|0)*2
-   light(x,y,28,'#ff4c65',.55);sprite(D.PHOENIX,x,y+10,18+rnd(4*Math.sin(t*23)))
-   last=i;drawn++
+ // Sparks mark the exact column where rising Aether can catch Ember heat.
+ let coals=0
+ for(let i=a.indexOf(D.EMBER);i!==-1&&coals<44;i=a.indexOf(D.EMBER,i+1)){
+   if(!a[i+W]||a[i-W]||i%3)continue
+   let head=1
+   while(head<10&&i>(head+1)*W&&!a[i-(head+1)*W])head++
+   const x=i%W*2+1,y=(i/W|0)*2
+   const age=(t*1.3+i*.391)%1
+   if(coals++%3===0)light(x,y-3,19,'#ff571c',.38)
+   rect(x+Math.sin(i+t*6)*1.5,y-2-age*(head*2-2),2,age<.5?3:1,age<.3?'#fff9b0':age<.74?'#ffbd4a':'#ff7642')
  }
+ // Adjacent hot cells form a single flock. Draw its leading edge with
+ // separate wing beats so stacked grains cannot blow out the highlights.
+ const flock=[]
+ for(let i=a.indexOf(D.PHOENIX);i>=0&&flock.length<9;i=a.indexOf(D.PHOENIX,i+1)){
+   if(a[i+1]===D.PHOENIX)continue
+   const x=i%W*2+1,y=(i/W|0)*2+1
+   if(!flock.some(b=>Math.abs(b.x-x)<51&&Math.abs(b.y-y)<26))flock.push({x,y})
+ }
+ let drawn=0
  for(let i=a.indexOf(D.BLOOM);i>=0&&drawn<95;i=a.indexOf(D.BLOOM,i+1)){
    if(a[i-1]===D.BLOOM||a[i-W]===D.BLOOM)continue
    const x=i%W*2,y=(i/W|0)*2
@@ -3241,13 +3602,23 @@ function magic(w,t){
  for(const {i,t:k,at} of w.effects){
    const p=(w.time-at)/24,x=i%W*2,y=(i/W|0)*2,col=colors[k]
    c.globalAlpha=1-p
-   if(k!==D.PHOENIX){
-     if(k!==D.IRON&&k!==D.COPPER)light(x,y,12,col,.36)
-     const angle=i*38.39
-     star(x+Math.cos(angle)*17*p,y+Math.sin(angle)*17*p-7*p,p<.45?2:1,col)
-   }
+   if(k===D.PHOENIX)continue
+   if(k!==D.IRON&&k!==D.COPPER)light(x,y,12,col,.36)
+   const angle=i*38.39
+   star(x+Math.cos(angle)*17*p,y+Math.sin(angle)*17*p-7*p,p<.45?2:1,col)
  }
  c.restore()
+ for(let k=0;k<flock.length;k++){
+   const {x,y}=flock[k],phase=(w.time+5*k)%28
+   const bob=Math.sin(phase*Math.PI/14)*2
+   light(x,y,38,'#ff5930',.4)
+   for(let n=0;n<20;n++){
+     const dx=3*n,dy=Math.sin(phase*.23-n*.65)*n*.32
+     rect(x-dx,y+dy,3,n<6?3:1,n<5?'#fffab1':n<11?'#fe8775':'#fa729977')
+     if(n%3===2)star(x-dx,y-dy*1.4,1,'#ffe092')
+   }
+   sprite('firewing'+[0,1,2,1][Math.floor(phase/7)],x-6,y+18+bob,34)
+ }
 }
 function spell(s,t,preview=false){
  const p=D.powers[s.kind],age=p.duration-s.left,col=s.error?'#ff8273':p.color
@@ -3663,14 +4034,14 @@ function store(k,data){
 // Daily progress is independent of the long descent. A day already in play
 // stays valid after midnight, and starting the next card rolls the date over.
 let daily=load('.daily',null),dailyHint=false,armed='',aim=null
-const inDaily=()=>lab&&practice>=21&&practice<30
-const inShop=()=>lab?practice>=30:run.id>=30
+const inDaily=()=>lab&&D.isDailyRoom(practice)
+const inShop=()=>lab?practice>=30&&practice<=35:run.id>=30
 const inPractice=()=>lab&&inShop()
 const roomName=id=>id>=30?D.plans[id-30][0]:D.titles[id]
 const intro=()=>!lab&&run.id===0&&!records.best&&!world.moves&&!world.won&&!stroke
 const atHome=()=>!$('home').hidden
 const sigils=Object.keys(D.powers)
-const hName=()=>cachedTrial?(cachedTrial.practice>=30?'workshop':cachedTrial.practice>=21?'daily':'trial'):'run'
+const hName=()=>cachedTrial?(D.isDailyRoom(cachedTrial.practice)?'daily':cachedTrial.practice>=30?'workshop':'trial'):'run'
 function homeMenu(){
  if(lab){
    if(inDaily())save()
@@ -3777,6 +4148,7 @@ const stars=n=>'<span class="stars" aria-label="'+n+' of 3 stars">'+[1,2,3].map(
 function ensureDaily(){
  const day=D.dayNumber()
  if(!daily||daily.day!==day){
+   if(daily&&daily.day<day&&daily.best.some(Boolean))logDaily()
    daily={day,best:[null,null,null]}
    store('.daily',daily)
  }
@@ -3796,25 +4168,31 @@ function progress(){
  hud.hidden=!inDaily()
  if(hud.hidden)return
  const n=world.moves,par=world.level.par
- hud.innerHTML=icon('star',15)+'<span>'+n+' / '+par+(par===1?' stroke':' strokes')+'</span><i></i><span>'+(dailyHint?'Hint used':'No hints')+'</span>'
+ // Most update calls are particle counts. Limit DOM work to score changes.
+ const key=[practice,world.stage,n,dailyHint].join('-')
+ if(hud.dataset.state===key)return
+ hud.dataset.state=key
+ hud.innerHTML=D.almanac.trail(world.goals,world.stage,17)+'<i></i>'+icon('star',14)+'<span>'+n+' / '+par+'<span class="strokeLabel"> strokes</span></span>'+(dailyHint?icon('bulb',16):'')
+ hud.onclick=allow(()=>show('Daily Drift · Room '+(D.dailyRoute(daily.day).indexOf(practice)+1),world.level.title,
+   D.almanac.checklist(world)+'<p class="dayRules">'+n+' strokes · Par '+par+' · '+(dailyHint?'Hint used':'No hints')+'</p>',[['Resume',close]]))
 }
 function dailyMap(result=false){
  if(!inDaily()&&!result)ensureDaily()
  const route=D.dailyRoute(daily.day),done=daily.best.every(Boolean)
- const n=daily.best.filter(Boolean).length
- const cards=route.map((id,i)=>{
-   const l=D.dailyRoom(id,daily.day),r=daily.best[i],p=D.powers[l.power],locked=i>n
-   return '<button class="choice dailyChoice" style="--tone:'+p.color+'" data-index="'+i+'" '+(locked?'disabled':'')+'><span class="dayStep">ROOM '+pad(i+1)+'</span>'+
-     '<span class="crest">'+icon(locked?'lock':l.power,34)+'</span>'+l.title+'<small>'+p.name+' · Par '+l.par+'</small>'+(r?stars(r.stars):'<em>'+(locked?'Locked':inDaily()&&id===practice?'Resume':'Play room')+'</em>')+'</button>'
- }).join('')
- const dismiss=!result
+ const n=daily.best.filter(Boolean).length,rooms=route.map(id=>D.dailyRoom(id,daily.day))
+ const upgraded=rooms.findIndex((l,i)=>daily.best[i]&&(daily.best[i].revision||1)<l.revision)
+ const cards=rooms.map((l,i)=>D.almanac.card(l,i,i>n,daily.best[i],inDaily()&&l.id===practice&&!world.won,
+   daily.best[i]&&(daily.best[i].revision||1)<l.revision,stars)).join('')
  const actions=[]
  if(result||inDaily())actions.push(['Return to run',toggleLab])
- else actions.push(['Back',close])
+ else actions.push(['Back',pendingChoice()?phase:close])
+ if(upgraded!==-1)actions.push(['Replay '+rooms[upgraded].title,()=>openDaily(upgraded)])
  if(done)actions.push(['Share result',shareDaily])
  else actions.push([inDaily()&&route[n]===practice?'Resume':'Play room '+(n+1),()=>openDaily(n)])
  const sub=done?'Daily complete · '+totalStars()+' / 9 stars · '+streak(daily.day)+' day streak':'Three rooms · One shared challenge each day'
- show(dateText(daily.day)+' · Resets at 00:00 UTC','Daily Drift','<p>'+sub+'</p><div class="choices">'+cards+'</div><p class="dayRules">Earn a star for solving, one for staying within par, and one for playing without hints. Undo is free. Replays keep your best score.</p>',actions,dismiss,true)
+ const note=upgraded!==-1?'We rebuilt '+rooms[upgraded].title+'. Your earned stars are safe.':'Earn a star for solving, one for meeting par and one for playing without hints. Undo is free.'
+ const calendar=done||records.lastDaily?D.almanac.week(daily,records):''
+ show(dateText(daily.day)+' · Resets at 00:00 UTC','Daily Drift','<p>'+sub+'</p><div class="choices driftCards">'+cards+'</div>'+calendar+'<p class="dayRules">'+note+'</p>',actions,!result&&!pendingChoice(),true)
  for(const b of modal.querySelectorAll('[data-index]'))b.onclick=()=>openDaily(+b.dataset.index)
 }
 function openDaily(i){
@@ -3824,36 +4202,52 @@ function openDaily(i){
  const saved=load('.driftBoard',null)
  leaveHome();playOutside(id)
  if(saved?.day===daily.day&&saved.id===id&&!saved.s.lost&&!daily.best[i]){
-   unpack(world,saved.s);isPaused=saved.isPaused;tool=saved.tool;radius=saved.radius
-   dailyHint=saved.hinted;lastStage=world.stage;clearPower();select(tool,false);hud();controls()
-   if(saved.armed&&world.charges[saved.armed])setPower(saved.armed)
+   if((saved.revision||1)===world.level.revision){
+     unpack(world,saved.s);isPaused=saved.isPaused;tool=saved.tool;radius=saved.radius
+     dailyHint=saved.hinted;lastStage=world.stage;clearPower();select(tool,false);hud();controls()
+     if(saved.armed&&world.charges[saved.armed])setPower(saved.armed)
+   }else notify('New layout · This room starts fresh. Your stars are safe.',3800)
  }
  arp([392,494,587])
 }
+function logDaily(){
+ records.driftLog??={}
+ records.driftLog[daily.day]=daily.best
+ for(const day in records.driftLog)if(Number(day)<daily.day-6)delete records.driftLog[day]
+ records.bestStreak=Math.max(records.bestStreak||0,records.streak||0)
+ store('.records',records)
+}
 function dailyWin(){
  const i=D.dailyRoute(daily.day).indexOf(practice),old=daily.best[i]
- const par=world.level.par,moves=world.moves,score=1+Number(!dailyHint)+Number(moves<=par)
- if(!old||old.stars<score||old.stars===score&&old.moves>moves)daily.best[i]={moves,stars:score}
+ const {par,revision}=world.level,moves=world.moves,score=1+Number(!dailyHint)+Number(moves<=par)
+ if(!old||old.stars<score||old.stars===score&&(old.moves>moves||(old.revision||1)<revision))
+   daily.best[i]={moves,stars:score,revision}
+ else if((old.revision||1)<revision){old.revision=revision;old.legacy=true}
  store('.daily',daily)
  const done=daily.best.every(Boolean)
  if(done&&(!records.lastDaily||records.lastDaily<daily.day)){
    records.streak=records.lastDaily===daily.day-1?(records.streak||0)+1:1
-   records.lastDaily=daily.day;store('.records',records)
+   records.lastDaily=daily.day
  }
+ logDaily()
  arp([392,523,659,784,1046],.09)
  winTimer=setTimeout(()=>{
    const actions=[['Play again',()=>start()],['Daily map',()=>dailyMap(true)]]
    if(done)actions.push(['Share result',shareDaily])
    else actions.push(['Next room',()=>openDaily(daily.best.findIndex(r=>!r))])
+   const badges=[['Solved',true],['Par '+par,moves<=par],['No hints',!dailyHint]].map(([name,earned])=>'<span class="'+(earned?'earned':'')+'">'+icon(earned?'check':'minus',13)+name+'</span>').join('')
+   const stat=done?totalStars()+' / 9 stars · '+streak(daily.day)+' day streak':'Best so far · '+totalStars()+' / 9 stars'
    show('Daily Drift · Room '+(i+1)+' / 3',done?'Daily complete':world.level.title,
-     '<div class="dayWin">'+stars(score)+'</div><p>'+moves+' stroke'+(moves===1?'':'s')+' · Par '+par+' · '+(dailyHint?'Hint used':'No hints')+'</p>'+
-     '<div class="panel">'+(done?totalStars()+' / 9 stars · '+streak(daily.day)+' day streak':'Best so far · '+totalStars()+' / 9 stars')+'</div>',actions,false)
+     '<div class="dayWin">'+stars(score)+'</div><div class="dayBadges">'+badges+'</div><p>'+moves+' strokes · '+stat+'</p>'+
+     (done?D.almanac.week(daily,records):'<div class="panel">'+daily.best.map((r,j)=>'<div class="row">'+icon(r?'check':'lock',16)+'<span>'+D.dailyRoom(D.dailyRoute(daily.day)[j],daily.day).title+'</span>'+stars(r?.stars||0)+'</div>').join('')+'</div>'),actions,false)
  },820)
 }
 async function shareDaily(){
+ const route=D.dailyRoute(daily.day)
+ const previous=daily.best.some((r,i)=>r.legacy||(r.revision||1)<D.dailyRoom(route[i],daily.day).revision)
  const result=['Dustfall · Daily Drift · '+D.dayLabel(daily.day),
    daily.best.map(r=>'★'.repeat(r.stars)+'☆'.repeat(3-r.stars)).join('  '),
-   totalStars()+'/9 stars · '+daily.best.reduce((n,r)=>n+r.moves,0)+' strokes',
+   totalStars()+'/9 stars · '+(previous?'Includes a previous layout':daily.best.reduce((n,r)=>n+r.moves,0)+' strokes'),
    'https://lukehart54.github.io/dustfall/#daily'].join('\n')
  const btn=modal.querySelector('.buttons button:last-child')
  try{
@@ -4033,7 +4427,7 @@ function unpack(w,s){
 }
 function save(){
  if(inPractice())saveDesign()
- if(inDaily()&&!world.won)store('.driftBoard',{day:daily.day,id:practice,s:pack(world),isPaused,tool,radius,armed,hinted:dailyHint})
+ if(inDaily()&&!world.won)store('.driftBoard',{day:daily.day,id:practice,revision:world.level.revision,s:pack(world),isPaused,tool,radius,armed,hinted:dailyHint})
  if(lab)return
  clearTimeout(saveTimer)
  store('',run)
@@ -4051,7 +4445,7 @@ function start(saved){
  if(!lab&&!l.kit){l.charges=run.powers||{};l.contract=D.contract(l,run.inventory)}
  inventory=l.kit||(isFree()?D.shelves[shelf]:run.inventory)
  world=new D.World(l,isFree()?Object.values(D.shelves).flat():inventory,l.kit||lab?{}:run.bonuses,inShop()?137+l.id:inDaily()?daily.day*113+practice:lab?137+practice:run.seed+run.depth*181)
- const biome=inShop()?l.biome:inDaily()?Math.floor((practice-21)/3):lab?(isFree()?0:Math.floor((practice-15)/2)):D.realm(run.depth)
+ const biome=inShop()?l.biome:inDaily()?D.dailyTier(practice):lab?(isFree()?0:Math.floor((practice-15)/2)):D.realm(run.depth)
  D.terrain(world,biome)
  if(!lab&&saved&&run.phase==='play'&&saved.seed===run.seed&&saved.depth===run.depth&&saved.id===run.id){
    if(inShop())applyDesign(saved.s.plan)
@@ -4068,6 +4462,9 @@ function start(saved){
  lastStage=world.stage
  $('game').classList.toggle('lab',isFree())
  $('game').classList.toggle('workshop',inShop())
+ $('game').classList.toggle('drift',inDaily())
+ $('game').classList.toggle('manyPowers',inDaily()&&Object.keys(l.charges).length>1)
+ $('dailyHud').dataset.state=''
  if(!normalGuide)normalGuide=$('guide').innerHTML
  html('guide',inShop()?'<span>'+icon('mouse',15)+'Drag straight pieces</span><i></i><span><kbd>Space</kbd>Run or edit</span><i></i><span><kbd>Z</kbd>Undo</span><i></i><span><kbd>M</kbd>'+(lab?'Designs':'Run map')+'</span>':normalGuide)
  $('erase').dataset.tip=inShop()?'Reclaim drawn parts [E]':isFree()?'Erase materials [E]':'Reclaim drawn stone [E]'
@@ -4087,7 +4484,7 @@ function start(saved){
  html('hint',isFree()?icon('flask',21)+'Mixes':icon('bulb',23)+'Hint')
  $('hint').dataset.tip=isFree()?'Watch a reaction [H]':'Chamber hint [H]'
  shelves();belt();hud();controls()
- if(inDaily()&&l.id<=23)setPower(l.power)
+ if(inDaily()&&D.dailyTier(l.id)===0)setPower(l.power)
  ctx.imageSmoothingEnabled=false;D.draw(ctx,world,0,null)
  if(!lab){
    if(run.phase==='play'&&(world.lost||world.won))conclude()
@@ -4171,8 +4568,8 @@ function reset(){
  if(world.won||world.lost||world.design)return
  if(lab||history.length||world.stage){
    const old=world.snapshot(),past=history,was=isPaused,t=tool,r=radius
-   const guest=world.visitor
-   start({blank:true});world.visitor=guest;history=past.slice(-19);history.push(old);isPaused=was;radius=r;select(t,false);if(inDaily()&&practice<=23)setPower(world.level.power);controls();update();queueSave()
+   const guest=world.visitor,usedHint=dailyHint
+   start({blank:true});world.visitor=guest;dailyHint=usedHint;history=past.slice(-19);history.push(old);isPaused=was;radius=r;select(t,false);if(inDaily()&&D.dailyTier(practice)===0)setPower(world.level.power);controls();update();queueSave()
  }else{start()}
  tone(240);notify(isFree()?'Lab cleared':'Chamber reset',1200)
 }
@@ -4320,12 +4717,17 @@ document.addEventListener('pointerdown',()=>{audioStart();hideTip()})
 // Browsers can suppress the first synthetic click after a fast canvas drag.
 // Resolve taps on game controls at touch release and cancel the compatibility
 // click. Sliding a finger away from the pressed button still cancels the tap.
-$('game').addEventListener('touchend',e=>{
- const button=e.target.closest('button')
- if(!button||!e.cancelable||e.changedTouches.length!==1||e.touches.length)return
+let tapStart
+document.addEventListener('touchstart',e=>{
+ tapStart=e.touches.length===1&&e.target.closest('button')?e.touches[0]:null
+},{passive:true})
+document.addEventListener('touchend',e=>{
+ const start=tapStart,button=e.target.closest('button')
+ tapStart=null
+ if(!button||!start||!e.cancelable||e.changedTouches.length!==1||e.touches.length)return
  const {clientX,clientY}=e.changedTouches[0]
  e.preventDefault()
- if(button.contains(document.elementFromPoint(clientX,clientY)))button.click()
+ if(Math.hypot(clientX-start.clientX,clientY-start.clientY)<=12&&button.contains(document.elementFromPoint(clientX,clientY)))button.click()
 },{passive:false})
 function close(){modal.close();canClose=true;hideTip();cursor=null}
 function show(label,title,body,actions=[],dismiss=true,wide=false){
@@ -4663,9 +5065,9 @@ document.addEventListener('keydown',e=>{
 })
 homeInit();start(load('.board',null))
 function openSection(){
- const machineLink=location.hash==='#workshop'||location.hash.startsWith('#blueprint=')
- if((modal.open||world.won||world.lost)&&!(pendingChoice()&&machineLink))return
- if(machineLink)clearTimeout(winTimer)
+ const puzzleLink=location.hash==='#daily'||location.hash==='#workshop'||location.hash.startsWith('#blueprint=')
+ if((modal.open||world.won||world.lost)&&!(pendingChoice()&&puzzleLink))return
+ if(puzzleLink)clearTimeout(winTimer)
  if(location.hash==='#home')return homeMenu()
  if(location.hash)leaveHome()
  if(location.hash==='#workshop')workshopMap()

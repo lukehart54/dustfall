@@ -46,7 +46,11 @@ Purple wards block the brush. Moving particles can cross them. Every filled red 
 
 ## Daily Drift
 
-[Play today’s three rooms](https://lukehart54.github.io/dustfall/#daily). The shared card resets at midnight UTC. Nine room designs rotate through 27 combinations, with shifts and reflections. Each room provides a power, a fixed set of materials and a target stroke count. Place materials or use a power to spend a stroke.
+[Play today’s three rooms](https://lukehart54.github.io/dustfall/#daily). The shared card resets at midnight UTC. Eighteen rooms rotate through 216 different three-room cards. Each card has an opening, an ascent and a finale. The layouts shift and some reflect. Each room provides one to three powers, a fixed set of materials and a target stroke count. Place materials or use a power to spend a stroke.
+
+The icons on each card show the altars in order. During play, select the lower-right stroke counter to check objectives, progress and remaining powers. This does not count as a hint. Select **Hint** for a nudge specific to the current altar.
+
+Try combining powers and elements. Paint Frost or Aether on the blue Waygate entrance to change the flow. The ring can accept a sample even when full of water. Slipstream can carry a Spark as lightning and Sunburst can launch a flock from a garden.
 
 Earn a star for each of the following in every room.
 
@@ -54,7 +58,7 @@ Earn a star for each of the following in every room.
 - Use no more strokes than the target.
 - Solve without opening a hint.
 
-Undo is free. Replay to improve your best result. Finish all three to extend your streak. **Share result** copies the stars, strokes and a link without revealing a solution. The daily card has its own save and leaves the campaign untouched.
+Undo is free. Resetting preserves hint use for that attempt. Replay after solving to improve your best result. Finish all three to extend your streak. The seven-day strip marks completed days and gives a gold star for nine-star days. **Share result** copies the stars, strokes and a link without revealing a solution. The daily card has its own save and leaves the campaign untouched. If a room changes in an update, an incompatible unfinished board starts fresh. Stars already earned that day stay banked.
 
 ## Clockwork Caverns
 
@@ -91,12 +95,14 @@ The source uses Canvas 2D, Web Audio and plain JavaScript. The simulation has a 
 - `node tests/trials.cjs` replays all six advanced rooms with their exact kits. It accepts the same `SEEDS` variable.
 - `node tests/alchemy.cjs` exercises the live reactions, field effects, drafts and rewind behavior.
 - `node tests/powers.cjs` checks all 15 shard tasks, charge limits, wards, power duration and collisions.
-- `node tests/daily.cjs` replays nine daily layouts and verifies the 27-day cycle. Use `SEEDS=27` for a longer simulation test.
+- `node tests/daily.cjs` replays the 18 daily layouts and verifies the 216-card cycle. With `CARDS=216` it solves all 648 scheduled rooms starting on UTC day 20800. Use `START` to change the first day.
+- `node tests/shortcuts.cjs` checks the former one-action wins, alternate solutions, heat range and gate infusion.
+- `node tests/daily-ui.cjs` solves six dates covering every layout in Chrome. Set `TOUCH=1` to test emulated phone gestures.
+- `node tests/daily-upgrade.cjs` checks old scores, incompatible saves, hint use and the midnight UTC rollover.
 - `node tests/drift.cjs` plays a full daily card in Chrome, checks a nine-star result, verifies save isolation and tests copying the result.
 - `node tests/browser.cjs` checks the portable edition in Chrome.
 - `node tests/campaign.cjs` plays all eight depths in the source edition. Set both `RUN_SEED` and `SHARDS` to 1 to also test the shard economy and power rewind.
 - `node tests/lab.cjs` checks the Lab, discovery journal, practice rooms, return to run and migration of older saves.
-
 - `node tests/workshop.cjs` checks all six machines, beat scoring, blueprint round trips, unsuccessful designs and rewind.
 - `node tests/machines.cjs` solves the six machines in the portable game and checks saves, revisions and shared replays. Run `tests/campaign.cjs` with `GEARS=1` to check campaign rewards and route changes.
 - `node tests/touch.cjs` checks touch gestures in emulated portrait and landscape views.

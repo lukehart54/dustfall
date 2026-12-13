@@ -29,7 +29,7 @@ const catalog=[
  ['Nectar','ff9e4e',140,'A slow golden liquid. Feed a vine for flowers, grow taller trees from Spore, or cook it into solid amber.'],
  ['Pollen','ffe665',150,'Floats down slowly. Dust water to turn it into nectar. A single spark ignites a drifting veil.'],
  ['Bloom','ff799b',90,'Fixed flowers shed drifting pollen. Grow them with Spore and water, or feed vines nectar.'],
- ['Ember','fe5b49',75,'Heavy coals sink through the air and keep burning where they land. Boil water, fire a wick or cook nectar.'],
+ ['Ember','fe5b49',75,'Hot coals boil water and cook nectar. Brush Aether through the sparks above them to send a phoenix flying right.'],
  ['Amber','ffc340',0,'Heat seals nectar into a solid golden barrier. Acid can carve it open.'],
  ['Phoenix','ff7dad',0,'Aether touching flame hatches a fiery bird. It flies right over gaps, seeding fire as it goes.'],
  ['Skyseed','f0bdff',0,'A spore carried by Aether. It floats up to the roof, then takes root and sends flowering branches downward.'],
@@ -110,7 +110,7 @@ P.grow=function(i,stem=VINE){
  l[i]=0
  const j=i+(down?W:-W)+d
  if(!inside(j))return
- if(age===1||a[j]&&a[j]!==WATER&&a[j]!==POLLEN&&a[j]!==MIST&&a[j]!==SPORE){
+ if(age===1||a[j]&&a[j]!==WATER&&a[j]!==POLLEN&&a[j]!==MIST&&a[j]!==SPORE&&!(stem===CRYSTAL&&a[j]===FROST)){
    if(stem===CRYSTAL){this.flash(i,CRYSTAL);return}
    if(!a[i-1]||!a[i+1]){
      for(const k of [i,i-1,i+1,i-W,i+W])if(k===i||!a[k])this.set(k,BLOOM)

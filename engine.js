@@ -87,6 +87,15 @@ class World{
     this.a[i]=t;this.life[i]=age;this.flow[i]=dir;this.visited[i]=1
   }
   paint(x,y,t,r){
+    if((t===MIST||t===FROST)&&this.casts.length&&this.stock[t]>0&&!this.ward[y*W+x]){
+      // Let a brush prime even a completely full Waygate inlet. Ordinary
+      // particles can also drift into the inlet and change it while running.
+      for(const s of this.casts)if(s.kind==='gate'&&(x-s.x)**2+(y-s.y)**2<=s.r*s.r){
+        if(s.infusion===t)return 0
+        s.infusion=t;this.stock[t]--;this.flash(s.x+s.y*W,t)
+        return 1
+      }
+    }
     if(root.Dust.nodes.has(t)){
       // Spaced, single-cell anchors keep fields stable even with a large brush.
       if(x<4||x>W-5||y<4||y>H-5)return 0
@@ -130,6 +139,14 @@ class World{
     if((t===ICE||t===VINE||t>=SALT)&&this.special(i,t))return true
     if(t===ICE||t===VINE)return true
     if(t>=SALT)return false
+    if(t===MIST){
+      // Aether catches the updraft directly above hot coals. Even a thin
+      // solid or liquid barrier cuts the plume off.
+      for(let j=i+W;j<=i+10*W&&j<N;j+=W){
+        if(a[j]===EMBER){this.hatch(i);return true}
+        if(a[j])break
+      }
+    }
     const start=this.random()&3
     for(let n=0;n<4;n++){
       const j=i+neighbors[(start+n)&3],b=a[j]
@@ -252,7 +269,7 @@ class World{
       const i=y*W+x
       if(this.a[i]!==g.t)continue
       // Leave growing tips and the original Echo sample in place.
-      if(g.t===VINE&&this.life[i]||g.reagent===ECHO&&!this.life[i])continue
+      if((g.t===VINE||g.t===CRYSTAL)&&this.life[i]||g.reagent===ECHO&&!this.life[i])continue
       g.n++;this.set(i,AIR)
     }
     return g.n>=g.max
