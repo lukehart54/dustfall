@@ -11,16 +11,30 @@ const plans=[
  ['Honey Sky','Lift a river of gold',LIFT,5,0],
  ['The Crown Engine','Run three altars',DYNAMO,11,1]
 ]
+const eclipses=[
+ ['The Saltworks','Split a spring and wire a silo',SLUICE,7,1],
+ ['Polar Furnace','Power two machines from one ray',LIFT,9,2],
+ ['The Night Garden','Grow three streams from one',D.SKY,8,0],
+ ['Glass Harbor','Catch a beam inside an altar',RAY,8,1],
+ ['The Memory Mine','Multiply two trickles of ore',D.ECHO,6,2],
+ ['Phoenix Express','Fly a flock through a keyhole',D.PHOENIX,6,0],
+ ['Split Sun','Split a beam into three colors',D.PRISM,7,1]
+]
+// Optional after the three daily chambers. A seal waits for upstream
+// receivers before it releases its own source. Cleared seals stay open.
+D.eclipseId=day=>45+((day-20800)%eclipses.length+eclipses.length)%eclipses.length
+D.eclipses=eclipses
 D.plans=plans
 D.workshop=function(id){
- const [title,theme,badge,par,biome]=plans[id-30]
- const l={id,machine:true,title,theme,badge,par,biome,blocks:[],wards:[],goals:[],traps:[],sources:[],drains:[],portals:[],gates:[],stock:{},hints:[],limit:1200}
+ const eclipse=id>=45
+ const [title,theme,badge,par,biome]=eclipse?eclipses[id-45]:plans[id-30]
+ const l={id,machine:true,title,theme,badge,par,biome,blocks:[],wards:[],goals:[],traps:[],sources:[],drains:[],portals:[],gates:[],stock:{},hints:[],eclipse,limit:eclipse?1800:1200}
  const kit=(...items)=>{
    l.kit=items.map(([t,n])=>{l.stock[t]=n;return t})
  }
  const box=(x,y,w,h,t=ROCK)=>l.blocks.push([x,y,w,h,t])
- const source=(x,y,t=WATER,r=3,period=2)=>{
-   l.sources.push({x,y,t,r,period,start:0,until:Infinity})
+ const source=(x,y,t=WATER,r=3,period=2,start=0)=>{
+   l.sources.push({x,y,t,r,period,start,until:Infinity})
    l.wards.push([x-10,y-17,21,21])
  }
  const goal=(x,y,t,min=12,base=true)=>{
@@ -77,7 +91,7 @@ D.workshop=function(id){
    help('Pollen turns Water into Nectar',
      'Send part of the spring into the pollen shower below the wall. A powered Lift pushes the golden mixture back up into the high altar.',
      'Place the Lift on the left end of the Copper wire. End an East belt just before it, under both pollen and water. Catch spare spring water with a West belt a little higher on the left.')
- }else{
+ }else if(id===35){
    kit([COPPER,1220],[BOILER,205],[STONE,930],[BELT,640],[RETURN,600],[LIFT,1],[PLATE,140])
    source(116,46,SALT,3,12);source(201,35,WATER,7,4);source(305,88,SAND,2,12)
    goal(79,155,BRINE,10);goal(239,67,STEAM,9,false);goal(348,73,SAND,7,false)
@@ -88,6 +102,78 @@ D.workshop=function(id){
    help('One Sensor can drive two machines',
      'Split water between the salt shower and a Boiler. A wet Sensor can power both the Boiler and a Lift. Find a way to connect the two Copper contacts below the wall.',
      'Lay the Sensor on a Copper strip under the right half of the spring. Run that wire to a Boiler under the steam altar, then around the wall. Feed sand under the short wall on an East belt to a Lift directly beneath its altar.')
+ }else if(id===45){
+   kit([COPPER,800],[STONE,650],[BELT,600],[RETURN,340],[D.SIEVE,190])
+   source(125,34,WATER,5,3)
+   box(101,75,49,4,PLATE);box(98,79,52,4,COPPER)
+   l.portals.push([164,112,311,72]);box(151,113,27,5)
+   source(234,39,SAND,2,9,1)
+   box(212,1,5,101);box(251,1,5,101);box(217,98,34,4,SLUICE);box(198,98,19,4,COPPER)
+   l.wards.push([217,44,34,58])
+   source(317,44,SALT,3,11,2)
+   goal(67,155,WATER,11);goal(280,155,SAND,8);goal(347,155,BRINE,9)
+   help('Split the spring at the green plate',
+    'Keep water spilling off both ends of the Sensor. Catch one side above its altar and the other over the cyan portal. Run a wire underneath.',
+    'Connect the two orange contacts below the portal. Ride an East belt from the hatch to the sand altar. The last belt needs to mix salt with water from the pink portal.')
+ }else if(id===46){
+   kit([COPPER,1200],[STONE,640],[BOILER,330],[RETURN,475],[LIFT,1],[MIRROR,48],[D.SIEVE,190])
+   source(135,89,SAND,2,9)
+   box(32,129,1,1,RAY);box(170,43,10,106)
+   box(245,150,102,7)
+   source(225,49,WATER,5,3,1);source(287,36,D.FROST,3,13,2)
+   goal(76,77,SAND,9,false);goal(269,66,STEAM,9,false);goal(287,96,D.SNOW,4,false)
+   help('One Sunray can power both machines',
+    'Send sand along a West belt into a powered Lift below the high altar. Route the same wire under the wall to a long Boiler.',
+    'Intercept the beam with a vertical Copper line and run a wire along the floor. Keep the wire underneath the Boiler. Guide water onto its middle so the far edge of the plume meets falling Frost.')
+ }else if(id===47){
+   kit([BELT,680],[RETURN,730],[COPPER,650],[PLATE,128],[BOILER,225],[STONE,840],[D.SIEVE,136])
+   source(193,36,WATER,7,3);source(120,52,POLLEN,4,18)
+   box(179,70,29,3,PLATE);box(179,73,29,4,COPPER)
+   box(150,1,6,91);box(265,1,7,105)
+   source(253,52,WATER,5,4,1);source(317,146,D.MIST,6,12,2)
+   goal(75,155,NECTAR,8);goal(231,72,STEAM,12,false);goal(317,76,D.SKY,7,false)
+   help('One branch collects pollen. The other must reach Aether.',
+    'Mix water and pollen on a West belt. Run Copper from the wet Sensor down to a Boiler under the middle altar. Save part of the water for the far end.',
+    'Use a short slope to split the middle spring above the Boiler. Carry the spare water under the wall to the last altar on an East belt, above the pink source.')
+ }else if(id===48){
+   kit([STONE,640],[COPPER,570],[BOILER,240],[BELT,810],[RETURN,640],[MIRROR,170],[D.SIEVE,125])
+   source(198,37,SAND,3,10);source(179,30,SAND,3,10,1)
+   box(42,115,1,1,RAY);box(167,95,9,85)
+   box(119,79,5,34);box(148,64,6,40);box(276,146,83,8)
+   source(252,44,WATER,4,4,2)
+   box(346,132,1,1,DYNAMO)
+   goal(247,155,SAND,8);goal(102,85,D.GLASS,6,false);goal(325,68,STEAM,13,false)
+   help('Aim sunlight through the glass altar',
+    'Carry each sand stream on its own belt. Sand crossing a Sunray hardens into glass on the spot, so aim the beam through the second receiver.',
+    'Use two Mirrors to lift the beam above the short rock pillar. Drop the western sand through the beam at the glass altar. Capture the last spring on a Boiler wired to the Dynamo.')
+ }else if(id===49){
+   kit([D.ECHO,175],[RETURN,625],[BELT,500],[STONE,520],[D.SIEVE,185],[D.MAGNET,2])
+   source(121,40,D.IRON,2,24)
+   box(152,1,6,169);box(275,1,6,84)
+   source(238,48,SALT,3,27,1);source(349,40,WATER,3,5,2)
+   goal(64,155,D.IRON,32);goal(187,155,SALT,31);goal(315,155,BRINE,20)
+   help('Make more grains than the springs supply',
+    'Lay Echo shelves across the iron and salt showers. A tile that touches a grain keeps printing copies underneath. Catch the copies on belts.',
+    'Send iron west. Split the copied salt between two belts at different heights. Mix the eastbound salt with water from the last spring before it reaches the altar.')
+ }else if(id===50){
+   kit([COPPER,665],[BOILER,235],[RETURN,560],[D.PLATE,135],[BELT,460],[STONE,660])
+   source(124,42,WATER,4,4)
+   box(39,141,1,1,DYNAMO);box(62,145,70,9);box(150,1,6,148)
+   source(225,36,D.EMBER,3,6,1);source(253,96,D.MIST,6,7,2)
+   box(277,1,8,69);box(277,101,8,79)
+   goal(84,64,STEAM,15,false);goal(179,155,D.EMBER,12);goal(327,99,D.PHOENIX,5,false)
+   help('Fly a phoenix through the gap',
+    'Power a Boiler with the Dynamo to make steam. Send half the ember shower left. The other half must pass through the rising Aether.',
+    'Catch the left edge of the coals with a West belt. Add a separate East belt just above the purple zone around the Aether source. Bring the coals to the pink mist at the height of the opening.')
+ }else if(id===51){
+   kit([D.PRISM,50],[MIRROR,100],[BELT,980],[RETURN,540],[STONE,500],[D.SIEVE,190])
+   box(42,91,1,1,RAY)
+   source(305,54,SAND,3,9)
+   source(213,24,WATER,2,9,1);source(84,107,SAND,4,7,2)
+   goal(358,102,D.GLASS,8,false);goal(263,63,D.ICE,8,false);goal(141,152,D.BLOOM,5,false)
+   help('Make three offerings from one beam',
+    'Place a Prism where the Sunray passes between the ice and flower altars. The straight ray fuses sand into glass. The blue ray freezes water and the green ray turns sand into flowers.',
+    'Bend the blue ray east with a Mirror at ice altar height. Turn the green ray west at the flower altar. Deliver a stream into each beam with an East belt.')
  }
  return l
 }
@@ -188,7 +274,9 @@ D.readBlueprint=function(code){
 D.World.prototype.checkMachine=function(){
  let all=true
  const end=this.time%60===0
- for(const g of this.goals){
+ for(let j=0;j<this.goals.length;j++){
+   const g=this.goals[j]
+   if(this.level.eclipse&&j>this.stage)break
    // Consume overflow too. A full receiver cannot obstruct the stream.
    const min=g.max
    g.max=D.N;this.collect(g);g.max=min
@@ -198,6 +286,10 @@ D.World.prototype.checkMachine=function(){
    }
  }
  if(!end)return
+ if(this.level.eclipse&&this.stage<this.goals.length-1){
+   if(all)this.stage++
+   all=false
+ }
  this.beats=all?this.beats+1:0
  this.bestBeats=Math.max(this.beats,this.bestBeats)
  if(this.beats===3)this.stage=this.goals.length

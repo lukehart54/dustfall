@@ -325,7 +325,7 @@ function terrain(world,realm){
    if(t===COLD)light(x*2+w,y*2,48,'#35ecff',.35)
  }
 }
-function source(s,t,active){
+function source(s,t,active,preview){
  const x=s.x*2,y=s.y*2-2,b=active?colors[s.t]||'#69edff':'#83899c'
  if(active)light(x,y-9,45,b,.58)
  for(let j=0;j<3;j++){
@@ -347,11 +347,16 @@ function source(s,t,active){
  diamond(x,y0,13,'#13283b',2);diamond(x,y0,12,active?'#e5a85b':'#6b7382')
  for(let j=10;j>=0;j--)diamond(x,y0,j,'#092548',2)
  if(active){sprite(s.t||WATER,x,y0+7,15);light(x,y0,21,b,.48)}
- else sprite('lock',x,y0+6,12)
+ else if(preview){
+   sprite(s.t,x,y0+7,15)
+   rect(x+6,y0-14,13,13,'#221837')
+   sprite('lock',x+12,y0-2,11)
+ }else sprite('lock',x,y0+6,12)
 }
-function receiver(g,t,w){
+function receiver(g,t,w,i){
+ const locked=w.level.eclipse&&i>w.stage
  const x=2*g.x,y=2*g.y,ok=g.last>=g.max
- const tone=colors[g.t],bright=ok?'#8dffbb':tone
+ const tone=colors[g.t],bright=locked?'#ad85d9':ok?'#8dffbb':tone
  c.save()
  light(x,y-20,53,bright,ok?.46:.23)
  const r=19+Math.sin(t*3)*1.3
@@ -359,7 +364,7 @@ function receiver(g,t,w){
    const a=h*Math.PI/2+t*.42
    star(x+r*Math.cos(a),y-20+r*Math.sin(a),ok?2:1,bright)
  }
- diamond(x,y-20,18,'#071128',3);diamond(x,y-20,17,ok?'#96ffc5':'#e2b566',2)
+ diamond(x,y-20,18,'#071128',3);diamond(x,y-20,17,locked?'#a089ce':ok?'#96ffc5':'#e2b566',2)
  for(let j=15;j>=0;j--)diamond(x,y-20,j,'#0c1d32',2)
  sprite(g.t,x+1,y-9,21)
  const n=w.time?Math.min(g.max,g.n):0
@@ -367,7 +372,12 @@ function receiver(g,t,w){
  rect(x-29,y-1,rnd(58*n/g.max),3,bright)
  rect(x-40,y+5,80,16,'#060e22ea')
  c.font='15px Jersey';c.fillStyle=ok?'#a4ffd0':'#fff1d5';c.textAlign='center'
- c.fillText(g.label+' '+(w.time>=60?Math.min(g.last,999)+'/':'')+g.max,x,y+17,76)
+ c.fillText(g.label+' '+(g.last!=null?Math.min(g.last,999)+'/':'')+g.max,x,y+17,76)
+ if(w.level.eclipse&&!ok){
+   rect(x+10,y-38,15,15,locked?'#24183d':'#825324')
+   if(locked)sprite('lock',x+17,y-25,12)
+   else{c.fillStyle='#fff0c4';c.fillText(i+1,x+17,y-26)}
+ }
  if(ok){rect(x+12,y-36,14,13,'#165643');line(x+14,y-30,x+17,y-27,'#c6ffe3',2);line(x+17,y-27,x+23,y-34,'#c6ffe3',2)}
  c.restore()
 }
@@ -376,7 +386,7 @@ function diagram(w,t){
  for(const s of w.level.sources){
    const x=s.x*2+1,col=colors[s.t]
    for(let j=0;j<6;j++){
-     const y=(s.y+3)*2+(j*9+t*19)%54
+     const y=s.t===MIST?(s.y-16)*2-(j*9+t*19)%54:(s.y+3)*2+(j*9+t*19)%54
      c.globalAlpha=.7-j*.06
      rect(x-1,y,2,4,col)
    }
@@ -601,6 +611,34 @@ function celebration(w,t){
  }
  c.restore()
 }
+// A pixel moon crosses the sun as each relay comes online.
+function eclipse(w,t){
+ const x=[710,691,90,91,384,694,216][w.level.id-45],y=[176,142,139,113,140,125,115][w.level.id-45]
+ const phase=Math.min(3,w.stage),r=25,offset=[-19,-11,-5,0][phase]
+ c.save()
+ // The field is taller in portrait. Keep the disk round in screen space.
+ const ratio=c.canvas.clientWidth*height/(c.canvas.clientHeight*width)
+ if(ratio>0&&Number.isFinite(ratio)){c.translate(x,y);c.scale(Math.min(1,1/ratio),Math.min(1,ratio));c.translate(-x,-y)}
+ c.globalAlpha=.64
+ light(x,y,105,'#b359ff',.36)
+ light(x,y,63,'#ff765a',.66)
+ for(let k=0;k<24;k++){
+   const a=k*Math.PI/12+t*.035,d=32+(k%3?3:10)+Math.sin(t*2+k*4)*2
+   line(x+Math.cos(a)*28,y+Math.sin(a)*28,x+Math.cos(a)*d,y+Math.sin(a)*d,k%3?'#ff9a585a':'#ffd378a5')
+ }
+ for(let i=-r;i<=r;i++){
+   const u=Math.round(Math.sqrt(r*r-i*i))
+   rect(x-u-1,y+i,2*u+3,1,'#ffe791')
+   rect(x-u,y+i,2*u+1,1,'#ffa556')
+ }
+ for(let i=-r+1;i<r;i++){
+   const u=Math.round(Math.sqrt((r-1)**2-i*i))
+   rect(x+offset-u,y+i,u*2+1,1,i<13?'#0b0f29':'#181332')
+ }
+ const a=.55+Math.sin(t)*.1
+ star(x+Math.cos(a)*r,y+Math.sin(a)*r,phase===3?7:4,'#fffdeb')
+ c.restore()
+}
 function draw(ctx,w,t,brush,preview,guide){
  c=ctx;c.imageSmoothingEnabled=false;c.clearRect(0,0,width,height)
  for(const [x0,y0,k,p] of motes){
@@ -612,7 +650,9 @@ function draw(ctx,w,t,brush,preview,guide){
    rect(x,y,p>.65?2:1,p>.65?2:1,col)
    if(glow>.87&&p>.88)star(x,y,2,'#ffef91')
  }
- c.globalAlpha=1;c.drawImage(blocks,0,0)
+ c.globalAlpha=1
+ if(w.level.eclipse)eclipse(w,t)
+ c.drawImage(blocks,0,0)
  const l=w.level
  for(const [x,y,a,b] of l.wards){
    rect(x*2,y*2,a*2,b*2,'#b65aff1a')
@@ -631,7 +671,7 @@ function draw(ctx,w,t,brush,preview,guide){
  magic(w,t)
  for(const s of l.sources){
    const active=w.stage>=s.start&&w.stage<s.until
-   source(s,t,active)
+   source(s,t,active,l.eclipse)
    if(active&&s.t===WATER){
      let v=s.y+1
      while(v<H&&(!w.a[v*W+s.x]||w.a[v*W+s.x]===WATER))v++
@@ -664,7 +704,7 @@ function draw(ctx,w,t,brush,preview,guide){
    rect(x-g.w*2,y,4*g.w,4,'#421023');rect(x-2*g.w,y,4*g.w*g.n/g.max|0,4,'#ff2830')
    sprite(4,x,y-15,12);line(x-6,y-14,x+6,y-27,'#ff4543',2)
  }
- if(l.machine)for(const g of w.goals)receiver(g,t,w)
+ if(l.machine)for(let i=0;i<w.goals.length;i++)receiver(w.goals[i],t,w,i)
  else for(let i=0;i<w.goals.length;i++)target(w.goals[i],t,i===w.stage,i<w.stage)
  for(const s of w.casts)spell(s,t)
  if(preview)spell(preview,t,true)

@@ -36,13 +36,14 @@ function store(k,data){
 // stays valid after midnight, and starting the next card rolls the date over.
 let daily=load('.daily',null),dailyHint=false,armed='',aim=null
 const inDaily=()=>lab&&D.isDailyRoom(practice)
-const inShop=()=>lab?practice>=30&&practice<=35:run.id>=30
-const inPractice=()=>lab&&inShop()
+const inPractice=()=>lab&&practice>=30&&practice<=35
+const inEclipse=()=>lab&&!!D.eclipses[practice-45]
+const inShop=()=>lab?inPractice()||inEclipse():run.id>=30
 const roomName=id=>id>=30?D.plans[id-30][0]:D.titles[id]
 const intro=()=>!lab&&run.id===0&&!records.best&&!world.moves&&!world.won&&!stroke
 const atHome=()=>!$('home').hidden
 const sigils=Object.keys(D.powers)
-const hName=()=>cachedTrial?(D.isDailyRoom(cachedTrial.practice)?'daily':cachedTrial.practice>=30?'workshop':'trial'):'run'
+const hName=()=>cachedTrial?(D.isDailyRoom(cachedTrial.practice)||D.eclipses[cachedTrial.practice-45]?'daily':cachedTrial.practice>=30?'workshop':'trial'):'run'
 function homeMenu(){
  if(lab){
    if(inDaily())save()
@@ -56,7 +57,7 @@ function homeMenu(){
  html('playRun',entry('hour',active?'Continue descent':'Begin descent',active?'Chamber '+pad(run.depth+1)+' · '+roomName(run.id):'8 rooms · Draft elements'))
  const day=D.dayNumber(),same=daily?.day===day
  const n=same?daily.best.filter(Boolean).length:0
- html('playDaily',entry('sun','Daily Drift',n===3?'Cleared · '+totalStars()+' / 9 stars':n?'Continue · '+n+' / 3 cleared':'3 daily puzzles · '+dateText(day)))
+ html('playDaily',entry('sun','Daily Drift',n===3?(daily.eclipse?'Eclipse sealed':'Bonus unlocked')+' · '+totalStars()+' / 9':n?'Continue · '+n+' / 3 cleared':'3 daily puzzles · '+dateText(day)))
  html('records','<span>'+icon('crystal',15)+records.finds.length+' / '+D.recipes.length+' mixes</span><i></i><span>'+icon('trial',15)+records.trials.length+' / 6 trials</span><i></i><span>'+icon(FIRE,15)+streak(day)+' day streak</span>')
  html('homeAudio',icon(prefs.sound?'sound':'mute',20))
  D.sanctuary.render(performance.now(),prefs.motion)
@@ -178,14 +179,14 @@ function progress(){
    D.almanac.checklist(world)+'<p class="dayRules">'+n+' strokes · Par '+par+' · '+(dailyHint?'Hint used':'No hints')+'</p>',[['Resume',close]]))
 }
 function dailyMap(result=false){
- if(!inDaily()&&!result)ensureDaily()
+ if(!inDaily()&&!inEclipse()&&!result)ensureDaily()
  const route=D.dailyRoute(daily.day),done=daily.best.every(Boolean)
  const n=daily.best.filter(Boolean).length,rooms=route.map(id=>D.dailyRoom(id,daily.day))
  const upgraded=rooms.findIndex((l,i)=>daily.best[i]&&(daily.best[i].revision||1)<l.revision)
  const cards=rooms.map((l,i)=>D.almanac.card(l,i,i>n,daily.best[i],inDaily()&&l.id===practice&&!world.won,
    daily.best[i]&&(daily.best[i].revision||1)<l.revision,stars)).join('')
  const actions=[]
- if(result||inDaily())actions.push(['Return to run',toggleLab])
+ if(result||inDaily()||inEclipse())actions.push(['Return to run',toggleLab])
  else actions.push(['Back',pendingChoice()?phase:close])
  if(upgraded!==-1)actions.push(['Replay '+rooms[upgraded].title,()=>openDaily(upgraded)])
  if(done)actions.push(['Share result',shareDaily])
@@ -193,7 +194,8 @@ function dailyMap(result=false){
  const sub=done?'Daily complete · '+totalStars()+' / 9 stars · '+streak(daily.day)+' day streak':'Three rooms · One shared challenge each day'
  const note=upgraded!==-1?'We rebuilt '+rooms[upgraded].title+'. Your earned stars are safe.':'Earn a star for solving, one for meeting par and one for playing without hints. Undo is free.'
  const calendar=done||records.lastDaily?D.almanac.week(daily,records):''
- show(dateText(daily.day)+' · Resets at 00:00 UTC','Daily Drift','<p>'+sub+'</p><div class="choices driftCards">'+cards+'</div>'+calendar+'<p class="dayRules">'+note+'</p>',actions,!result&&!pendingChoice(),true)
+ show(dateText(daily.day)+' · Resets at 00:00 UTC','Daily Drift','<p>'+sub+'</p><div class="choices driftCards">'+cards+'</div>'+calendar+(done?eclipseEntry():'')+(done&&upgraded===-1?'':'<p class="dayRules">'+note+'</p>'),actions,!result&&!pendingChoice(),true)
+ if(done)$('eclipseEntry').onclick=()=>eclipseBrief(result)
  for(const b of modal.querySelectorAll('[data-index]'))b.onclick=()=>openDaily(+b.dataset.index)
 }
 function openDaily(i){
@@ -214,6 +216,11 @@ function openDaily(i){
 function logDaily(){
  records.driftLog??={}
  records.driftLog[daily.day]=daily.best
+ if(daily.eclipse){
+   records.eclipseLog??={}
+   records.eclipseLog[daily.day]=daily.eclipse.moves
+ }
+ for(const day in records.eclipseLog)if(Number(day)<daily.day-6)delete records.eclipseLog[day]
  for(const day in records.driftLog)if(Number(day)<daily.day-6)delete records.driftLog[day]
  records.bestStreak=Math.max(records.bestStreak||0,records.streak||0)
  store('.records',records)
@@ -240,7 +247,8 @@ function dailyWin(){
    const stat=done?totalStars()+' / 9 stars · '+streak(daily.day)+' day streak':'Best so far · '+totalStars()+' / 9 stars'
    show('Daily Drift · Room '+(i+1)+' / 3',done?'Daily complete':world.level.title,
      '<div class="dayWin">'+stars(score)+'</div><div class="dayBadges">'+badges+'</div><p>'+moves+' strokes · '+stat+'</p>'+
-     (done?D.almanac.week(daily,records):'<div class="panel">'+daily.best.map((r,j)=>'<div class="row">'+icon(r?'check':'lock',16)+'<span>'+D.dailyRoom(D.dailyRoute(daily.day)[j],daily.day).title+'</span>'+stars(r?.stars||0)+'</div>').join('')+'</div>'),actions,false)
+     (done?D.almanac.week(daily,records)+eclipseEntry():'<div class="panel">'+daily.best.map((r,j)=>'<div class="row">'+icon(r?'check':'lock',16)+'<span>'+D.dailyRoom(D.dailyRoute(daily.day)[j],daily.day).title+'</span>'+stars(r?.stars||0)+'</div>').join('')+'</div>'),actions,false)
+   if(done)$('eclipseEntry').onclick=()=>eclipseBrief(true)
  },820)
 }
 async function shareDaily(){
@@ -249,6 +257,7 @@ async function shareDaily(){
  const result=['Dustfall · Daily Drift · '+D.dayLabel(daily.day),
    daily.best.map(r=>'★'.repeat(r.stars)+'☆'.repeat(3-r.stars)).join('  '),
    totalStars()+'/9 stars · '+(previous?'Includes a previous layout':daily.best.reduce((n,r)=>n+r.moves,0)+' strokes'),
+   ...(daily.eclipse?['☾ Eclipse sealed · '+daily.eclipse.moves+' strokes']:[]),
    'https://lukehart54.github.io/dustfall/#daily'].join('\n')
  const btn=modal.querySelector('.buttons button:last-child')
  try{
@@ -260,12 +269,53 @@ async function shareDaily(){
  }
 }
 
+// The Eclipse has its own draft and best design. It never changes the
+// three room scores, the streak or the Workshop's personal bests.
+function eclipseDraft(){
+ const saved=load('.eclipse',null)
+ return saved?.day===daily.day?saved.plan:[]
+}
+function eclipseEntry(){
+ const l=D.workshop(D.eclipseId(daily.day)),best=daily.eclipse
+ const note=best?'Best '+best.moves+' · Par '+l.par:eclipseDraft()?.length?'Resume design':'Build a machine'
+ return '<button class="moonCard'+(best?' sealed':'')+'" id="eclipseEntry"><span class="corona"></span><span><small>Daily Eclipse · '+(best?'Sealed':'Bonus')+'</small><b>'+l.title+'</b></span><em>'+note+'</em>'+icon('next',18)+'</button>'
+}
+function eclipseBrief(result){
+ const l=D.workshop(D.eclipseId(daily.day))
+ const actions=[['Daily map',()=>dailyMap(result)]]
+ if(daily.eclipse)actions.push(['Load best',()=>launchPlan(l.id,daily.eclipse.plan)])
+ const resume=inEclipse()&&!world.won&&!world.lost
+ actions.push([resume?'Resume':eclipseDraft()?.length?'Continue':'Build',resume?close:()=>launchPlan(l.id)])
+ const chain=l.goals.map((g,i)=>'<div class="row"><b>'+pad(i+1)+'</b>'+icon(g.t,23)+'<span>'+g.label+'</span><b>'+g.max+' / s</b></div>').join('')
+ show('Daily Eclipse · Bonus machine',l.title,
+   '<p>'+l.theme+'. Draw straight pieces, then press <strong>Run</strong>. Meet the open altars’ targets in the same second to release the next source.</p>'+
+   '<div class="panel chain">'+chain+'</div><p>Keep all three flowing together for <strong>3 seconds</strong>. Press Edit to rewind. The purple zones block building.</p>'+
+   '<p class="dayRules">Par '+l.par+' · Free hints · Your stars and streak are safe.</p>',actions,false)
+}
+function eclipseResult(){
+ const {won,level:l,moves}=world
+ if(won&&(!daily.eclipse||moves<daily.eclipse.moves)){
+   daily.eclipse={moves,plan:world.plan.slice()}
+   store('.daily',daily)
+   logDaily()
+ }
+ arp(won?[330,494,659,831,988,1318]:[392,330,294],.1)
+ winTimer=setTimeout(()=>{
+   const actions=[['Daily map',()=>dailyMap(true)],['Edit',editDesign]]
+   if(won)actions.push(['Share result',shareDaily])
+   show('Daily Eclipse · '+l.title,won?'Eclipse sealed':'Flow interrupted',
+     (won?'<span class="corona trophy"></span><p>'+moves+' strokes · Par '+l.par+' · Best '+daily.eclipse.moves+'</p>':
+       '<p>'+D.almanac.diagnosis(world)+'</p>')+
+     D.almanac.flowReport(world)+'<p class="dayRules">'+(won?'Your best blueprint is saved for today.':l.tip+'. Edit to rewind.')+'</p>',actions,false)
+ },won?770:330)
+}
 // Workshop designs survive a failed test, a trip to the Lab or a reload.
 // Shared designs stay in a separate session, including after edits.
 const workshopKey=id=>'.workshop.'+id
 const bestDesign=id=>records.workshop?.[id]
 function saveDesign(){
- if(inPractice()&&!world.visitor)store(workshopKey(practice),world.plan)
+ if(inEclipse())store('.eclipse',{day:daily.day,plan:world.plan})
+ else if(inPractice()&&!world.visitor)store(workshopKey(practice),world.plan)
 }
 function applyDesign(lines){
  if(!Array.isArray(lines))return false
@@ -320,10 +370,10 @@ function workshopHud(){
  $('coach').hidden=false
  $('coach').style.opacity=''
  $('coach').textContent=world.design?'Testing · Edit to rewind':l.tip
- if(world.design)clockReadout()
 }
 function clockReadout(){
  if(!world.time||world.time%60===0)html('gauges',world.goals.map((g,i)=>{
+   if(inEclipse()&&i>world.stage)return '<span class="locked">'+icon('lock',14)+g.label+' <b>'+g.max+'</b></span>'
    const name=g.label+(world.goals[0].t===world.goals[1].t?(i?' R':' L'):'')
    return '<span class="'+(g.last>=g.max?'lit':'')+'">'+icon(g.t,18)+name+' <b>'+(g.last==null?'':g.last+'/')+g.max+'</b></span>'
  }).join(''))
@@ -332,11 +382,15 @@ function clockReadout(){
    $('coach').textContent=world.moves&&missing.length?'No power path to '+missing.join(' + '):world.level.tip
  }
  if(!world.design&&!world.visitor)html('objLabel',icon('gear',15)+'Strokes '+world.moves+' · Par '+world.level.par)
+ if(inEclipse()){
+   if(world.design)html('objLabel',icon('gear',15)+'Altars open · '+Math.min(world.stage+1,3)+' / 3')
+   $('goal').textContent=world.stage<2?'Feed '+world.goals.slice(0,world.stage+1).map(g=>g.label).join(' + '):'Feed all 3 for 3 seconds'
+ }
  $('amount').textContent=world.beats+' / 3 s'
  $('fill').style.width=(world.beats/3*100)+'%'
  if(world.design){
    const left=Math.ceil((world.level.limit-world.time)/60)
-   const needed=world.goals.filter(g=>!(g.last>=g.max))
+   const needed=world.goals.filter((g,i)=>(!inEclipse()||i<=world.stage)&&!(g.last>=g.max))
    $('coach').textContent=left+'s left  ·  '+(world.time<60?'Watching the flow':!needed.length?'All flowing together':needed.map(g=>g.label+(world.goals[0].t===world.goals[1].t?(g===world.goals[0]?' left':' right'):'')).join(' + ')+' low')
  }
 }
@@ -345,16 +399,18 @@ function testDesign(){
  finish()
  if(!world.moves){notify('Draw your first piece in the cavern');return}
  save()
+ if(inEclipse())world.testLog=[]
  world.design=world.snapshot();isPaused=false;elapsed=0
- cursor=null;hideTip();hud();controls()
+ cursor=null;hideTip();$('notice').classList.remove('on');hud();controls()
  arp([294,440,587],.05)
 }
 function editDesign(){
  close();clearTimeout(winTimer)
- world.restore(world.design);delete world.design
+ world.restore(world.design);delete world.design;delete world.testLog
  isPaused=true;lastStage=0;cursor=null;hud();controls();tone(294)
 }
 function workshopResult(){
+ if(inEclipse()){eclipseResult();return}
  const l=world.level,win=world.won,guest=world.visitor
  if(win&&!guest){
    records.workshop??={}
@@ -427,7 +483,7 @@ function unpack(w,s){
  Object.assign(w,state)
 }
 function save(){
- if(inPractice())saveDesign()
+ if(inPractice()||inEclipse())saveDesign()
  if(inDaily()&&!world.won)store('.driftBoard',{day:daily.day,id:practice,revision:world.level.revision,s:pack(world),isPaused,tool,radius,armed,hinted:dailyHint})
  if(lab)return
  clearTimeout(saveTimer)
@@ -456,7 +512,7 @@ function start(saved){
    isPaused=inShop()||saved.isPaused;tool=saved.tool;radius=saved.radius
  }else{
    if(inShop()){
-     if(lab&&!saved?.blank)applyDesign(load(workshopKey(practice),[]))
+     if(lab&&!saved?.blank)applyDesign(inEclipse()?eclipseDraft():load(workshopKey(practice),[]))
    }else for(let j=0;j<185;j++)world.step()
    isPaused=inShop();tool=inventory[0];radius=1
  }
@@ -464,20 +520,21 @@ function start(saved){
  $('game').classList.toggle('lab',isFree())
  $('game').classList.toggle('workshop',inShop())
  $('game').classList.toggle('drift',inDaily())
+ $('game').classList.toggle('eclipse',inEclipse())
  $('game').classList.toggle('manyPowers',inDaily()&&Object.keys(l.charges).length>1)
  $('dailyHud').dataset.state=''
  if(!normalGuide)normalGuide=$('guide').innerHTML
- html('guide',inShop()?'<span>'+icon('mouse',15)+'Drag straight pieces</span><i></i><span><kbd>Space</kbd>Run or edit</span><i></i><span><kbd>Z</kbd>Undo</span><i></i><span><kbd>M</kbd>'+(lab?'Designs':'Run map')+'</span>':normalGuide)
+ html('guide',inShop()?'<span>'+icon('mouse',15)+'Drag straight pieces</span><i></i><span><kbd>Space</kbd>Run or edit</span><i></i><span><kbd>Z</kbd>Undo</span><i></i><span><kbd>M</kbd>'+(inEclipse()?'Daily map':lab?'Designs':'Run map')+'</span>':normalGuide)
  $('erase').dataset.tip=inShop()?'Reclaim drawn parts [E]':isFree()?'Erase materials [E]':'Reclaim drawn stone [E]'
  $('objective').classList.toggle('tight',l.sources.some(s=>s.x<100&&s.y<=54))
  $('scene').className=['grove','vault','forge'][biome]
  $('title').textContent=l.title
- $('depth').textContent=isFree()?Object.values(D.shelves).flat().length+' elements':inPractice()?'Workshop · '+pad(practice-29)+' / 06':inDaily()?'Daily Drift · '+(D.dailyRoute(daily.day).indexOf(practice)+1)+' / 3':lab?'Trial '+pad(practice-14)+' / 06':'Chamber '+pad(run.depth+1)+' / 08'
+ $('depth').textContent=inEclipse()?'Daily Eclipse':isFree()?Object.values(D.shelves).flat().length+' elements':inPractice()?'Workshop · '+pad(practice-29)+' / 06':inDaily()?'Daily Drift · '+(D.dailyRoute(daily.day).indexOf(practice)+1)+' / 3':lab?'Trial '+pad(practice-14)+' / 06':'Chamber '+pad(run.depth+1)+' / 08'
  $('lab').hidden=isFree()
  $('trials').hidden=inDaily()||inShop()
  $('daily').hidden=lab&&!inDaily()
- $('map').dataset.tip=inPractice()?'Workshop designs [M]':lab?('Return to '+hName()):'Run map [M]'
- html('map',inPractice()?icon('gear',23)+'<span>Designs</span>':icon(lab?'next':'map',23)+'<span>'+(lab?'Return':'Map')+'</span>')
+ $('map').dataset.tip=inEclipse()?'Daily map [M]':inPractice()?'Workshop designs [M]':lab?('Return to '+hName()):'Run map [M]'
+ html('map',inEclipse()?icon('sun',23)+'<span>Daily</span>':inPractice()?icon('gear',23)+'<span>Designs</span>':icon(lab?'next':'map',23)+'<span>'+(lab?'Return':'Map')+'</span>')
  $('hearts').hidden=lab
  html('hearts',Array.from({length:Math.max(3,run.hp)},(_,i)=>'<span class="'+(i>=run.hp?'empty':'')+'">'+icon('heart',22)+'</span>').join(''))
  $('hearts').setAttribute('aria-label',run.hp+' hearts')
@@ -620,6 +677,7 @@ function finish(){
 field.onpointerdown=e=>{
  if(world.design){notify('Press Edit to change the machine',1300);return}
  if(aim||stroke||modal.open||world.won||world.lost||e.button===1)return
+ if(inShop())$('notice').classList.remove('on')
  touching=e.pointerType==='touch'||e.pointerType==='pen'
  audioStart();field.setPointerCapture(e.pointerId);e.preventDefault();cursor=locationOf(e)
  if(armed){
@@ -665,6 +723,11 @@ function tick(){
  world.step();discoveries()
  if(inShop()){
    if(world.time%60===0){
+     if(inEclipse())world.testLog.push(world.goals.map(g=>g.last??null))
+     if(inEclipse()&&world.stage!==lastStage&&!world.won){
+       lastStage=world.stage
+       arp([330,494,659],.06)
+     }
      clockReadout()
      if(world.beats)tone([0,392,523,659][world.beats],.33)
      if(world.won||world.lost)conclude()
@@ -854,13 +917,14 @@ function ending(won){
 function newRun(s){lab=false;backup=null;cachedLab=cachedTrial=null;run=fresh(s);speed=1;start()}
 function hint(i=0){
  if(isFree()){codex(2);return}
- const hints=world.level.hints[world.stage]
+ const hints=world.level.hints[inEclipse()?0:world.stage]
  if(!hints)return
  if(inDaily()){dailyHint=true;progress();save()}
  if(!lab){run.hints++;save()}
  show('Hint '+(i+1)+' / 2',world.level.title,'<div class="bigIcon">'+icon('bulb',38)+'</div><p>'+hints[i]+'</p>',i?[['Try it',close]]:[['Another hint',()=>hint(1)],['Try it',close]])
 }
 function map(){
+ if(inEclipse()){dailyMap();return}
  if(inPractice()){workshopMap();return}
  if(lab){toggleLab();return}
  let body='<div class="panel">'
@@ -880,7 +944,7 @@ function codex(tab=0){
  const text=(title,content,t)=>'<div class="row">'+(t?icon(t,27):'')+'<span><h3>'+title+'</h3><p>'+content+'</p></span></div>'
  let body='<div class="tabs">'+['How to play','Elements','Reactions','Mechanisms'].map((x,i)=>'<button id="tab'+i+'" class="'+(i===tab?'selected':'')+'">'+x+'</button>').join('')+'</div><div class="fieldbook">'
  if(tab===0){
-   if(inShop())body+=text('Run and revise','Each stroke builds a straight piece. Select Run or press Space to test for up to 20 seconds. Edit rewinds the flow. The eraser refunds every piece you draw.','gear')+text('Three seconds together','The number below each altar is its target per second. During a test, the bar counts this second’s grains. The numbers show the previous second’s delivery and target. Keep all altars green for three seconds in a row.',WATER)+text('Blueprints',lab?'Match par to earn a star. Your best design is available from Designs. Guest blueprints never replace your own.':'Solve for a shard or match par for two. You can change routes from the run map. Your best solution also unlocks in the Workshop.','star')
+   if(inShop())body+=text('Run and revise','Each stroke builds a straight piece. Select Run or press Space to test for up to '+world.level.limit/60+' seconds. Edit rewinds the flow. The eraser refunds every piece you draw.','gear')+text('Three seconds together','The number below each altar is its target per second. During a test, the bar counts this second’s grains. The numbers show the previous second’s delivery and target. Keep all altars green for three seconds in a row.',WATER)+text(inEclipse()?'Daily Eclipse':'Blueprints',inEclipse()?'Feed each altar to release the next source. Keep all your earlier altars running. Today’s best design is saved on the daily map.':lab?'Match par to earn a star. Your best design is available from Designs. Guest blueprints never replace your own.':'Solve for a shard or match par for two. You can change routes from the run map. Your best solution also unlocks in the Workshop.','star')
    else body+=text('Follow the golden arrow','Feed the active altar with the element shown in the objective. The bar counts individual particles. Each completed offering opens the next gate.',16)+
    text('Draw in the cavern','Choose an element and drag. Stone stays in the air. Powders fall, liquids run and gases rise. Blue springs flow endlessly. A fine brush stretches supplies. Hold Shift when you start a stroke to preview a straight line. You can also turn this on in settings.',STONE)+
    text('Experiment freely','Space pauses the flow while you draw. Press period for one tick. Use Z to rewind, R to reset and E or right-click to reclaim stone. These actions are free.','hour')+

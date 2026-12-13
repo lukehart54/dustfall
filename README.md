@@ -60,6 +60,14 @@ Earn a star for each of the following in every room.
 
 Undo is free. Resetting preserves hint use for that attempt. Replay after solving to improve your best result. Finish all three to extend your streak. The seven-day strip marks completed days and gives a gold star for nine-star days. **Share result** copies the stars, strokes and a link without revealing a solution. The daily card has its own save and leaves the campaign untouched. If a room changes in an update, an incompatible unfinished board starts fresh. Stars already earned that day stay banked.
 
+### Daily Eclipse
+
+Clearing the three rooms at any score unlocks an optional machine. Open the crescent on the results screen or daily map. Draw a design, press **Run**, then use **Edit** to rewind as often as you like.
+
+The first altar opens a second source when it meets its quota for a second. Feed both open altars in the same second to release the last source. Supply all three for three consecutive seconds before the 30-second test ends. The numbers under the altars show deliveries and targets per second. The briefing shows the opening order. On the results screen, each chart column represents one second. Green means the altar met its target, amber shows a partial delivery and the darkest bars mark locked altars.
+
+Seven machines rotate through the week. Hints are free here. A clear earns a crescent on the seven-day strip. Your draft and lowest-stroke solution are saved separately for today. The shared result adds your best Eclipse stroke count. Playing or skipping the bonus leaves your nine-star score and streak alone.
+
 ## Clockwork Caverns
 
 [Open the Workshop](https://lukehart54.github.io/dustfall/#workshop) to build six machines. **Twin Falls** shows the first two slopes. Drag each line from the top of the dotted roof toward one of the water altars. Press **Run** and watch both streams.
@@ -98,6 +106,7 @@ The source uses Canvas 2D, Web Audio and plain JavaScript. The simulation has a 
 - `node tests/daily.cjs` replays the 18 daily layouts and verifies the 216-card cycle. With `CARDS=216` it solves all 648 scheduled rooms starting on UTC day 20800. Use `START` to change the first day.
 - `node tests/shortcuts.cjs` checks the former one-action wins, alternate solutions, heat range and gate infusion.
 - `node tests/daily-ui.cjs` solves six dates covering every layout in Chrome. Set `TOUCH=1` to test emulated phone gestures.
+- `node tests/eclipse.cjs` checks seven machines, staged unlocks, light collisions, rewind, empty builds and single pieces. Set `ECLIPSE=1` and run `node tests/daily-ui.cjs 20800 20801 20802 20803 20804 20805 20806` to play a week of full cards, including the bonus, in Chrome.
 - `node tests/daily-upgrade.cjs` checks old scores, incompatible saves, hint use and the midnight UTC rollover.
 - `node tests/drift.cjs` plays a full daily card in Chrome, checks a nine-star result, verifies save isolation and tests copying the result.
 - `node tests/browser.cjs` checks the portable edition in Chrome.

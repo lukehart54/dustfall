@@ -226,7 +226,9 @@ class World{
     }
     if(!b||gas(b)){
       const far=down+W
-      this.move(i,!b&&!a[far]&&t!==LAVA?far:down,this.flow[i])
+      // A fast fall crosses two cells. Stop on the light path so the
+      // next trace can hit the grain regardless of its starting row.
+      this.move(i,!b&&!a[far]&&t!==LAVA&&!this.rayPath?.[down]?far:down,this.flow[i])
       return
     }
     if(liquid(b)&&(t===SAND||t===LAVA||t===IRON||t===FROST||b===OIL&&t!==OIL)){
@@ -285,7 +287,7 @@ class World{
       if(s.period && this.time%s.period)continue
       for(let x=-s.r;x<=s.r;x++){
         const i=s.y*W+s.x+x
-        if(!a[i]&&(Math.abs(x)<s.r||this.random()%3))this.set(i,s.t,s.t===STEAM?500:0,s.d||0)
+        if(!a[i]&&(Math.abs(x)<s.r||this.random()%3))this.set(i,s.t,s.t===STEAM?500:s.t===MIST?210:0,s.d||0)
       }
     }
     for(const [x,y,w,h] of l.drains)this.rect(x,y,w,h,AIR)

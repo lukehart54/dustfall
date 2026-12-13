@@ -6,9 +6,92 @@ const {chromium}=require('playwright')
 const {pathFor}=require('./daily.cjs')
 require('../workshop.js')
 const D=globalThis.Dust
-const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../index.html')).href
+const url=process.env.DUSTFALL_URL||require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../index.html')).href
 const dates=[20800,20802,20806,20819,20823,20831]
 assert.equal(new Set(dates.flatMap(D.dailyRoute)).size,18)
+async function eclipse({p,day,click,drag,shot,touch}){
+ const id=D.eclipseId(day),l=D.workshop(id),lines=require('./eclipse.cjs')[id-45]
+ const read=key=>p.evaluate(k=>JSON.parse(localStorage.getItem('dustfall.1.'+k)),key)
+ const advance=n=>p.evaluate(n=>{
+   for(let i=0;i<n;i++)window.render(window.nextFrame=(window.nextFrame||0)+85)
+ },n)
+ const streak=(await read('records')).streak
+ const best=(await read('daily')).best
+ const workshop=(await read('records')).workshop
+ const run=await read('board')
+ await click('#eclipseEntry')
+ assert.equal(await p.textContent('#modalTitle'),l.title)
+ await click('#act1')
+ assert.equal(await p.textContent('#title'),l.title)
+ assert.equal(await p.locator('#gauges .locked').count(),2)
+ const stroke=async([t,x,y,u,v])=>{
+   await click('[data-tool="'+t+'"]')
+   await drag({flipped:false,shift:0},x,y,u,v)
+ }
+ await advance(1)
+ await stroke(lines[0])
+ await click('#pause')
+ await click('#speed');await click('#speed')
+ await advance(92)
+ await p.waitForSelector('#modal[open]')
+ assert.equal(await p.textContent('#modalTitle'),'Flow interrupted')
+ assert.doesNotMatch(await p.textContent('#inside'),/NaN|undefined/)
+ assert.equal(await p.locator('.flowBars i').count(),90)
+ await click('#act1')
+ await click('#hint');await click('#act1')
+ assert.match(await p.textContent('#objLabel'),/Strokes 1 /)
+ await click('#map')
+ await click('#eclipseEntry');await click('#act1')
+ await click('#lab');await click('#map')
+ assert.equal(await p.textContent('#title'),l.title)
+ assert.match(await p.textContent('#objLabel'),/Strokes 1 /)
+ for(const line of lines.slice(1))await stroke(line)
+ await advance(1)
+ assert.match(await p.textContent('#objLabel'),new RegExp('Strokes '+lines.length+' '))
+ if(day===20800)await shot('Draft'+(touch?'P':''))
+ await click('#pause')
+ await advance(21)
+ if(day===20800)await shot('Flow'+(touch?'P':''))
+ await advance(70)
+ await p.waitForSelector('#modal[open]')
+ if(await p.textContent('#modalTitle')!=='Eclipse sealed'){
+   await shot('Failed'+id)
+   console.log('Expected',lines,'received',(await read('eclipse')).plan,await p.textContent('#inside'))
+ }
+ assert.equal(await p.textContent('#modalTitle'),'Eclipse sealed')
+ assert(await p.locator('.flowBars i.full').count()>=9)
+ const result=await read('daily')
+ assert.equal(result.eclipse.moves,lines.length)
+ assert.deepEqual(best,result.best)
+ assert.equal((await read('records')).streak,streak)
+ assert.deepEqual((await read('records')).workshop,workshop)
+ assert.deepEqual(await read('board'),run)
+ await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async v=>window.shared=v}}))
+ await click('#act2')
+ const share=await p.evaluate(()=>window.shared)
+ assert.match(share,/9\/9 stars/)
+ assert.match(share,/Eclipse sealed/)
+ assert(!share.includes('blueprint'))
+ await click('#act1')
+ await click('#reset')
+ await click('#map')
+ assert.equal(await p.locator('.week .today.moon').count(),1)
+ await click('#eclipseEntry')
+ await click('#act1')
+ assert.match(await p.textContent('#objLabel'),new RegExp('Strokes '+lines.length+' '))
+ await p.reload()
+ await p.waitForSelector('#eclipseEntry')
+ await click('#eclipseEntry');await click('#act2')
+ assert.equal(await p.textContent('#title'),l.title)
+ assert.match(await p.textContent('#objLabel'),new RegExp('Strokes '+lines.length+' '))
+ await p.clock.setFixedTime(new Date((day+1)*86400000+1000))
+ await click('#brand')
+ await click('#playDaily')
+ assert.equal(await p.locator('#eclipseEntry').count(),0)
+ assert.equal(await p.locator('.week .moon').count(),1)
+ assert.equal((await read('daily')).eclipse,undefined)
+ console.log('Pass',day,id,l.title,touch?'touch':'mouse')
+}
 async function card(b,day,touch=false){
  const p=await b.newPage({viewport:touch?{width:390,height:844}:{width:1366,height:794},isMobile:touch,hasTouch:touch})
  try{
@@ -38,6 +121,7 @@ async function card(b,day,touch=false){
        await send('touchEnd')
      }
    }
+   assert.equal(await p.locator('#eclipseEntry').count(),0)
    await click('#act1')
    for(const [j,id] of D.dailyRoute(day).entries()){
      const l=D.dailyRoom(id,day)
@@ -71,6 +155,7 @@ async function card(b,day,touch=false){
      await p.waitForSelector('#modal[open] .dayWin')
      assert.equal(await p.locator('.dayWin .lit').count(),3)
      console.log('Pass',day,id,l.title,touch?'touch':'mouse')
+     assert.equal(await p.locator('#eclipseEntry').count(),Number(j===2))
      if(j<2)await click('#act2')
    }
    await click('#act1')
@@ -79,6 +164,10 @@ async function card(b,day,touch=false){
    assert.equal(await p.locator('.week .today.won').count(),1)
    assert.deepEqual(errors,[])
    if(day===20800)await shot(touch?'TouchStars':'Stars')
+   if(process.env.ECLIPSE){
+     await eclipse({p,day,click,drag,shot,touch})
+     assert.deepEqual(errors,[])
+   }
  }finally{await p.close()}
 }
 async function run(){

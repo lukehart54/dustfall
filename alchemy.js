@@ -281,6 +281,10 @@ P.trace=function(i,d=1,color=RAY,bounces=0){
  const a=this.a,from=i
  do{i+=d}while(inside(i)&&(!a[i]||a[i]===GLASS||a[i]===STEAM||a[i]===FIRE||a[i]===SKY))
  this.beams.push([from,i,color])
+ if(this.fixed&&this.time&&Math.abs(d)===1){
+   this.rayPath??=new Uint8Array(N)
+   this.rayPath.fill(1,Math.min(i,from)+1,Math.max(i,from))
+ }
  if(!inside(i))return
  const b=a[i]
  const send=(dir,t)=>{
@@ -336,6 +340,7 @@ P.pull=function(i,t){
 P.fields=function(){
  this.effects=this.effects.filter(e=>this.time-e.at<24)
  this.beams.length=0
+ this.rayPath?.fill(0)
  const a=this.a
  for(const t of nodes)for(let i=a.indexOf(t);i!==-1;i=a.indexOf(t,i+1)){
    if(t===RAY)this.trace(i)

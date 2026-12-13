@@ -41,11 +41,32 @@ function week(daily,records){
    const results=today?daily.best:records.driftLog?.[day]
    const stars=results?.reduce((n,r)=>n+(r?.stars||0),0)||0
    const cleared=results?.every(Boolean)||day<=records.lastDaily&&day>records.lastDaily-(records.streak||0)
+   const moon=today?daily.eclipse?.moves:records.eclipseLog?.[day]
    const weekday=new Date(day*86400000).toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short'})
-   parts.push('<span class="'+(today?'today ':'')+(cleared?'won':stars?'started':'')+'" aria-label="'+weekday+(cleared?' complete':'')+', '+stars+' stars">'+
+   parts.push('<span class="'+(moon?'moon ':'')+(today?'today ':'')+(cleared?'won':stars?'started':'')+'" aria-label="'+weekday+(cleared?' complete':'')+', '+stars+' stars'+(moon?', Eclipse sealed in '+moon+' strokes':'')+'">'+
      '<i>'+(stars===9?icon('star',17):cleared?icon('check',15):stars?icon('crystal',12):'')+'</i>'+weekday+'</span>')
  }
  return '<div class="week">'+parts.join('')+'</div>'
 }
-D.almanac={card,trail,checklist,week,tiers}
+function flowReport(w){
+ const {goals,stage,testLog:log}=w
+ const rows=goals.map((g,i)=>{
+   const locked=i>stage,ok=g.last>=g.max
+   const bars=log.map((beat,j)=>{
+     const n=beat[i],state=n==null?'off':n>=g.max?'full':n?'some':'dry'
+     const amount=Math.min(100,Math.round(n/g.max*100))
+     return '<i class="'+state+'" style="--volume:'+amount+'%" title="'+(j+1)+'s · '+(n==null?'Locked':n+' / '+g.max)+'"></i>'
+   }).join('')
+   return '<div class="row">'+icon(g.t,22)+'<span>'+g.label+'</span><b>'+(locked?'Locked':(g.last??0)+' / '+g.max)+'</b>'+
+     icon(locked?'lock':ok?'check':'reset',16)+'</div><div class="flowBars">'+bars+'</div>'
+ }).join('')
+ return '<div class="panel flowReport">'+rows+'<div class="axis"><span>1s</span>Green meets the target<span>'+log.length+'s</span></div></div>'
+}
+function diagnosis(w){
+ const g=w.goals.slice(0,w.stage+1).find(g=>g.best<g.max)
+ if(g)return g.best?g.label+' peaked at '+g.best+' per second. Its target is '+g.max+'.':'The '+g.label+' altar received nothing. Check the path from the source.'
+ if(!w.bestBeats)return 'Each altar met its target at least once. Line up three green columns in a row.'
+ return 'All three ran together for '+w.bestBeats+' of 3 seconds. Look for gaps in the green bars.'
+}
+D.almanac={card,trail,checklist,week,tiers,flowReport,diagnosis}
 })(globalThis.Dust)

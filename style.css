@@ -554,13 +554,31 @@ nav{gap:clamp(10px,1.03vw,22px)}
  .detour small{font-size:12px}
  .detour em{font-size:10px}
 }
-@media(max-aspect-ratio:1/1) and (min-height:650px){
+@media(max-aspect-ratio:1/1),(max-height:550px){
  .workshop #field{height:min(72vw,calc(100% - 194px))}
  .workshop #gauges{display:flex;position:absolute;left:0;right:0;top:105px;justify-content:center;font-size:clamp(15px,4.5vw,23px);gap:1.5vw;pointer-events:none}
  #gauges span{display:flex;align-items:center;gap:4px;background:#071429e6;padding:5px 6px;color:#e6f0ff;border:1px solid #57748b;border-radius:4px}
  #gauges b{font-weight:400;color:#ffda8b}
  #gauges .lit{border-color:#70d7a6}
  #gauges .lit b{color:#84fbc3}
+}
+@media(max-aspect-ratio:1/1) and (max-height:649px){
+ .workshop #field{height:min(72vw,calc(100% - 174px))}
+ .workshop #gauges{top:95px}
+ .workshop #gauges span{padding:3px 5px}
+}
+@media(max-height:550px) and (min-aspect-ratio:1/1){
+ .workshop #field{height:100%;top:0;bottom:auto}
+ .workshop #gauges{display:none}
+ .workshop.testing #location{display:none}
+ .workshop.testing #gauges{
+  position:fixed;display:flex;top:0;height:var(--head);align-items:center;z-index:4;gap:5px;font-size:clamp(13px,2.25vw,19px)
+ }
+ .workshop.testing #gauges span{padding:4px}
+}
+@media(max-width:680px) and (max-height:550px){
+ .workshop.testing #gauges span img{display:none}
+ .workshop.testing #brand img+img{display:none}
 }
 @media(max-width:385px){
  #gauges span img{display:none}
@@ -670,4 +688,57 @@ nav{gap:clamp(10px,1.03vw,22px)}
  .driftCards~.dayRules{margin-top:10px}
  .driftCards~.buttons{margin-top:10px}
  .drift .spell span{display:none}
+}
+
+/* A small eclipse above the completed daily card */
+.moonCard{
+ display:flex;gap:16px;align-items:center;text-align:left;width:100%;margin:20px auto 0;max-width:525px;padding:15px 20px;
+ border:1px solid #8968b6;border-radius:6px;color:#fff2dc;background:radial-gradient(ellipse at 4% 0%,#482c6b,transparent 72%),linear-gradient(105deg,#201c39,#191c38 68%,#222746);
+ box-shadow:inset 0 2px 0 #e2cdff12,inset 0 -4px 0 #030d272e;cursor:pointer
+}
+.moonCard:is(:hover,:focus-visible){border-color:#ffdd9c;box-shadow:0 0 14px #c991ff26}
+.moonCard b{display:block;font-size:25px;font-weight:400;margin-top:4px}
+.moonCard small{display:block;font:11px var(--mono);text-transform:uppercase;letter-spacing:1.25px;color:#dabaff}
+.moonCard.sealed small{color:#ffda82}
+.moonCard em{margin-left:auto;color:#ffe1a4;font:13px var(--mono)}
+.corona{
+ display:block;flex:none;width:36px;aspect-ratio:1;margin:0 7px;border-radius:50%;position:relative;
+ background:linear-gradient(130deg,#110e25,#291741);box-shadow:2px 1px 0 1px #fff8cb,4px 2px 2px 2px #ffb455,3px 1px 9px 4px #ec6a4db5,0 0 21px 7px #e357ec75;
+}
+.corona:after{content:"";position:absolute;right:-28%;top:40%;width:53%;aspect-ratio:1;background:#fffbe1;clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%)}
+.corona.trophy{margin:28px auto;width:60px}
+.week .moon i{border-color:#f8cd99;box-shadow:0 0 0 2px #513274,0 0 10px 2px #c971ec69}
+.week .moon i:after{content:"";position:absolute;top:0;left:calc(50% + 6px);width:7px;height:7px;border-radius:50%;box-shadow:2px 1px #ffe0ad;background:#281446}
+.eclipse #depth{color:#e6bfff}
+.eclipse #gauges .locked{background:#1d1734;border-color:#564773;color:#cab9e3}
+.eclipse #gauges .locked b{color:#cab9e3}
+@media(max-width:620px),(max-height:750px){
+ .moonCard{gap:10px;padding:10px 12px;margin-top:13px}
+ .moonCard em{font-size:11px;max-width:102px;text-align:right}
+ .moonCard small{font-size:10px;letter-spacing:.7px}
+ .moonCard b{font-size:22px}
+ .moonCard .corona{width:27px}
+ .moonCard~.buttons{margin-top:14px}
+}
+@media(max-width:460px){
+ .moonCard{padding:12px 11px}
+ .moonCard em{display:none}
+ .moonCard svg,.moonCard>img{margin-left:auto}
+ .moonCard b{font-size:21px}
+ .moonCard small{font-size:9px}
+ .eclipse #gauges{font-size:4.1vw}
+}
+
+.flowReport{padding:10px 16px}
+.flowReport .row{padding:9px 0 4px;border:0;min-height:0}
+.flowBars{display:flex;gap:2px;align-items:end;height:14px}
+.flowBars i{display:block;flex:1;background:#263950;border-top:1px solid #40617d;border-radius:1px;height:100%}
+.flowBars i.full{background:#59c69e;border-color:#c4ffdd}
+.flowBars i.some{background:linear-gradient(0deg,#ffbf69 var(--volume),#374153 var(--volume))}
+.flowBars i.off{background:#1b2639;border-color:#2a374b}
+.flowReport .axis{display:flex;justify-content:space-between;color:#adbdd6;font:11px var(--mono);margin:12px 0 3px}
+@media(max-width:460px){
+ .flowReport{padding:7px 10px}
+ .flowReport .axis{font-size:10px}
+ .flowBars{gap:1px}
 }
