@@ -742,3 +742,231 @@ nav{gap:clamp(10px,1.03vw,22px)}
  .flowReport .axis{font-size:10px}
  .flowBars{gap:1px}
 }
+
+/* Music box */
+#homeMusic{color:#9cf9dd}
+.row:has(#musicBox)>span{display:flex;gap:9px;align-items:center;color:#ffda8d}
+.nowPlaying{padding:12px;background:linear-gradient(110deg,#18445174,#3d345a88);border-radius:5px;border:1px solid #476581;color:#fff0cc}
+.nowPlaying b{display:block;font-size:26px;font-weight:400;margin-top:4px}
+.nowPlaying small,.tunes small{display:block;font:11px var(--mono);color:#a9bcda}
+.nowPlaying small{color:#8fecca;text-transform:uppercase;letter-spacing:1.35px}
+.volume{display:flex;align-items:center;gap:13px;margin:9px 0 12px}
+.volume button{color:var(--gold);min-width:36px;height:38px}
+.volume input{min-width:0;flex:1;accent-color:#ffcc75;cursor:pointer;height:26px}
+.volume output{font:14px var(--mono);color:#ffe0a5;min-width:4em}
+.tunes{display:grid;gap:4px}
+.tunes button{text-align:left;font-size:21px;gap:15px;padding:8px 15px;border:1px solid transparent;border-radius:4px}
+.tunes button>span{flex:1}
+.tunes button[aria-pressed=true]{background:#182f43;border-color:#588794;color:#9efddd}
+.tunes button:hover{background-color:#172c46}
+.tunes button[aria-pressed=false]>svg:last-child{visibility:hidden}
+.tunes i{width:18px;height:17px}
+.tunes .playing i{background:linear-gradient(#ffda8b,#ffb653);clip-path:polygon(0 92%,0 53%,19% 53%,19% 92%,39% 92%,39% 5%,61% 5%,61% 92%,81% 92%,81% 34%,100% 34%,100% 92%)}
+@media(max-width:520px),(max-height:720px){
+ .tunes button{padding:6px 9px;font-size:19px;gap:10px}
+ .tunes small{font-size:10px}
+ .nowPlaying{padding:8px}
+ .nowPlaying b{font-size:22px}
+ .volume{margin:3px 0}
+ .mixer+.buttons{margin-top:12px}
+}
+@media(max-aspect-ratio:1/1){
+ #skyTools{top:2.1vh;right:4vw;flex-direction:row;gap:8px}
+}
+
+/* A continuous, scrollable cross section of the three caverns */
+.scout{margin:18px auto 0;color:var(--cream);font-size:21px;min-height:32px}
+#modal:has(.atlas){width:min(1080px,96vw);overflow:hidden}
+#inside:has(.atlas){padding:5px;display:grid;grid-template-columns:1fr auto;align-items:center}
+#inside:has(.atlas)>h2,#inside:has(.atlas)>.eyebrow{grid-row:1;margin:0}
+#inside:has(.atlas)>h2{grid-column:1;text-align:left;font-size:34px;padding:13px 22px}
+#inside:has(.atlas)>.eyebrow{grid-column:2;padding-right:60px;letter-spacing:1px}
+#inside:has(.atlas)>.eyebrow:after{display:none}
+.atlas{
+ grid-column:1/-1;display:grid;grid-template-columns:1.85fr minmax(338px,1fr);
+ height:min(655px,calc(94dvh - 76px));text-align:left;border-top:1px solid #715b41
+}
+.mapViewport{position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-color:#75829b #081627;scrollbar-width:thin;isolation:isolate;background:#020819}
+.mapBoard{height:1320px;position:relative;overflow:hidden}
+.atlasSky,.trails,.mapRegion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mapRegion{background-size:cover;background-position:center;bottom:auto;mask-image:linear-gradient(transparent,#000 17%,#000 84%,transparent)}
+.mapRegion:first-child{mask-image:linear-gradient(#000 80%,transparent)}
+.mapRegion:last-child{mask-image:linear-gradient(transparent,#000 23%)}
+.atlasSky:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07122688,transparent 22%,transparent 78%,#07122688),linear-gradient(#07152445,#020d23a1 26%,#0c142465 45%,#11112bba 72%,#0e092c88)}
+.mapRegionName{
+ position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:9px;
+ font:11px var(--mono);letter-spacing:2px;color:var(--region);text-transform:uppercase;white-space:nowrap;z-index:1;
+ background:linear-gradient(90deg,transparent,#061327f5 14%,#061327f5 86%,transparent);padding:6px 24px;pointer-events:none
+}
+.mapRegionName i{background:currentColor;transform:rotate(45deg);width:4px;height:4px}
+.trails{filter:drop-shadow(0 2px 1px #050b20)}
+.trails path{fill:none;stroke-width:2.3;stroke-linecap:round;stroke:#adc8dc83;stroke-dasharray:2 6}
+.trails .traveled{stroke:#7bf0c5;stroke-width:3;stroke-dasharray:none}
+.trails .nextRoad,.trails .outgoing{stroke:#7de8ff;stroke-width:2.6;stroke-dasharray:3 5}
+.trails .openRoad,.trails .incoming{stroke:#ffda81;stroke-width:3;stroke-dasharray:4 6}
+.trails .incoming{stroke:#fff1a9;stroke-width:3.6}
+@keyframes descend{to{stroke-dashoffset:-30}}
+@keyframes shimmer{to{filter:drop-shadow(0 0 9px #ffcc58c7) brightness(1.16)}}
+.moving .trails .openRoad,.moving .trails .incoming{animation:descend 2s linear infinite}
+.stop{
+ position:absolute;display:flex;flex-direction:column;justify-content:center;width:24%;height:82px;gap:2px;transform:translate(-50%,-50%);touch-action:pan-y;
+ color:#e5f1ff;isolation:isolate
+}
+.stop:not(:disabled):active{transform:translate(-50%,-48%)}
+.stop:is(:hover,:focus-visible){z-index:2}
+.stop .island{display:block;position:relative;transform:translateY(-4px)}
+.island>img{width:86px;height:auto;filter:drop-shadow(0 5px 3px #010514bd)}
+.stop.later .island{filter:saturate(.78) brightness(.75)}
+.stop .island i{position:absolute;right:5%;top:-2%;width:22px;height:22px;border-radius:50%;background:#0f1a30;border:1px solid #bea277;display:grid;place-items:center;box-shadow:0 1px 4px #050a19}
+.stop.passed .island i{background:#12514c;border-color:#8afedd;color:#adffcb}
+.stop .stopName{
+ position:absolute;top:83%;display:block;border-radius:3px;padding:3px 6px 4px;background:#061021eb;border:1px solid #475975;max-width:98%;
+ font:19px/.98 var(--ui);text-align:center;text-wrap:balance
+}
+.later .stopName{color:#bacde4}
+.here .stopName,.ready .stopName{background:#382816;border-color:#e5af54;color:#ffe2a0}
+.passed .stopName{color:#97f2d2;border-color:#379c87}
+.ready .island,.here .island{filter:drop-shadow(0 0 6px #ffad4b8c)}
+.moving .ready .island{animation:shimmer 1.7s ease-in-out infinite alternate}
+.ahead.later .stopName{color:#c1f4ff;border-color:#6dbbdc}
+.stop[aria-pressed=true] .island,.stop:hover .island{filter:brightness(1.17) drop-shadow(0 0 12px #ffdf78ed)}
+.stop[aria-pressed=true] .stopName{color:#251a0e;background:linear-gradient(#ffecaa,#ffc461);border-color:#fff4be;text-shadow:0 1px #fff4ad}
+.stop[aria-pressed=true]:before{content:"";position:absolute;border:solid transparent;border-width:10px 9px 0;border-top-color:#ffe291;top:-11px;filter:drop-shadow(0 2px 2px #312113)}
+.itinerary{position:relative;min-height:0;background:linear-gradient(#14253c,#0b1423);border-left:1px solid #846e54;display:flex;flex-direction:column}
+.journeyStats,.journeyActions,.stopType,.placeReward,.connections button,.packContents,.packContents span{display:flex;align-items:center}
+.journeyStats{gap:8px;padding:10px 20px;min-height:48px;font:14px var(--mono)}
+.journeyStats>img:nth-child(2){margin-left:10px}
+.journeyStats button{margin-left:auto;color:#bfcfea;gap:6px;min-height:31px;font:20px var(--ui)}
+#placeInfo{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#445978 #0d1d33}
+.placeHead{
+ padding:26px 22px 18px;position:relative;isolation:isolate;background-size:cover;background-position:center;
+ border-block:1px solid #475a75
+}
+.placeHead:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061228e6,#0811254a),linear-gradient(transparent,#06112493)}
+.placeHead b{display:block;font:34px/.96 var(--ui);color:#fff0cb;margin-top:7px;text-shadow:0 2px 3px #080c16}
+.placeHead small,.connections small{display:block;text-transform:uppercase;letter-spacing:1.3px;color:#ffcd75;font:11px var(--mono)}
+.placeDetails,.connections,.routeNote,.packContents,.relicNames{margin:17px 21px}
+.stopType{gap:5px;font-size:24px}
+.stopType img:first-of-type{margin-left:auto}
+.placeDetails p{font-size:14px;margin:4px 0 10px}
+.placeReward{gap:8px;font:12px var(--mono);color:#ffde9a}
+.connections{border-top:1px solid var(--line);padding-top:13px}
+.connections small{color:var(--silver);margin-bottom:5px}
+.connections button{width:100%;color:#d7e4f5;gap:10px;text-align:left;min-height:32px}
+.connections button svg{margin-left:auto;color:#a0b7cd}
+.journeyActions{gap:10px;padding:10px 15px 17px;justify-content:center}
+.journeyActions .action{font-size:21px;padding:6px 12px;flex:auto}
+.routeNote,.relicNames{font-size:13px}
+.packContents{gap:6px;flex-wrap:wrap}
+.packContents span{gap:6px;padding:5px;background:#0c1626;font-size:17px}
+@media(max-width:920px),(max-height:700px){
+ .atlas{grid-template-columns:1.7fr minmax(280px,1fr)}
+ .placeHead{padding:12px 14px}
+ .placeHead b{font-size:27px}
+ .stop .stopName{font-size:17px;padding:3px 4px}
+ .journeyStats{min-height:35px;padding:3px 13px}
+ .journeyActions{padding:8px 10px 12px;gap:5px}
+ .journeyActions .action{font-size:19px;min-height:37px;padding:4px 7px}
+ .placeDetails,.connections,.routeNote,.packContents,.relicNames{margin:12px 14px}
+}
+@media(max-width:740px) and (orientation:portrait),(max-width:560px){
+ #inside:has(.atlas)>h2{font-size:26px;padding:10px 12px}
+ #inside:has(.atlas)>.eyebrow{padding-right:38px;font-size:10px}
+ #inside:has(.atlas)>#close{top:12px;right:10px}
+ .atlas{display:flex;flex-direction:column;height:calc(94dvh - 60px)}
+ .mapViewport{flex:1}
+ .mapBoard{height:1100px}
+ .mapRegionName{font-size:9px;letter-spacing:1px}
+ .stop{height:64px}
+ .island>img{width:64px}
+ .stop .stopName{font-size:15.5px;top:79%;padding:2px 3px}
+ .stop .island i{width:18px;height:18px;top:-6%}
+ .stop[aria-pressed=true]:before{border-width:7px 6px 0;top:-8px}
+ .itinerary{border-left:0;border-top:1px solid #99794d}
+ .placeHead{padding:11px 12px;border-top:0}
+ .placeHead b{font-size:25px}
+ .placeHead small{font-size:10px}
+ .journeyStats{position:absolute;top:3px;right:1px;z-index:1;padding:4px 9px;gap:5px;font-size:12px}
+ .journeyStats>img{width:auto;height:14px}
+ .journeyStats button{margin-left:6px;font-size:17px}
+ .journeyStats button img{display:none}
+ .journeyStats>img:nth-child(2){margin-left:1px}
+ .placeDetails{margin:8px 12px 0}
+ .stopType{font-size:21px}
+ .placeDetails p{font-size:12px;line-height:1.2;margin:3px 0 6px}
+ .placeReward{font-size:11px}
+ .routeNote{font-size:12px;margin:7px 12px 2px;line-height:1.3}
+ #placeInfo{flex:initial;max-height:31dvh;min-height:0}
+ .connections{display:none}
+ .packContents span{font-size:15px;padding:1px 3px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .placeHead{padding:6px 11px}
+ .placeHead b{margin-top:4px;font-size:22px}
+ .journeyStats{top:0}
+ .journeyActions .action{font-size:18px}
+ .mapBoard{height:1020px}
+ .routeNote{font-size:11px}
+}
+@media(max-height:525px) and (orientation:landscape){
+ #inside:has(.atlas)>h2{font-size:24px;padding:5px 10px}
+ #inside:has(.atlas)>#close{top:6px;right:9px}
+ #inside:has(.atlas)>.eyebrow{font-size:10px}
+ .atlas{height:calc(94dvh - 48px);grid-template-columns:1.6fr 1fr}
+ .mapBoard{height:935px}
+ .connections{display:none}
+ .placeHead{padding:6px 10px}
+ .placeHead b{font-size:22px;margin-top:3px}
+ .placeDetails,.routeNote{margin:6px 11px}
+ .stopType{font-size:20px}
+ .placeDetails p,.routeNote{font-size:12px;line-height:1.15}
+ .placeReward{font-size:11px}
+ .journeyActions .action{font-size:17px;min-height:32px}
+ .stop{height:60px}
+ .island>img{width:60px}
+ .stop .stopName{font-size:15px;top:77%}
+ .stop[aria-pressed=true]:before{top:-7px;border-width:6px 5px 0}
+ .mapRegionName{font-size:9px;padding:3px 18px}
+}
+
+#viewRoom{display:block;width:100%;text-align:left}
+#viewRoom span{display:flex;gap:4px;align-items:center;position:absolute;right:16px;top:26px;color:#9ee8ff;font:11px var(--mono)}
+#viewRoom span svg{width:11px}
+#viewRoom canvas,.survey canvas{display:block;width:100%;height:auto;aspect-ratio:20/9;background-size:cover;image-rendering:auto}
+@media(min-width:921px) and (min-height:760px){
+#viewRoom:has(canvas){padding:0 0 12px;background:#0b192d}
+#viewRoom:has(canvas) :is(small,b){padding:0 21px}
+#viewRoom:has(canvas) b{font-size:30px}
+#viewRoom:has(canvas) small{margin-top:12px}
+#viewRoom:has(canvas) span{top:auto;bottom:50px}
+#viewRoom:has(canvas)+.placeDetails{margin-top:12px}
+#viewRoom:has(canvas)~.connections{margin-block:11px;padding-top:9px}
+#viewRoom:has(canvas)~.routeNote{margin-block:10px}
+}
+@media(max-width:920px),(max-height:759px){
+ #viewRoom canvas{display:none}
+}
+.survey h3,.survey .goals,.survey p{margin:12px 18px}
+.goals>div{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:19px}
+@media(max-width:920px),(max-height:700px){
+ #viewRoom span{right:10px;top:12px;font-size:10px}
+}
+@media(max-width:740px) and (orientation:portrait),(max-width:560px){
+ #viewRoom span{bottom:14px;top:auto}
+ #viewRoom b{font-size:min(6vw,25px)}
+ .journeyStats{top:0}
+ #placeInfo:has(.survey){max-height:40dvh}
+ .survey canvas{width:auto;max-width:100%;max-height:20dvh;margin:auto}
+ .survey h3{display:none}
+ .goals>div{font-size:17px;margin-top:3px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ #viewRoom span{bottom:7px}
+ .journeyStats{min-height:23px;padding-block:0}
+}
+@media(max-height:525px) and (orientation:landscape){
+ #viewRoom span{top:7px}
+}
+
+.stop.later[aria-pressed=true] .stopName{background:#a9ecff;color:#08182e;border-color:#cbf9ff;text-shadow:none}
+.stop.later[aria-pressed=true]:before{border-top-color:#a9ecff}

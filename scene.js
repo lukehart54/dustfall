@@ -164,8 +164,8 @@ function drawMatter(w){
  }
 }
 // Render only immovable rock to this layer. Moss follows the simulation's exact top contour.
-function terrain(world,realm){
- c=blocks.getContext('2d');c.clearRect(0,0,width,height);c.imageSmoothingEnabled=false
+function terrain(world,realm,layer=blocks){
+ c=layer.getContext('2d');c.clearRect(0,0,width,height);c.imageSmoothingEnabled=false
  random=rng(2231+world.level.id*1777)
  const a=world.a,solid=(x,y)=>x>=0&&x<width&&y>=0&&y<height&&a[(x>>1)+(y>>1)*W]===ROCK
  const tops=[],edges=[],moss=[
@@ -639,7 +639,7 @@ function eclipse(w,t){
  star(x+Math.cos(a)*r,y+Math.sin(a)*r,phase===3?7:4,'#fffdeb')
  c.restore()
 }
-function draw(ctx,w,t,brush,preview,guide){
+function draw(ctx,w,t,brush,preview,guide,layer=blocks){
  c=ctx;c.imageSmoothingEnabled=false;c.clearRect(0,0,width,height)
  for(const [x0,y0,k,p] of motes){
    const x=x0+Math.sin(t*.55+p*43)*9,y=(y0-t*(2+k*6)%height+height)%height
@@ -652,7 +652,7 @@ function draw(ctx,w,t,brush,preview,guide){
  }
  c.globalAlpha=1
  if(w.level.eclipse)eclipse(w,t)
- c.drawImage(blocks,0,0)
+ c.drawImage(layer,0,0)
  const l=w.level
  for(const [x,y,a,b] of l.wards){
    rect(x*2,y*2,a*2,b*2,'#b65aff1a')
@@ -725,5 +725,18 @@ function draw(ctx,w,t,brush,preview,guide){
    else star(2*x+1,2*y+1,1,'#fff')
  }
 }
-Object.assign(D,{draw,terrain})
+// A preview has its own world and terrain layer. Looking ahead cannot
+// advance an active stream or paint a future cliff into the real room.
+function miniature(l,run,d){
+ const biome=l.machine?l.biome:D.realm(d)
+ const w=new D.World(l,l.kit||run.inventory,l.kit?{}:run.bonuses,l.machine?137+l.id:run.seed+d*181)
+ const surface=make(width,height),layer=make(width,height)
+ terrain(w,biome,layer)
+ if(!l.machine)for(let j=0;j<185;j++)w.step()
+ draw(surface.getContext('2d'),w,0,null,null,false,layer)
+ surface.className=['grove','vault','forge'][biome]
+ surface.setAttribute('aria-label',l.title+' starting layout')
+ return surface
+}
+Object.assign(D,{draw,terrain,miniature})
 })(globalThis.Dust)

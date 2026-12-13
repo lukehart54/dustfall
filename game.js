@@ -12,17 +12,88 @@ let run=load('',null)||fresh(),lab=false,backup,world,inventory,history=[],isPau
 const sizes=D.sizes
 let straight=false,touching=false,normalGuide
 let cursor=null,stroke=null,tipTimer,timer,winTimer,lastStage=0,saveTimer,canClose=true,moveTime=0,noSave=false
-let ac
+// Keep the old speaker preference as a master switch. In particular an
+// upgrade must never start music for someone who had muted the game.
+prefs.music??=65
+prefs.effects??=true
+if(!D.songs[prefs.track])prefs.track=null
+let ac,effects,player,theme=0,sceneSong=0,playing=prefs.track??0,background=document.hidden
+function mix(){
+ const active=prefs.sound&&!background
+ if(ac){
+   effects.gain.setTargetAtTime(active&&prefs.effects?1:0,ac.currentTime,.012)
+   if(active&&prefs.music&&!player)player=D.soundtrack(ac,id=>{playing=id;musicLabels()})
+   player?.set(playing,prefs.track!==null,active?prefs.music/100:0)
+ }
+ musicLabels()
+}
 function audioStart(){
- if(!prefs.sound)return
- try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume()}catch{}
+ if(!prefs.sound||background)return
+ try{
+   if(!ac){
+     ac=new (window.AudioContext||window.webkitAudioContext)()
+     effects=ac.createGain();effects.connect(ac.destination)
+     mix()
+   }
+   if(ac.state==='suspended'||ac.state==='interrupted')ac.resume().catch(()=>{})
+ }catch{}
+}
+function musicScene(index){
+ if(index===theme)return
+ theme=index
+ if(prefs.track===null){playing=index;mix()}
+}
+function musicLabels(){
+ const current=D.songs[playing],off=!prefs.music||!prefs.sound
+ for(const id of ['audio','homeAudio']){
+   const btn=$(id),action=prefs.sound?'Mute all audio':'Enable audio'
+   if(btn.dataset.tip!==action){
+     html(id,icon(prefs.sound?'sound':'mute',id==='audio'?21:20))
+     btn.dataset.tip=action;btn.setAttribute('aria-label',action)
+   }
+ }
+ if($('musicBox'))$('musicBox').textContent=off?'Off':prefs.music+'%'
+ if(!$('trackName'))return
+ $('trackName').textContent=current.title
+ $('musicStatus').textContent=!prefs.sound?'All audio muted':off?'Music off':prefs.track===null?'Following the map':'Repeat this song'
+ $('musicVolume').value=prefs.music
+ $('volReadout').textContent=prefs.music+'%'
+ $('mixMute').innerHTML=icon(off?'mute':'sound',21)
+ $('mixMute').setAttribute('aria-label',off?'Turn music on':'Mute music')
+ $('autoSong').setAttribute('aria-pressed',prefs.track===null)
+ for(const btn of modal.querySelectorAll('[data-song]')){
+   btn.setAttribute('aria-pressed',+btn.dataset.song===prefs.track)
+   btn.classList.toggle('playing',+btn.dataset.song===playing&&!off)
+ }
+}
+function musicBox(back=close){
+ const list=D.songs.map((s,i)=>'<button data-song="'+i+'">'+icon([SPORE,D.CRYSTAL,D.EMBER,D.DYNAMO,MIST][i],24)+'<span>'+s.title+'<small>'+s.scene+'</small></span><i></i></button>').join('')
+ show('Dustfall · Original score','Music box',
+   '<div class="mixer"><div class="nowPlaying"><small id="musicStatus"></small><b id="trackName"></b></div>'+
+   '<div class="volume"><button id="mixMute"></button><input id="musicVolume" aria-label="Music volume" type="range" min="0" max="100" step="1"><output for="musicVolume" id="volReadout"></output></div>'+
+   '<div class="tunes"><button id="autoSong">'+icon('map',22)+'<span>Follow the map<small>Start each area with its theme</small></span>'+icon('check',18)+'</button>'+list+'</div></div>',[['Back',back]])
+ const apply=()=>{
+   if(prefs.music)prefs.sound=true
+   audioStart();mix();store('.prefs',prefs)
+ }
+ const enable=()=>{prefs.music||=prefs.lastMusic||65;apply()}
+ $('musicVolume').oninput=e=>{prefs.music=+e.target.value;if(prefs.music)prefs.lastMusic=prefs.music;apply()}
+ $('mixMute').onclick=()=>{
+   if(prefs.sound&&prefs.music){prefs.lastMusic=prefs.music;prefs.music=0;apply()}
+   else enable()
+ }
+ $('autoSong').onclick=()=>{prefs.track=null;playing=theme;enable()}
+ for(const btn of modal.querySelectorAll('[data-song]'))btn.onclick=()=>{
+   prefs.track=playing=+btn.dataset.song;enable()
+ }
+ musicLabels()
 }
 function tone(freq,duration=.14,delay=0,amp=.042,wave='sine'){
- if(!prefs.sound||!ac)return
+ if(!prefs.sound||!prefs.effects||!ac||background)return
  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay
  o.type=wave;o.frequency.value=freq;g.gain.setValueAtTime(.0001,t)
  g.gain.exponentialRampToValueAtTime(amp,t+.013);g.gain.exponentialRampToValueAtTime(.0001,t+duration)
- o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+duration+.01)
+ o.connect(g);g.connect(effects);o.start(t);o.stop(t+duration+.01)
 }
 function arp(notes,b=.11){notes.forEach((n,i)=>{tone(n,.62,b*i);tone(n*2,.27,b*i,.012,'triangle')})}
 function notify(msg,duration=2600){
@@ -52,14 +123,14 @@ function homeMenu(){
  }
  finish();save();clearPower();close()
  $('home').hidden=false;$('game').hidden=true
- const active=run.depth>0||run.strokes>0
+ const active=run.depth>0||run.strokes>0||run.phase!=='play'
  const entry=(img,title,subtitle)=>icon(img,34)+'<span><b>'+title+'</b><small>'+subtitle+'</small></span>'+icon('next',20)
- html('playRun',entry('hour',active?'Continue descent':'Begin descent',active?'Chamber '+pad(run.depth+1)+' · '+roomName(run.id):'8 rooms · Draft elements'))
+ html('playRun',entry('hour',active?'Continue descent':'Campaign map',active?(run.phase==='route'?'Choose your next path':'Chamber '+pad(run.depth+1)+' · '+roomName(run.id)):'8 chambers · Branching paths'))
  const day=D.dayNumber(),same=daily?.day===day
  const n=same?daily.best.filter(Boolean).length:0
  html('playDaily',entry('sun','Daily Drift',n===3?(daily.eclipse?'Eclipse sealed':'Bonus unlocked')+' · '+totalStars()+' / 9':n?'Continue · '+n+' / 3 cleared':'3 daily puzzles · '+dateText(day)))
  html('records','<span>'+icon('crystal',15)+records.finds.length+' / '+D.recipes.length+' mixes</span><i></i><span>'+icon('trial',15)+records.trials.length+' / 6 trials</span><i></i><span>'+icon(FIRE,15)+streak(day)+' day streak</span>')
- html('homeAudio',icon(prefs.sound?'sound':'mute',20))
+ musicScene(0);musicLabels()
  D.sanctuary.render(performance.now(),prefs.motion)
 }
 function leaveHome(){
@@ -77,9 +148,11 @@ function homeInit(){
    '<div class="row">'+icon(STONE,30)+'<span><h3>Draw a path</h3><p>Pick a material, then drag in the cavern. Try a downhill stone bridge to catch the first spring.</p></span></div>'+
    '<div class="row">'+icon(SPORE,30)+'<span><h3>Feed the altar</h3><p>Follow the golden arrow. Fill its bar to open the next gate. Violet borders block your brush. Moving particles can cross.</p></span></div>'+
    '<div class="row">'+icon('wind',30)+'<span><h3>Play with powers</h3><p>Choose a relic after your second chamber. Practice its power in the Lab or play three daily puzzles.</p></span></div>'+
-   '<div class="row">'+icon('undo',23)+'<span><h3>Experiment freely</h3><p>Pause to draw, undo a stroke or reset the room. Try a live example in Lab → Mixes.</p></span></div></div>',[['Back',close],['Play',()=>{close();leaveHome();if(run.phase!=='play')phase()}]])
- $('homeAudio').onclick=()=>{toggleSound();html('homeAudio',icon(prefs.sound?'sound':'mute',20))}
- $('playRun').onclick=()=>{leaveHome();if(run.phase!=='play')phase();arp([330,494,659])}
+   '<div class="row">'+icon('undo',23)+'<span><h3>Experiment freely</h3><p>Pause to draw, undo a stroke or reset the room. Try a live example in Lab → Mixes.</p></span></div></div>',[['Back',close],['Play',()=>{close();startCampaign()}]])
+ html('homeMusic',icon('music',21))
+ $('homeMusic').onclick=()=>musicBox()
+ $('homeAudio').onclick=toggleSound
+ $('playRun').onclick=startCampaign
  $('playLab').onclick=()=>{leaveHome();playOutside(14)}
  $('playDaily').onclick=()=>dailyMap()
  $('playTrials').onclick=()=>masterTrials()
@@ -325,7 +398,7 @@ function applyDesign(lines){
  }
  return true
 }
-const pendingChoice=()=>!lab&&run.phase!=='play'
+const pendingChoice=()=>!lab&&!atHome()&&run.phase!=='play'
 function workshopMap(result=false){
  const cards=D.plans.map(([title,theme,badge,par],i)=>{
    const id=i+30,best=bestDesign(id)
@@ -492,7 +565,17 @@ function save(){
 }
 function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(save,450)}
 window.addEventListener('pagehide',save)
-document.addEventListener('visibilitychange',()=>{if(document.hidden){finish();save()}})
+function audioVisibility(hidden){
+ if(background===hidden)return
+ background=hidden;mix()
+ if(!hidden&&ac)audioStart()
+}
+window.addEventListener('pagehide',()=>audioVisibility(true))
+window.addEventListener('pageshow',()=>audioVisibility(document.hidden))
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){finish();save()}
+ audioVisibility(document.hidden)
+})
 function start(saved){
  touching=false;$('loupe').hidden=true
  clearTimeout(winTimer);clearTimeout(saveTimer);clearTimeout(timer);$('notice').classList.remove('on')
@@ -503,6 +586,8 @@ function start(saved){
  inventory=l.kit||(isFree()?D.shelves[shelf]:run.inventory)
  world=new D.World(l,isFree()?Object.values(D.shelves).flat():inventory,l.kit||lab?{}:run.bonuses,inShop()?137+l.id:inDaily()?daily.day*113+practice:lab?137+practice:run.seed+run.depth*181)
  const biome=inShop()?l.biome:inDaily()?D.dailyTier(practice):lab?(isFree()?0:Math.floor((practice-15)/2)):D.realm(run.depth)
+ sceneSong=inEclipse()?4:inShop()?3:biome
+ if(!atHome())musicScene(sceneSong)
  D.terrain(world,biome)
  if(!lab&&saved&&run.phase==='play'&&saved.seed===run.seed&&saved.depth===run.depth&&saved.id===run.id){
    if(inShop())applyDesign(saved.s.plan)
@@ -613,7 +698,7 @@ function controls(){
  const d=6+radius*3
  html('size','<i style="width:'+d+'px;height:'+d+'px"></i>'+(radius+1))
  $('smaller').disabled=radius===0;$('larger').disabled=radius===sizes.length-1
- html('audio',icon(prefs.sound?'sound':'mute',21));$('audio').dataset.tip=prefs.sound?'Mute sound':'Enable sound'
+ musicLabels()
 }
 function resize(d){radius=Math.max(0,Math.min(sizes.length-1,radius+d));tone(380+radius*70,.09);controls();queueSave()}
 function pause(){if(inShop()){testDesign();return}isPaused=!isPaused;controls();queueSave()}
@@ -786,6 +871,7 @@ document.addEventListener('touchstart',e=>{
  tapStart=e.touches.length===1&&e.target.closest('button')?e.touches[0]:null
 },{passive:true})
 document.addEventListener('touchend',e=>{
+ audioStart()
  const start=tapStart,button=e.target.closest('button')
  tapStart=null
  if(!button||!start||!e.cancelable||e.changedTouches.length!==1||e.touches.length)return
@@ -825,6 +911,9 @@ function conclude(){
  if(world.lost){
    run.hp--;run.phase='lost';arp([330,247,196,130])
  }else{
+   if(D.expedition(run.seed).byId.get(run.id)?.spring&&run.hp<5){
+     run.hp++;run.springHeal=true
+   }
    run.earned=Number(!!(world.level.kit||world.fulfilled))
    if(run.earned){
      run.shards=(run.shards||0)+1
@@ -870,7 +959,9 @@ function reward(){
  const wallet='<div class="wallet">'+icon('star',17)+'<span>'+bank+' shard'+(bank===1?'':'s')+(run.earned?' · +'+Number(run.earned)+' earned':'')+'</span>'+
    '<button class="action" id="redraw" '+(bank?'':'disabled')+'>Reroll · 1</button>'+
    '<button class="action" id="heal" '+(bank<2||run.hp>=5?'disabled':'')+'>Heart · 2</button></div>'
- show('Chamber '+pad(level)+' cleared',element?'Choose an element':'Choose a relic',body+(level>1?wallet:''),[],false,true)
+ const scout='<button class="scout" id="scout">'+icon('map',20)+'Scout routes'+icon('next',15)+'</button>'
+ show('Chamber '+pad(level)+' cleared'+(run.springHeal?' · +1 heart':''),element?'Choose an element':'Choose a relic',body+(level>1?wallet:'')+scout,[],false,true)
+ $('scout').onclick=()=>expedition('scout')
  if(level>1){
    $('redraw').onclick=()=>{
      run.shards--;run.rolls=rolls+1;run.lastHand=element?hand:choices.map(r=>r.name)
@@ -890,31 +981,38 @@ function reward(){
      run.powers??={}
      run.powers[power]=(run.powers[power]||0)+1
    }
-   delete run.rolls;delete run.lastHand;delete run.earned
+   delete run.rolls;delete run.lastHand;delete run.earned;delete run.springHeal
    arp([440,660,880]);run.phase='route';save();choosePath()
  })
 }
-function choosePath(replace=false){
- const d=replace?run.depth:run.depth+1,options=D.routes(run.seed,d)
- const id=28+d,machine=d>=2?D.workshop(id):null
- const next=id=>{
-   run.depth=d;run.id=id;run.phase='play';run.path[d]=id;speed=1
+function startCampaign(){
+ leaveHome();musicScene(sceneSong)
+ if(run.phase!=='play'){phase();return}
+ if(!run.depth&&!run.strokes&&!world.moves)expedition('begin')
+ arp([330,494,659])
+}
+function expedition(mode){
+ const changing=mode==='change',travel=mode==='travel'
+ const from=changing?run.path[run.depth-1]:run.id
+ const enter=id=>{
+   // The preview can inspect the entire graph. Only the next edges are playable.
+   if((!travel&&!changing)||!D.expedition(run.seed).byId.get(from).next.includes(id)||id===run.id)return
+   if(travel)run.depth++
+   run.id=id;run.phase='play';run.path[run.depth]=id;speed=1
    start();arp([294,440])
  }
- const body='<p>'+D.realms[D.realm(d)]+'</p><div class="choices">'+options.map(id=>{
-   const l=D.chamber(id,run.inventory)
-   return '<button class="choice" id="path'+id+'"><span class="reward">'+l.goals.map(g=>icon(g.t,26)).join('')+'</span>'+l.title+'<small>'+(l.kit?'Master trial · +1 shard<br>'+D.themes[id-15]:l.goals.length+' objective'+(l.goals.length>1?'s':'')+' · '+l.stock[STONE]+' stone'+(l.traps.length?' · Thorns':'')+(l.portals.length?' · Portal':''))+'</small></button>'
- }).join('')+'</div>'
- const extra=machine&&!replace?'<button class="choice detour" id="path'+id+'">'+icon('gear',30)+'<span>Workshop · '+machine.title+'<small>'+machine.theme+' · Build first, then run hands-free</small></span><em>+1 shard<br>+2 at par</em></button>':''
- const note=replace?'<p class="dayRules">Choosing another route discards this chamber’s design. Your hearts and earlier rewards stay with you.</p>':''
- show('Chamber '+pad(d+1)+' / 08',replace?'Change route':d===7?'The final descent':'Choose your path',body+extra+note,replace?[[world.lost?'Edit machine':'Keep building',world.lost?editDesign:close]]:[],false,true)
- if(extra)$('path'+id).onclick=()=>next(id)
- for(const id of options)$('path'+id).onclick=()=>next(id)
+ const back=mode==='scout'?reward:mode==='history'?()=>ending(run.phase==='end'):changing&&world.lost?editDesign:close
+ const extra=mode==='begin'||travel?homeMenu:mode==='browse'&&inShop()?()=>choosePath(true):null
+ const view=D.atlas(run,mode,enter,back,extra,prefs.motion)
+ const title=travel?'Choose your path':changing?'Change route':mode==='scout'?'Scout the descent':'The descent'
+ show('Run #'+run.seed,title,view.body,[],mode==='browse',true)
+ view.bind()
 }
+function choosePath(replace=false){expedition(replace?'change':'travel')}
 function ending(won){
- show('Run #'+run.seed,won?'Dawn returns':'The grove falls silent','<div class="bigIcon">'+icon(won?16:'hour',46)+'</div><p>'+(won?'The sun stirs. Far above the forge, the first spring runs clear again.':'The last heart has fallen to the thorns. Another path awaits.')+'</p><div class="panel">'+(won?8:run.depth)+' chambers · '+run.strokes+' strokes · '+run.hints+' hints · '+(run.collected||0)+' shards</div>',[['Replay seed',()=>newRun(run.seed)],['New run',()=>newRun()]],false)
+ show('Run #'+run.seed,won?'Dawn returns':'The grove falls silent','<div class="bigIcon">'+icon(won?16:'hour',46)+'</div><p>'+(won?'The sun stirs. Far above the forge, the first spring runs clear again.':'The last heart has fallen to the thorns. Another path awaits.')+'</p><div class="panel">'+(won?8:run.depth)+' chambers · '+run.strokes+' strokes · '+run.hints+' hints · '+(run.collected||0)+' shards</div>',[['View map',()=>expedition('history')],['Replay seed',()=>newRun(run.seed)],['New run',()=>newRun()]],false)
 }
-function newRun(s){lab=false;backup=null;cachedLab=cachedTrial=null;run=fresh(s);speed=1;start()}
+function newRun(s){lab=false;backup=null;cachedLab=cachedTrial=null;run=fresh(s);speed=1;start();expedition('begin')}
 function hint(i=0){
  if(isFree()){codex(2);return}
  const hints=world.level.hints[inEclipse()?0:world.stage]
@@ -927,18 +1025,7 @@ function map(){
  if(inEclipse()){dailyMap();return}
  if(inPractice()){workshopMap();return}
  if(lab){toggleLab();return}
- let body='<div class="panel">'
- for(let i=0;i<8;i++){
-   const done=run.depth>i,here=run.depth===i
-   body+='<div class="row '+(here?'current':'')+'"><b>'+pad(i+1)+'</b><span>'+(done||here?roomName(run.path[i]):D.realms[D.realm(i)])+'</span>'+
-   (here?'<em>YOU ARE HERE</em>':done?icon('check',16):icon('lock',15))+'</div>'
- }
- body+='</div><p style="margin-top:18px">'+run.hints+' hints used · '+(run.shards||0)+' shards banked</p>'
- if(run.powers)for(const [p,n] of Object.entries(run.powers))body+='<div class="row">'+icon(p,26)+D.powers[p].name+' × '+n+'</div>'
- if(run.relics.length)body+='<p><strong>Relics</strong> · '+run.relics.join(' · ')+'</p>'
- const buttons=[['Back to chamber',close]]
- if(inShop())buttons.unshift(['Change route',()=>choosePath(true)])
- show('Run #'+run.seed,'The descent',body,buttons)
+ expedition('browse')
 }
 function codex(tab=0){
  const text=(title,content,t)=>'<div class="row">'+(t?icon(t,27):'')+'<span><h3>'+title+'</h3><p>'+content+'</p></span></div>'
@@ -1071,14 +1158,17 @@ function toggleLab(){
 }
 function settings(){
  const row=(label,id,value)=>'<div class="row"><span>'+label+'</span><button class="action" id="'+id+'">'+value+'</button></div>'
- show('Dustfall','Settings',row('Sound effects','sound',prefs.sound?'On':'Off')+
+ show('Dustfall','Settings',row(icon('music',19)+' Music box','musicBox',prefs.music+'%')+
+   row('Sound effects','sound',prefs.sound&&prefs.effects?'On':'Off')+
    row('Ambient motion','motion',prefs.motion?'On':'Off')+row('Straight stone lines','lineMode',straight?'On':'Off')+
    row('Fullscreen','screen',document.fullscreenElement?'Exit':'Enter')+
    row('Main menu','goHome','Home')+
    row('Free play · unlimited supplies','sandbox',lab?('Return to '+hName()):'Open lab')+
    '<div class="panel"><p>Best depth '+records.best+' / 8 · '+records.won+' victories · '+records.perfect+' without hints</p><p>Elements drafted '+records.seen.length+' / '+rares.length+' · Reactions '+records.finds.length+' / '+D.recipes.length+'</p></div>',
    [['New run',restart],['Resume',close]])
- $('sound').onclick=()=>{toggleSound();settings()}
+ $('musicBox').onclick=()=>musicBox(settings)
+ $('sound').onclick=()=>{prefs.effects=!(prefs.sound&&prefs.effects);prefs.sound=true;audioStart();mix();tone(588);store('.prefs',prefs);settings()}
+ musicLabels()
  $('lineMode').onclick=()=>{straight=!straight;settings()}
  $('motion').onclick=()=>{prefs.motion=!prefs.motion;store('.prefs',prefs);settings()}
  $('sandbox').onclick=toggleLab
@@ -1094,7 +1184,9 @@ function restart(){
  [['Cancel',settings],['Daily seed',()=>newRun(daily)],['New run',()=>newRun()]])
 }
 function toggleSound(){
- prefs.sound=!prefs.sound;audioStart();tone(588);controls();store('.prefs',prefs)
+ prefs.sound=!prefs.sound
+ if(prefs.sound&&!prefs.music&&!prefs.effects)prefs.effects=true
+ audioStart();mix();tone(588);store('.prefs',prefs)
 }
 function allow(fn){return ()=>{if(!modal.open&&!world.won&&!world.lost&&!atHome())fn()}}
 html('daily',icon('sun',23)+'<span>Daily</span>')
@@ -1114,6 +1206,7 @@ actions.power=()=>{
 }
 const shortcuts={q:'power',d:'daily',l:'lab',t:'trials',' ':'pause',tab:'speed','.':'step',z:'undo',r:'reset',m:'map',escape:'settings',c:'codex',e:'erase',h:'hint','+':'larger','=':'larger','-':'smaller','[':'smaller',']':'larger'}
 document.addEventListener('keydown',e=>{
+ if(!e.metaKey&&!e.altKey&&!e.ctrlKey)audioStart()
  if(atHome()){
    if(e.key==='Enter'&&!modal.open&&document.activeElement===document.body)$('playRun').click()
    return
@@ -1122,7 +1215,6 @@ document.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase()
  if(k==='escape'&&armed){clearPower();powerButtons();return}
  if(e.ctrlKey&&k!=='z')return
- audioStart()
  if(shortcuts[k]){
    e.preventDefault()
    if(!e.repeat||k==='.')actions[shortcuts[k]]()
@@ -1134,7 +1226,10 @@ function openSection(){
  if((modal.open||world.won||world.lost)&&!(pendingChoice()&&puzzleLink))return
  if(puzzleLink)clearTimeout(winTimer)
  if(location.hash==='#home')return homeMenu()
- if(location.hash)leaveHome()
+ if(location.hash&&location.hash!=='#music')leaveHome()
+ if(location.hash==='#music')homeMenu()
+ if(location.hash==='#map'&&!lab){musicScene(sceneSong);expedition(!run.depth&&!world.moves?'begin':'browse')}
+ if(location.hash==='#music')musicBox()
  if(location.hash==='#workshop')workshopMap()
  if(location.hash.startsWith('#blueprint='))visitDesign(location.hash)
  if(location.hash==='#daily')dailyMap()

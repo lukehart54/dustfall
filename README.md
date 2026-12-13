@@ -1,10 +1,10 @@
 # Dustfall
 
-[Play online](https://lukehart54.github.io/dustfall/) or open **Dustfall.html** in a desktop browser. It contains the entire game, including the art and fonts, and works offline. For development, open **index.html** beside the source files and assets. Both versions work without a server.
+[Play online](https://lukehart54.github.io/dustfall/) or open **Dustfall.html** in a desktop browser. It contains the entire game, including the music, art and fonts, and works offline. For development, open **index.html** beside the source files and assets. Both versions work without a server.
 
 ## Playing
 
-Select **Begin descent** to start the campaign. The first dotted line shows where to draw a stone bridge. Select the Dustfall logo in a chamber to return to the main menu. On the title screen, the five diamonds change the material in the hourglass.
+Open the [campaign map](https://lukehart54.github.io/dustfall/#map), then select **Begin descent** to start at The First Spring. The first dotted line shows where to draw a stone bridge. Select the Dustfall logo in a chamber to return to the main menu. On the title screen, the five diamonds change the material in the hourglass.
 
 Draw materials directly into the cavern. The gold arrow points to the active altar. The objective counts particles arriving there. Each solved altar opens a gate or activates the next part of the room. You can pause while drawing.
 
@@ -26,9 +26,29 @@ Draw materials directly into the cavern. The gold arrow points to the active alt
 
 On touchscreens, a magnifier follows your finger as you draw. The on-screen buttons cover the keyboard actions. Turn on **Straight stone lines** in Settings for precision. Landscape gives more space to draw.
 
+## Music box
+
+Open the [Music box](https://lukehart54.github.io/dustfall/#music) with the musical note on the title screen or from Settings. Tap a song to repeat it, or choose **Follow the map** to start each new area with its theme and continue through the score. Music starts after a tap, click or keypress. It keeps its tempo while you pause or speed up the simulation. Leaving the tab silences it.
+
+The volume slider affects music only. Settings has a separate toggle for effects. The speaker on the title screen or desktop toolbar mutes both. Preferences stay on this device.
+
+| Original theme | Area |
+| --- | --- |
+| Where the Brook Bends | The Verdant Deeps |
+| Lanterns in the Rain | Violet Vaults |
+| Applewood & Ash | The Sun Forge |
+| The Little Waterwheel | Workshop |
+| A Pocketful of Stars | Daily Eclipse |
+
+The five pieces play for just over eight minutes. `music.js` holds the scores and arrangements. `sound.js` synthesizes the instruments and stereo reverb in the browser. No streaming or sample downloads are required.
+
 ## The descent
 
 Choose paths through eight chambers in three regions. Run seeds shuffle the paths, drafts and relics. There are 14 regular layouts and six optional master trials. Pick three elements from a pool of 15 throughout your run. Later basins ask for reactions that depend on your choices.
+
+The map shows the 26 possible stops. Clearing a chamber opens the next fork. Gold paths are available now, blue paths show the exits from your selection, and green marks the route you took. The inner paths can cross to the opposite side. Outer paths lead to a nearby chamber or the next special challenge. Choose a glowing stop and press **Enter chamber**. Two regular rooms in the Violet Vaults are marked with hearts. Each one you clear restores one heart, up to five.
+
+Use **Scout routes** while drafting to plan ahead. Select a stop, then **Preview** for its terrain and objectives. Some basins change with the element you draft. The map also shows your current **Pack**. Open it during play with **M** to scout without changing your puzzle. Daily Drift has a separate route and score.
 
 After the first room, an optional task offers a shard for using your draft. Complete the reaction and solve the room to bank it. Spend one shard to reroll your choices or two for a heart. Master trials in the campaign grant a shard for clearing them.
 
@@ -40,7 +60,7 @@ Every other room offers a choice of relics. Each includes an active power with o
 | Sunburst | Tap for an expanding wave of heat that reaches into wards. | Hit a Bloom to launch a flock of phoenixes. |
 | Waygate | Drag from a stream to open air to connect two places across rock. | Feed Frost to the entrance to turn water into snow. Feed Aether to lift water or sand instead. |
 
-Starting at the third chamber, one path leads to a master trial. Each trial lends you a fixed kit without relic powers, so a particular draft is never required. Get your own belt and relics back after the room. You can also open [Trials](https://lukehart54.github.io/dustfall/#trials) to practice without losing hearts or changing your run.
+Starting at the third chamber, the outer paths offer a master trial on one side and a Workshop on the other. Each trial lends you a fixed kit without relic powers, so a particular draft is never required. Get your own belt and relics back after the room. You can also open [Trials](https://lukehart54.github.io/dustfall/#trials) to practice without losing hearts or changing your run.
 
 Purple wards block the brush. Moving particles can cross them. Every filled red thorn meter takes a heart. You can undo or reset freely before it fills. Lose the last heart and the run ends.
 
@@ -77,7 +97,7 @@ Seven machines rotate through the week. Hints are free here. A clear earns a cre
 - Press **Edit** or Space to rewind to your design. Erasing refunds every part you drew. Undo a stroke with Z. Your last design in each practice room and your best solutions stay in this browser.
 - Match par to earn a gold star. **Share replay** copies a link for solutions up to 200 strokes. The link includes the drawing commands. Friends can watch or edit a temporary copy. They keep their own designs and records.
 
-From chamber three onward, a Workshop route also appears in the descent. Start with a fresh design and a fixed kit. Win one shard for solving, or two for matching par. Testing costs no hearts. To leave an unfinished machine, open the run map and choose **Change route**. Choosing another room discards this design. Campaign designs and Workshop practice saves are independent.
+A gear on the campaign map marks a Workshop. Start with a fresh design and a fixed kit. Win one shard for solving, or two for matching par. Testing costs no hearts. To leave an unfinished machine, open the run map and choose **Change route**. Choosing another room discards this design. Campaign designs and Workshop practice saves are independent.
 
 ## The Lab
 
@@ -99,6 +119,8 @@ Settings also offers a date-seeded version of the full campaign. Starting it rep
 The source uses Canvas 2D, Web Audio and plain JavaScript. The simulation has a 400 × 180 cell grid and a fixed 60 Hz timestep. Run the following from the project directory.
 
 - `node build.cjs` rebuilds the portable edition with embedded resources.
+- `node tests/music.cjs` renders the full soundtrack and checks live sound, volume, mute migration, playback selection and tab visibility.
+- `node tests/expedition.cjs` checks connectivity, rewards and draft previews across 500 seeds. `node tests/map-ui.cjs` plays the first fork with touch controls, including previews, saving and returning to a draft.
 - `node tests/routes.cjs` replays 14 regular rooms. Set the environment variable `SEEDS` to 15 to cover all draft choices.
 - `node tests/trials.cjs` replays all six advanced rooms with their exact kits. It accepts the same `SEEDS` variable.
 - `node tests/alchemy.cjs` exercises the live reactions, field effects, drafts and rewind behavior.

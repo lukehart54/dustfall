@@ -23,7 +23,7 @@ async function test(){
    const move=(i,j)=>p.mouse.move(b.x+(i+.5)*b.width/400,b.y+(j+.5)*b.height/180)
    await move(x,y);await p.mouse.down();await move(u,v);await p.mouse.up()
  }
- await click('#playRun')
+ await click('#playRun');await click('#enterRoom')
  await click('#pause');await stroke(1,137,123,157,125)
  const stock=await p.textContent('#stock2')
  await click('#lab');await click('#pause')

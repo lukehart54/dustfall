@@ -425,6 +425,7 @@ const tread='..5.....5.... ...5.....5... ....5.....5.. ...5.....5... ..5.....5..
 sprite(D.BELT,green,tread)
 sprite(D.RETURN,'460f31 842644 c5416d ea5484 ff94ad ffd8d1 ffffff',tread.split(' ').map(s=>[...s].reverse().join('')).join(' '))
 const paths={
+ music:'M5 3h3V2h4V1h3v11h-1v1h-3v-1h-1v-2h1V9h2V5H9v1H7v8H6v1H2v-1H1v-3h1v-1h3Z',
  sound:'M1 6h3l5-4v12l-5-4H1ZM11 5h1v1h1v4h-1v1h-1zM13 2h1v1h1v2h1v6h-1v2h-1v1h-1v-2h1V4h-1z',
  mute:'M1 6h3l5-4v12l-5-4H1ZM11 5h1v1h1v1h1V6h1V5h1v2h-1v2h1v2h-1v-1h-1V9h-1v1h-1v1h-1V9h1V7h-1z',
  settings:'M6 1h4v2h2V2h2v2h-1v2h2v4h-2v2h1v2h-2v-1h-2v2H6v-2H4v1H2v-2h1v-2H1V6h2V4H2V2h2v1h2zM7 5v1H6v1H5v2h1v1h1v1h2v-1h1V9h1V7h-1V6H9V5Z',

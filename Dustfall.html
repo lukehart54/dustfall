@@ -749,12 +749,241 @@ nav{gap:clamp(10px,1.03vw,22px)}
  .flowReport .axis{font-size:10px}
  .flowBars{gap:1px}
 }
+
+/* Music box */
+#homeMusic{color:#9cf9dd}
+.row:has(#musicBox)>span{display:flex;gap:9px;align-items:center;color:#ffda8d}
+.nowPlaying{padding:12px;background:linear-gradient(110deg,#18445174,#3d345a88);border-radius:5px;border:1px solid #476581;color:#fff0cc}
+.nowPlaying b{display:block;font-size:26px;font-weight:400;margin-top:4px}
+.nowPlaying small,.tunes small{display:block;font:11px var(--mono);color:#a9bcda}
+.nowPlaying small{color:#8fecca;text-transform:uppercase;letter-spacing:1.35px}
+.volume{display:flex;align-items:center;gap:13px;margin:9px 0 12px}
+.volume button{color:var(--gold);min-width:36px;height:38px}
+.volume input{min-width:0;flex:1;accent-color:#ffcc75;cursor:pointer;height:26px}
+.volume output{font:14px var(--mono);color:#ffe0a5;min-width:4em}
+.tunes{display:grid;gap:4px}
+.tunes button{text-align:left;font-size:21px;gap:15px;padding:8px 15px;border:1px solid transparent;border-radius:4px}
+.tunes button>span{flex:1}
+.tunes button[aria-pressed=true]{background:#182f43;border-color:#588794;color:#9efddd}
+.tunes button:hover{background-color:#172c46}
+.tunes button[aria-pressed=false]>svg:last-child{visibility:hidden}
+.tunes i{width:18px;height:17px}
+.tunes .playing i{background:linear-gradient(#ffda8b,#ffb653);clip-path:polygon(0 92%,0 53%,19% 53%,19% 92%,39% 92%,39% 5%,61% 5%,61% 92%,81% 92%,81% 34%,100% 34%,100% 92%)}
+@media(max-width:520px),(max-height:720px){
+ .tunes button{padding:6px 9px;font-size:19px;gap:10px}
+ .tunes small{font-size:10px}
+ .nowPlaying{padding:8px}
+ .nowPlaying b{font-size:22px}
+ .volume{margin:3px 0}
+ .mixer+.buttons{margin-top:12px}
+}
+@media(max-aspect-ratio:1/1){
+ #skyTools{top:2.1vh;right:4vw;flex-direction:row;gap:8px}
+}
+
+/* A continuous, scrollable cross section of the three caverns */
+.scout{margin:18px auto 0;color:var(--cream);font-size:21px;min-height:32px}
+#modal:has(.atlas){width:min(1080px,96vw);overflow:hidden}
+#inside:has(.atlas){padding:5px;display:grid;grid-template-columns:1fr auto;align-items:center}
+#inside:has(.atlas)>h2,#inside:has(.atlas)>.eyebrow{grid-row:1;margin:0}
+#inside:has(.atlas)>h2{grid-column:1;text-align:left;font-size:34px;padding:13px 22px}
+#inside:has(.atlas)>.eyebrow{grid-column:2;padding-right:60px;letter-spacing:1px}
+#inside:has(.atlas)>.eyebrow:after{display:none}
+.atlas{
+ grid-column:1/-1;display:grid;grid-template-columns:1.85fr minmax(338px,1fr);
+ height:min(655px,calc(94dvh - 76px));text-align:left;border-top:1px solid #715b41
+}
+.mapViewport{position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-color:#75829b #081627;scrollbar-width:thin;isolation:isolate;background:#020819}
+.mapBoard{height:1320px;position:relative;overflow:hidden}
+.atlasSky,.trails,.mapRegion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mapRegion{background-size:cover;background-position:center;bottom:auto;mask-image:linear-gradient(transparent,#000 17%,#000 84%,transparent)}
+.mapRegion:first-child{mask-image:linear-gradient(#000 80%,transparent)}
+.mapRegion:last-child{mask-image:linear-gradient(transparent,#000 23%)}
+.atlasSky:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07122688,transparent 22%,transparent 78%,#07122688),linear-gradient(#07152445,#020d23a1 26%,#0c142465 45%,#11112bba 72%,#0e092c88)}
+.mapRegionName{
+ position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:9px;
+ font:11px var(--mono);letter-spacing:2px;color:var(--region);text-transform:uppercase;white-space:nowrap;z-index:1;
+ background:linear-gradient(90deg,transparent,#061327f5 14%,#061327f5 86%,transparent);padding:6px 24px;pointer-events:none
+}
+.mapRegionName i{background:currentColor;transform:rotate(45deg);width:4px;height:4px}
+.trails{filter:drop-shadow(0 2px 1px #050b20)}
+.trails path{fill:none;stroke-width:2.3;stroke-linecap:round;stroke:#adc8dc83;stroke-dasharray:2 6}
+.trails .traveled{stroke:#7bf0c5;stroke-width:3;stroke-dasharray:none}
+.trails .nextRoad,.trails .outgoing{stroke:#7de8ff;stroke-width:2.6;stroke-dasharray:3 5}
+.trails .openRoad,.trails .incoming{stroke:#ffda81;stroke-width:3;stroke-dasharray:4 6}
+.trails .incoming{stroke:#fff1a9;stroke-width:3.6}
+@keyframes descend{to{stroke-dashoffset:-30}}
+@keyframes shimmer{to{filter:drop-shadow(0 0 9px #ffcc58c7) brightness(1.16)}}
+.moving .trails .openRoad,.moving .trails .incoming{animation:descend 2s linear infinite}
+.stop{
+ position:absolute;display:flex;flex-direction:column;justify-content:center;width:24%;height:82px;gap:2px;transform:translate(-50%,-50%);touch-action:pan-y;
+ color:#e5f1ff;isolation:isolate
+}
+.stop:not(:disabled):active{transform:translate(-50%,-48%)}
+.stop:is(:hover,:focus-visible){z-index:2}
+.stop .island{display:block;position:relative;transform:translateY(-4px)}
+.island>img{width:86px;height:auto;filter:drop-shadow(0 5px 3px #010514bd)}
+.stop.later .island{filter:saturate(.78) brightness(.75)}
+.stop .island i{position:absolute;right:5%;top:-2%;width:22px;height:22px;border-radius:50%;background:#0f1a30;border:1px solid #bea277;display:grid;place-items:center;box-shadow:0 1px 4px #050a19}
+.stop.passed .island i{background:#12514c;border-color:#8afedd;color:#adffcb}
+.stop .stopName{
+ position:absolute;top:83%;display:block;border-radius:3px;padding:3px 6px 4px;background:#061021eb;border:1px solid #475975;max-width:98%;
+ font:19px/.98 var(--ui);text-align:center;text-wrap:balance
+}
+.later .stopName{color:#bacde4}
+.here .stopName,.ready .stopName{background:#382816;border-color:#e5af54;color:#ffe2a0}
+.passed .stopName{color:#97f2d2;border-color:#379c87}
+.ready .island,.here .island{filter:drop-shadow(0 0 6px #ffad4b8c)}
+.moving .ready .island{animation:shimmer 1.7s ease-in-out infinite alternate}
+.ahead.later .stopName{color:#c1f4ff;border-color:#6dbbdc}
+.stop[aria-pressed=true] .island,.stop:hover .island{filter:brightness(1.17) drop-shadow(0 0 12px #ffdf78ed)}
+.stop[aria-pressed=true] .stopName{color:#251a0e;background:linear-gradient(#ffecaa,#ffc461);border-color:#fff4be;text-shadow:0 1px #fff4ad}
+.stop[aria-pressed=true]:before{content:"";position:absolute;border:solid transparent;border-width:10px 9px 0;border-top-color:#ffe291;top:-11px;filter:drop-shadow(0 2px 2px #312113)}
+.itinerary{position:relative;min-height:0;background:linear-gradient(#14253c,#0b1423);border-left:1px solid #846e54;display:flex;flex-direction:column}
+.journeyStats,.journeyActions,.stopType,.placeReward,.connections button,.packContents,.packContents span{display:flex;align-items:center}
+.journeyStats{gap:8px;padding:10px 20px;min-height:48px;font:14px var(--mono)}
+.journeyStats>img:nth-child(2){margin-left:10px}
+.journeyStats button{margin-left:auto;color:#bfcfea;gap:6px;min-height:31px;font:20px var(--ui)}
+#placeInfo{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#445978 #0d1d33}
+.placeHead{
+ padding:26px 22px 18px;position:relative;isolation:isolate;background-size:cover;background-position:center;
+ border-block:1px solid #475a75
+}
+.placeHead:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061228e6,#0811254a),linear-gradient(transparent,#06112493)}
+.placeHead b{display:block;font:34px/.96 var(--ui);color:#fff0cb;margin-top:7px;text-shadow:0 2px 3px #080c16}
+.placeHead small,.connections small{display:block;text-transform:uppercase;letter-spacing:1.3px;color:#ffcd75;font:11px var(--mono)}
+.placeDetails,.connections,.routeNote,.packContents,.relicNames{margin:17px 21px}
+.stopType{gap:5px;font-size:24px}
+.stopType img:first-of-type{margin-left:auto}
+.placeDetails p{font-size:14px;margin:4px 0 10px}
+.placeReward{gap:8px;font:12px var(--mono);color:#ffde9a}
+.connections{border-top:1px solid var(--line);padding-top:13px}
+.connections small{color:var(--silver);margin-bottom:5px}
+.connections button{width:100%;color:#d7e4f5;gap:10px;text-align:left;min-height:32px}
+.connections button svg{margin-left:auto;color:#a0b7cd}
+.journeyActions{gap:10px;padding:10px 15px 17px;justify-content:center}
+.journeyActions .action{font-size:21px;padding:6px 12px;flex:auto}
+.routeNote,.relicNames{font-size:13px}
+.packContents{gap:6px;flex-wrap:wrap}
+.packContents span{gap:6px;padding:5px;background:#0c1626;font-size:17px}
+@media(max-width:920px),(max-height:700px){
+ .atlas{grid-template-columns:1.7fr minmax(280px,1fr)}
+ .placeHead{padding:12px 14px}
+ .placeHead b{font-size:27px}
+ .stop .stopName{font-size:17px;padding:3px 4px}
+ .journeyStats{min-height:35px;padding:3px 13px}
+ .journeyActions{padding:8px 10px 12px;gap:5px}
+ .journeyActions .action{font-size:19px;min-height:37px;padding:4px 7px}
+ .placeDetails,.connections,.routeNote,.packContents,.relicNames{margin:12px 14px}
+}
+@media(max-width:740px) and (orientation:portrait),(max-width:560px){
+ #inside:has(.atlas)>h2{font-size:26px;padding:10px 12px}
+ #inside:has(.atlas)>.eyebrow{padding-right:38px;font-size:10px}
+ #inside:has(.atlas)>#close{top:12px;right:10px}
+ .atlas{display:flex;flex-direction:column;height:calc(94dvh - 60px)}
+ .mapViewport{flex:1}
+ .mapBoard{height:1100px}
+ .mapRegionName{font-size:9px;letter-spacing:1px}
+ .stop{height:64px}
+ .island>img{width:64px}
+ .stop .stopName{font-size:15.5px;top:79%;padding:2px 3px}
+ .stop .island i{width:18px;height:18px;top:-6%}
+ .stop[aria-pressed=true]:before{border-width:7px 6px 0;top:-8px}
+ .itinerary{border-left:0;border-top:1px solid #99794d}
+ .placeHead{padding:11px 12px;border-top:0}
+ .placeHead b{font-size:25px}
+ .placeHead small{font-size:10px}
+ .journeyStats{position:absolute;top:3px;right:1px;z-index:1;padding:4px 9px;gap:5px;font-size:12px}
+ .journeyStats>img{width:auto;height:14px}
+ .journeyStats button{margin-left:6px;font-size:17px}
+ .journeyStats button img{display:none}
+ .journeyStats>img:nth-child(2){margin-left:1px}
+ .placeDetails{margin:8px 12px 0}
+ .stopType{font-size:21px}
+ .placeDetails p{font-size:12px;line-height:1.2;margin:3px 0 6px}
+ .placeReward{font-size:11px}
+ .routeNote{font-size:12px;margin:7px 12px 2px;line-height:1.3}
+ #placeInfo{flex:initial;max-height:31dvh;min-height:0}
+ .connections{display:none}
+ .packContents span{font-size:15px;padding:1px 3px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .placeHead{padding:6px 11px}
+ .placeHead b{margin-top:4px;font-size:22px}
+ .journeyStats{top:0}
+ .journeyActions .action{font-size:18px}
+ .mapBoard{height:1020px}
+ .routeNote{font-size:11px}
+}
+@media(max-height:525px) and (orientation:landscape){
+ #inside:has(.atlas)>h2{font-size:24px;padding:5px 10px}
+ #inside:has(.atlas)>#close{top:6px;right:9px}
+ #inside:has(.atlas)>.eyebrow{font-size:10px}
+ .atlas{height:calc(94dvh - 48px);grid-template-columns:1.6fr 1fr}
+ .mapBoard{height:935px}
+ .connections{display:none}
+ .placeHead{padding:6px 10px}
+ .placeHead b{font-size:22px;margin-top:3px}
+ .placeDetails,.routeNote{margin:6px 11px}
+ .stopType{font-size:20px}
+ .placeDetails p,.routeNote{font-size:12px;line-height:1.15}
+ .placeReward{font-size:11px}
+ .journeyActions .action{font-size:17px;min-height:32px}
+ .stop{height:60px}
+ .island>img{width:60px}
+ .stop .stopName{font-size:15px;top:77%}
+ .stop[aria-pressed=true]:before{top:-7px;border-width:6px 5px 0}
+ .mapRegionName{font-size:9px;padding:3px 18px}
+}
+
+#viewRoom{display:block;width:100%;text-align:left}
+#viewRoom span{display:flex;gap:4px;align-items:center;position:absolute;right:16px;top:26px;color:#9ee8ff;font:11px var(--mono)}
+#viewRoom span svg{width:11px}
+#viewRoom canvas,.survey canvas{display:block;width:100%;height:auto;aspect-ratio:20/9;background-size:cover;image-rendering:auto}
+@media(min-width:921px) and (min-height:760px){
+#viewRoom:has(canvas){padding:0 0 12px;background:#0b192d}
+#viewRoom:has(canvas) :is(small,b){padding:0 21px}
+#viewRoom:has(canvas) b{font-size:30px}
+#viewRoom:has(canvas) small{margin-top:12px}
+#viewRoom:has(canvas) span{top:auto;bottom:50px}
+#viewRoom:has(canvas)+.placeDetails{margin-top:12px}
+#viewRoom:has(canvas)~.connections{margin-block:11px;padding-top:9px}
+#viewRoom:has(canvas)~.routeNote{margin-block:10px}
+}
+@media(max-width:920px),(max-height:759px){
+ #viewRoom canvas{display:none}
+}
+.survey h3,.survey .goals,.survey p{margin:12px 18px}
+.goals>div{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:19px}
+@media(max-width:920px),(max-height:700px){
+ #viewRoom span{right:10px;top:12px;font-size:10px}
+}
+@media(max-width:740px) and (orientation:portrait),(max-width:560px){
+ #viewRoom span{bottom:14px;top:auto}
+ #viewRoom b{font-size:min(6vw,25px)}
+ .journeyStats{top:0}
+ #placeInfo:has(.survey){max-height:40dvh}
+ .survey canvas{width:auto;max-width:100%;max-height:20dvh;margin:auto}
+ .survey h3{display:none}
+ .goals>div{font-size:17px;margin-top:3px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ #viewRoom span{bottom:7px}
+ .journeyStats{min-height:23px;padding-block:0}
+}
+@media(max-height:525px) and (orientation:landscape){
+ #viewRoom span{top:7px}
+}
+
+.stop.later[aria-pressed=true] .stopName{background:#a9ecff;color:#08182e;border-color:#cbf9ff;text-shadow:none}
+.stop.later[aria-pressed=true]:before{border-top-color:#a9ecff}
 </style>
 </head>
 <body>
 <section id="home" hidden aria-label="Dustfall home">
   <canvas id="orrery" aria-hidden="true"></canvas>
   <div id="skyTools">
+    <button id="homeMusic" class="bare" aria-label="Music box" data-tip="Music box"></button>
     <button id="homeAudio" class="bare" aria-label="Toggle sound"></button>
     <button id="homeHelp" class="bare" aria-label="How to play"></button>
   </div>
@@ -3181,6 +3410,7 @@ const tread='..5.....5.... ...5.....5... ....5.....5.. ...5.....5... ..5.....5..
 sprite(D.BELT,green,tread)
 sprite(D.RETURN,'460f31 842644 c5416d ea5484 ff94ad ffd8d1 ffffff',tread.split(' ').map(s=>[...s].reverse().join('')).join(' '))
 const paths={
+ music:'M5 3h3V2h4V1h3v11h-1v1h-3v-1h-1v-2h1V9h2V5H9v1H7v8H6v1H2v-1H1v-3h1v-1h3Z',
  sound:'M1 6h3l5-4v12l-5-4H1ZM11 5h1v1h1v4h-1v1h-1zM13 2h1v1h1v2h1v6h-1v2h-1v1h-1v-2h1V4h-1z',
  mute:'M1 6h3l5-4v12l-5-4H1ZM11 5h1v1h1v1h1V6h1V5h1v2h-1v2h1v2h-1v-1h-1V9h-1v1h-1v1h-1V9h1V7h-1z',
  settings:'M6 1h4v2h2V2h2v2h-1v2h2v4h-2v2h1v2h-2v-1h-2v2H6v-2H4v1H2v-2h1v-2H1V6h2V4H2V2h2v1h2zM7 5v1H6v1H5v2h1v1h1v1h2v-1h1V9h1V7h-1V6H9V5Z',
@@ -3463,8 +3693,8 @@ function drawMatter(w){
  }
 }
 // Render only immovable rock to this layer. Moss follows the simulation's exact top contour.
-function terrain(world,realm){
- c=blocks.getContext('2d');c.clearRect(0,0,width,height);c.imageSmoothingEnabled=false
+function terrain(world,realm,layer=blocks){
+ c=layer.getContext('2d');c.clearRect(0,0,width,height);c.imageSmoothingEnabled=false
  random=rng(2231+world.level.id*1777)
  const a=world.a,solid=(x,y)=>x>=0&&x<width&&y>=0&&y<height&&a[(x>>1)+(y>>1)*W]===ROCK
  const tops=[],edges=[],moss=[
@@ -3938,7 +4168,7 @@ function eclipse(w,t){
  star(x+Math.cos(a)*r,y+Math.sin(a)*r,phase===3?7:4,'#fffdeb')
  c.restore()
 }
-function draw(ctx,w,t,brush,preview,guide){
+function draw(ctx,w,t,brush,preview,guide,layer=blocks){
  c=ctx;c.imageSmoothingEnabled=false;c.clearRect(0,0,width,height)
  for(const [x0,y0,k,p] of motes){
    const x=x0+Math.sin(t*.55+p*43)*9,y=(y0-t*(2+k*6)%height+height)%height
@@ -3951,7 +4181,7 @@ function draw(ctx,w,t,brush,preview,guide){
  }
  c.globalAlpha=1
  if(w.level.eclipse)eclipse(w,t)
- c.drawImage(blocks,0,0)
+ c.drawImage(layer,0,0)
  const l=w.level
  for(const [x,y,a,b] of l.wards){
    rect(x*2,y*2,a*2,b*2,'#b65aff1a')
@@ -4024,7 +4254,20 @@ function draw(ctx,w,t,brush,preview,guide){
    else star(2*x+1,2*y+1,1,'#fff')
  }
 }
-Object.assign(D,{draw,terrain})
+// A preview has its own world and terrain layer. Looking ahead cannot
+// advance an active stream or paint a future cliff into the real room.
+function miniature(l,run,d){
+ const biome=l.machine?l.biome:D.realm(d)
+ const w=new D.World(l,l.kit||run.inventory,l.kit?{}:run.bonuses,l.machine?137+l.id:run.seed+d*181)
+ const surface=make(width,height),layer=make(width,height)
+ terrain(w,biome,layer)
+ if(!l.machine)for(let j=0;j<185;j++)w.step()
+ draw(surface.getContext('2d'),w,0,null,null,false,layer)
+ surface.className=['grove','vault','forge'][biome]
+ surface.setAttribute('aria-label',l.title+' starting layout')
+ return surface
+}
+Object.assign(D,{draw,terrain,miniature})
 })(globalThis.Dust)
 
 </script>
@@ -4228,6 +4471,631 @@ D.sanctuary={init,render}
 
 </script>
 <script>
+/* The expedition is a directed graph. The two central paths can trade
+   sides. An outer trail leads to the next landmark or its nearest
+   ordinary room. Every room, including each Workshop, has a way forward. */
+(function(D){
+'use strict'
+function expedition(seed){
+ const rand=D.rng(seed*737)
+ const rows=D.path.map((rooms,d)=>{
+   const plain=D.routes(seed,d).filter(id=>id<15)
+   let ids=plain
+   if(d>=2){
+     if(d%2)plain.reverse()
+     const pair=[rooms.find(id=>id>=15),28+d]
+     if(rand()<.5)pair.reverse()
+     ids=[pair[0],...plain,pair[1]]
+   }
+   const positions=[[50],[28,72],[17,50,83],[14,38,62,86]][ids.length-1]
+   return ids.map((id,i)=>({
+     id,d,x:positions[i],y:[0,1,-1,1,-1,0,1,-1][(i*3+d+seed)%8],
+     side:i<ids.length/2?-1:1,
+     kind:id>=30?'workshop':id>=15?'trial':'room',next:[]
+   }))
+ })
+ const nodes=rows.flat(),byId=new Map(nodes.map(n=>[n.id,n]))
+ for(const [d,row] of rows.entries()){
+   const next=rows[d+1]
+   if(!next)continue
+   for(const n of row){
+     n.next=next.filter(k=>!d||n.side===k.side||k.kind==='room'&&(n.kind==='room'||k.id===13)).map(k=>k.id)
+   }
+ }
+ // Two springs on opposite sides of the Vaults. The heart is earned
+ // when the room is solved, never for previewing or merely entering.
+ const near=rand()<.5?1:2
+ rows[3][near].spring=true
+ rows[5][3-near].spring=true
+ return {rows,nodes,byId}
+}
+function roomFor(n,inv){
+ const l=n.kind==='workshop'?D.workshop(n.id):D.chamber(n.id,inv)
+ const title=l.title
+ // The later basins adapt to drafts. Don't advertise a placeholder
+ // reaction from a draft the player hasn't made.
+ const slot=({6:4,10:5,12:4,13:6})[n.id]
+ const unknown=slot!==undefined&&!inv[slot]
+ const type=n.kind==='workshop'?'Workshop':n.kind==='trial'?'Master trial':n.spring?'Healing spring':!n.d?'Trailhead':n.d===7?'Final chamber':'Chamber'
+ const mark=unknown?'crystal':l.machine?'gear':l.kit?'trial':n.spring?'heart':n.d===7?'sun':l.goals[0].t
+ return {l,title,type,mark,unknown}
+}
+D.expedition=expedition
+D.roomFor=roomFor
+})(globalThis.Dust)
+
+</script>
+<script>
+/* The descent. Draw the little floating shelves at native pixel scale
+   and use ordinary focusable buttons for every stop on the map. */
+(function(D){
+'use strict'
+const {icon,roomFor}=D
+const rowsY=[91,219,350,530,661,792,974,1106],height=1190
+const pct=y=>y/height*100+'%'
+const biomes=['grove','vault','forge']
+const colors=['#74e794','#d49afa','#ff9961']
+function shelf(n,mark){
+ const key='shelf'+n.id+'-'+mark
+ if(D.sheet[key])return key
+ const c=document.createElement('canvas');c.width=64;c.height=47
+ const ctx=c.getContext('2d'),rand=D.rng(4118+n.id*41431),realm=D.realm(n.d)
+ ctx.imageSmoothingEnabled=false
+ const tones=[['#143231','#26665a','#46ac72','#99e377','#fff4a0'],['#282448','#55407e','#8f67d3','#d6a4ff','#fdf3ff'],['#432237','#873844','#dd6342','#ffab50','#fff5a6']][realm]
+ const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+ const integer=k=>Math.floor(k*rand())
+ // Split columns of basalt with moss, chipped edges and dangling roots.
+ for(let x=6;x<58;x+=2){
+   const depth=Math.round(2+10*(1-Math.abs(x-32)/26)+integer(4))
+   box(x,28,2,depth+2,'#060e21')
+   box(x,28,2,depth,tones[0])
+   box(x,29,1,integer(depth),tones[1])
+   if(integer(6)===0)box(x,28,1,depth+integer(5),tones[1])
+   if(integer(4)===0)box(x,31,1,integer(5),tones[2])
+ }
+ box(4,26,56,4,'#081222');box(5,25,54,3,tones[2]);box(6,25,52,1,tones[3])
+ for(let i=0;i<65;i++){
+   const x=6+integer(52)
+   box(x,24+integer(6),1+integer(3),1,tones[integer(4)])
+   if(i%3===0)box(x,24,1,1+integer(4),tones[3])
+ }
+ for(const s of [-1,1]){
+   const x=32+s*19,h=7+integer(8)
+   if(!realm){
+     box(x,24-h,2,h,'#351e2a')
+     for(let k=0;k<4;k++){
+       const r=2+k,y=22-h+3*k
+       box(x-r,y,r*2+2,3,tones[0]);box(x-r+1,y-2,r*2,3,tones[1]);box(x-r+2,y-2,r,1,tones[2])
+     }
+   }else{
+     for(let j=0;j<3;j++){
+       const peak=h-integer(6),u=x+4*(j-1)
+       box(u-1,25-peak,4,peak,tones[1]);box(u,24-peak,2,peak,tones[2])
+       box(u,23-peak,1,peak-4,tones[3]);box(u,23-peak,1,2,tones[4])
+     }
+   }
+ }
+ // Carved pillars and a copper arch. Orange roofs mark workshops.
+ const roof=n.kind==='workshop',trial=n.kind==='trial'
+ const trim=roof?'#ffb757':trial?'#f9a1ff':tones[3]
+ box(19,10,26,16,'#060e21');box(22,6,20,7,'#0a1325')
+ for(const s of [-1,1]){
+   const x=s<0?18:41
+   box(x,8,5,17,'#152238');box(x+1,8,3,16,'#546578');box(x+1,10,1,14,'#899e9e')
+   for(const h of [9,21,24]){
+     box(x-1,h,7,2,'#372538');box(x,h,5,1,trim)
+   }
+ }
+ for(let h=0;h<5;h++){
+   box(15+h*3,8-h*2,34-h*6,3,'#0b1223')
+   box(16+h*3,8-h*2,32-h*6,2,roof?'#a54b3a':trial?'#6c3481':tones[1])
+   box(17+h*3,8-h*2,30-h*6,1,trim)
+ }
+ for(let i=0;i<3;i++){
+   box(23-i*2,24+2*i,18+4*i,2,'#2f3449')
+   box(23-i*2,24+2*i,18+4*i,1,'#8494ae')
+ }
+ const badge=D.sheet[mark]||D.sheet.crystal
+ ctx.drawImage(badge,25,9,14,14)
+ box(30,3,4,2,'#fff4b9')
+ D.sheet[key]=c
+ return key
+}
+const yOf=n=>rowsY[n.d]+n.y*7
+function road(a,b,state){
+ const x=a.x*6,u=b.x*6,y=yOf(a),v=yOf(b),m=(y+v)/2
+ return '<path class="'+state+'" data-start="'+a.id+'" data-end="'+b.id+'" d="M'+x+' '+y+' C'+x+' '+(m+24)+' '+u+' '+(m-24)+' '+u+' '+v+'"/>'
+}
+function scenery(){
+ return '<div class="atlasSky">'+biomes.map((b,i)=>'<div class="mapRegion '+b+'" style="top:'+pct([0,370,815][i])+';height:'+pct([520,550,410][i])+'"></div>').join('')+'</div>'+
+   D.realms.map((title,i)=>'<div class="mapRegionName" style="top:'+pct([24,440,884][i])+';--region:'+colors[i]+'"><i></i>'+title+'<i></i></div>').join('')
+}
+// Modes share a single map. Only travel and change can commit a new
+// room. Previewing a node never mutates the run or a saved puzzle.
+function atlas(run,mode,onTravel,onReturn,onChange,motion){
+ const {nodes,byId}=D.expedition(run.seed)
+ const travel=mode==='travel'||mode==='change',change=mode==='change'
+ const here=byId.get(run.id),from=change?byId.get(run.path[run.depth-1]):here
+ const past=n=>run.path[n.d]===n.id&&(n.d<run.depth||run.phase==='reward'||run.phase==='route'||run.phase==='end')
+ const options=from.next.filter(id=>!change||id!==run.id)
+ const available=n=>options.includes(n.id)&&(travel||mode==='scout')
+ const selection=travel||mode==='scout'?options.find(id=>id<15)??options[0]:run.id
+ const info=new Map(nodes.map(n=>[n.id,roomFor(n,run.inventory)]))
+ const stage=n=>past(n)?'passed':n===here?'here':available(n)?'ready':'later'
+ const paths=[],gold=[]
+ for(const n of nodes){
+   const next=n.next.slice()
+   // Runs begun before the branching map can have crossings that would
+   // no longer be offered. Draw those steps as traveled, not as shortcuts.
+   const old=run.path[n.d+1]
+   if(run.path[n.d]===n.id&&byId.has(old)&&!next.includes(old))next.push(old)
+   for(const id of next){
+     const k=byId.get(id)
+     if(run.path[n.d]===n.id&&old===id)gold.push(road(n,k,'traveled'))
+     else if(n===from&&options.includes(id))gold.push(road(n,k,travel?'openRoad':'nextRoad'))
+     else paths.push(road(n,k,'road'))
+   }
+ }
+ const places=nodes.map(n=>{
+   const {mark,title,type}=info.get(n.id)
+   const tag=past(n)?'Cleared':n===here?'Current':available(n)?'Open':'Preview'
+   const badge=past(n)?'check':n===here?'hour':n.spring?'heart':n.kind==='trial'?'trial':n.kind==='workshop'?'gear':null
+   return '<button class="stop '+stage(n)+' '+n.kind+'" style="left:'+n.x+'%;top:'+pct(yOf(n))+';--region:'+colors[D.realm(n.d)]+'" id="path'+n.id+'" data-place="'+n.id+'" aria-label="'+(n.d+1)+'. '+title+'. '+type+'. '+tag+'">'+
+     '<span class="island">'+icon(shelf(n,mark),47)+(badge?'<i>'+icon(badge,14)+'</i>':'')+'</span>'+
+     '<span class="stopName">'+title+'</span></button>'
+ }).join('')
+ const map='<div class="mapViewport" aria-label="Campaign paths"><div class="mapBoard">'+scenery()+
+   '<svg class="trails" aria-hidden="true" viewBox="0 0 600 '+height+'" preserveAspectRatio="none">'+paths.join('')+gold.join('')+'</svg>'+places+'</div></div>'
+ const action=mode==='scout'?'Back to draft':mode==='history'?'Back to results':mode==='begin'?'Begin descent':'Resume chamber'
+ const secondary=change?'Keep building':mode==='begin'||mode==='travel'?'Main menu':onChange?'Change route':''
+ const body='<div class="atlas'+(motion?' moving':'')+'">'+map+
+   '<section class="itinerary"><div class="journeyStats">'+icon('heart',18)+run.hp+icon('star',18)+(run.shards||0)+'<button id="pack">'+icon('crystal',18)+'Pack</button></div>'+
+   '<div id="placeInfo" aria-live="polite"></div><div class="journeyActions">'+
+   (secondary?'<button class="action" id="act0">'+secondary+'</button>':'')+
+   '<button class="action gold" id="enterRoom"></button></div></section></div>'
+ function bind(){
+   const $=id=>document.getElementById(id)
+   const board=document.querySelector('.mapBoard'),view=board.parentElement
+   const stops=board.querySelectorAll('.stop')
+   let selected
+   const center=n=>{
+     const y=yOf(n)*board.clientHeight/height
+     view.scrollTop=Math.max(0,y-view.clientHeight*(view.clientHeight>390?.40:.46))
+   }
+   const pan=n=>{
+     const top=yOf(n)*board.clientHeight/height-view.scrollTop
+     if(top<42||top>view.clientHeight-53)center(n)
+   }
+   function preview(id,move=false){
+     selected=id
+     const n=byId.get(id),{title,type,l,unknown}=info.get(id)
+     if(move)pan(n)
+     const exit=n.next.map(k=>info.get(k).title)
+     for(const el of stops){
+       const k=Number(el.dataset.place)
+       el.setAttribute('aria-pressed',k===id)
+       el.classList.toggle('ahead',n.next.includes(k))
+     }
+     for(const el of board.querySelectorAll('path')){
+       el.classList.toggle('outgoing',+el.dataset.start===id)
+       el.classList.toggle('incoming',+el.dataset.end===id&&+el.dataset.start===from.id)
+     }
+     const reachable=travel&&available(n)
+     const label=past(n)?'Cleared':n===here?'You are here':reachable?'Open route':n.d<=run.depth?'Other path':'Scout ahead'
+     const regular=l.goals.length+(l.goals.length===1?' altar':' altars')+' · '+l.stock[D.STONE]+' stone'+(l.traps.length?' · Thorns':'')+(l.portals.length?' · Portal':'')
+     const details=l.machine?'Par '+l.par+' · '+l.theme:l.kit?D.themes[id-15]:regular
+     const prize=l.machine?'1 shard · 2 at par':l.kit?'Loaned kit · 1 shard':n.spring?'Clear for +1 heart · Max 5':!n.d?'Carry water from the spring':n.d===7?'Complete the descent':'Side task · 1 shard'
+     const note=change?'Changing paths discards the unfinished machine.':mode==='travel'?'Gold paths are open. Blue shows where your choice leads.':mode==='scout'?'Scout a path before you choose your reward.':mode==='begin'?'Start at the spring. Tap any stop to scout ahead.':'Select any stop to see where it leads.'
+     $('placeInfo').innerHTML='<button id="viewRoom" class="placeHead '+biomes[D.realm(n.d)]+'"><small>0'+(n.d+1)+' / 08 · '+label+'</small><b>'+title+'</b><span>Preview '+icon('next',13)+'</span></button>'+
+       '<div class="placeDetails"><div class="stopType">'+type+l.goals.map(g=>icon(unknown&&g.reagent?'crystal':g.t,20)).join('')+'</div>'+
+       '<p>'+details+'</p><div class="placeReward">'+icon(n.spring?'heart':l.kit?'star':n.d?'crystal':D.WATER,16)+prize+'</div></div>'+
+       '<div class="connections"><small>'+(exit.length?'Paths onward':'End of the trail')+'</small>'+
+       n.next.map(k=>'<button data-look="'+k+'">'+icon(info.get(k).mark,16)+info.get(k).title+icon('next',13)+'</button>').join('')+'</div>'+
+       '<p class="routeNote">'+note+'</p>'
+     $('placeInfo').scrollTop=0
+     const peek=$('viewRoom')
+     const terrain=()=>{
+       const canvas=D.miniature(l,run,n.d)
+       peek.prepend(canvas)
+       return canvas
+     }
+     if(!unknown&&matchMedia('(min-width:921px) and (min-height:760px)').matches)terrain()
+     peek.onclick=()=>{
+       const area=$('placeInfo')
+       const snap=unknown?null:peek.querySelector('canvas')||terrain()
+       area.innerHTML='<div class="survey"><h3>'+title+'</h3><div class="goals">'+l.goals.map(g=>{
+         const flexible=unknown&&g.reagent
+         return '<div>'+icon(flexible?'crystal':g.t,19)+(flexible?'Changes with your draft':l.machine?g.label+' · '+g.max+' / s':g.label)+'</div>'
+       }).join('')+'</div>'+(unknown?'<p>Draft an element to reveal the basin.</p>':'')+'</div>'
+       if(snap)area.querySelector('.survey').prepend(snap)
+       $('enterRoom').textContent='Back to map'
+       $('enterRoom').onclick=()=>preview(selected)
+     }
+     for(const el of $('placeInfo').querySelectorAll('[data-look]'))el.onclick=()=>preview(+el.dataset.look,true)
+     const button=$('enterRoom')
+     button.textContent=travel?(reachable?change?'Switch route':'Enter chamber':'Return to fork'):mode==='begin'&&n!==here?'Start at spring':action
+     button.onclick=travel?(reachable?()=>onTravel(id):()=>{center(byId.get(selection));preview(selection)}):onReturn
+   }
+   for(const el of stops)el.onclick=()=>preview(+el.dataset.place,true)
+   if(secondary)$('act0').onclick=onChange||onReturn
+   $('pack').onclick=()=>{
+     const inventory=run.inventory.map(t=>'<span>'+icon(t,21)+D.names[t]+'</span>').join('')
+     const powers=Object.entries(run.powers||{}).map(([k,n])=>'<span>'+icon(k,20)+D.powers[k].name+' × '+n+'</span>').join('')
+     $('placeInfo').innerHTML='<div class="placeHead vault"><small>Run #'+run.seed+'</small><b>Your pack</b></div><div class="packContents">'+inventory+powers+'</div><p class="relicNames">'+(run.relics.join(' · ')||'No relics yet')+'</p><p class="routeNote">'+run.hints+' hints used</p>'
+     $('enterRoom').textContent='Back to map'
+     $('enterRoom').onclick=()=>preview(selected)
+   }
+   preview(selection)
+   center(byId.get(selection))
+ }
+ return {body,bind}
+}
+D.atlas=atlas
+})(globalThis.Dust)
+
+</script>
+<script>
+/* Dustfall's original score. Pitches are in concert pitch, one token per
+   attack. Each dash holds an eighth note, dots are rests, | separates bars. */
+(function(D){
+'use strict'
+function note(s){
+ return 12*(+s.at(-1)+1)+({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[s[0]]+(s[1]==='#'?1:0)
+}
+// Bass followed by the four strings of the accompaniment. Voicings keep
+// common tones between adjacent bars and leave room for the tune above.
+const voicings={
+ G:'G2 D3 B3 D4 G4',GB:'B2 G3 B3 D4 G4',G9:'G2 D3 A3 B3 D4',G6:'G2 E3 B3 D4 G4',
+ C:'C3 G3 C4 E4 G4',C9:'C3 G3 C4 D4 E4',CB:'B2 G3 C4 E4 G4',CE:'E2 G3 C4 E4 G4',
+ Am:'A2 E3 A3 C4 E4',Am7:'A2 G3 A3 C4 E4',Em:'E2 B3 E4 G4 B4',Em7:'E2 G3 B3 D4 E4',
+ Bm:'B2 F#3 A3 D4 F#4',B7:'B2 A3 B3 D#4 F#4',
+ D:'D3 A3 D4 F#4 A4',D9:'D3 A3 D4 E4 F#4',Ds:'D3 A3 C4 D4 G4',DF:'F#2 A3 D4 F#4 A4',
+ A:'A2 E3 A3 C#4 E4',As:'A2 E3 A3 D4 E4',AC:'C#3 E3 A3 C#4 E4',Fsm:'F#2 A3 C#4 E4 A4',
+ F:'F2 A3 C4 F4 A4',F7:'F2 A3 C4 E4 A4',Dm:'D3 A3 C4 F4 A4',Gs:'G2 G3 C4 D4 F4'
+}
+for(const k in voicings)voicings[k]=voicings[k].split(' ').map(note)
+const songs=[]
+function song(title,scene,bpm,meter,style,parts){
+ const sections=parts.map(([lead,energy,chords,line])=>{
+   const bars=line.split('|').map(s=>s.trim()),changes=chords.split(' ')
+   if(bars.length!==changes.length)throw Error(title+' phrase length')
+   return {lead,energy,bars:bars.map((bar,i)=>{
+     let at=0
+     const melody=[]
+     for(const token of bar.split(/ +/)){
+       if(!token)continue
+       if(token[0]==='.'){at+=token.length;continue}
+       const key=token.replace(/-+$/,'')
+       const n=note(key),len=token.length-key.length+1
+       if(!Number.isFinite(n))throw Error(token)
+       melody.push([at,n,len]);at+=len
+     }
+     if(at>meter||!voicings[changes[i]])throw Error(title+' '+bar)
+     return {chord:voicings[changes[i]],melody}
+   })}
+ })
+ songs.push({title,scene,bpm,meter,style,sections})
+}
+const brook='G9 D Em7 C9 GB Am7 C9 D'
+const brookTune='B4-- A4 G4- D4 E4 | F#4--- . D4 G4 A4 | B4- E5- D5-- B4 | G4---- . E4 G4 | A4 B4- G4 D4-- E4 | C5-- B4 A4- E4- | G4- E4 D4- E4 G4- | A4---- . D4 A4'
+song('Where the Brook Bends','Verdant Deeps',93,8,'brook',[
+ ['harp',0,'G9 C9 G9 D','D4 G4 A4 B4- . D5- | E5-- D5 B4- G4- | . D4- G4 A4- B4- | A4--- . D4 E4 F#4'],
+ ['flute',1,brook,brookTune],
+ ['keys',2,'Em7 Bm C GB Am7 Em7 C9 Ds',
+  'G4- B4 D5- E5-- | F#5-- D5 B4- A4- | G4 E4 G4- C5- D5- | B4----- D4 G4 | C5- B4 A4- C5 E5- | D5-- B4 G4-- E4 | E4 G4- C5 B4- G4- | A4--- . G4 A4 B4'],
+ ['flute',2,brook,'D5-- B4 A4 G4- A4 | F#4--- . D4 G4 A4 | B4 E5- G5 E5-- D5 | B4 G4--- . E4 G4 | A4 B4- G4 D4-- E4 | C5-- B4 A4- E4- | G4 E4- D4 E4- G4- | A4----- . D4'],
+ ['bell',0,'C9 GB Am7 G6 C9 Em7 Ds D','E5--- D5- B4- | . G4- A4 B4-- | C5- E5--- G5- | D5---- | . G4 B4- E5-- | D5-- B4 G4-- | A4- G4- E4- C4- | D4-----'],
+ ['harp',1,'G9 D Em7 C9 Am7 D G6 G9','B4-- A4 G4- D4 E4 | F#4-- D4 A4-- | . B4 D5 E5- D5 B4- | G4--- E4- G4- | A4- C5- B4- G4- | A4- F#4- D4-- E4 | G4----- D4- | G4---']
+])
+song('Lanterns in the Rain','Violet Vaults',76,6,'rain',[
+ ['keys',0,'Bm G9 D A Bm G6 Em7 As','F#4- A4 D5-- | . B4- A4 G4- | F#4 A4- E4 F#4- | C#4---- | D4 F#4 B4 D5- A4 | B4-- G4- D4 | E4- G4 A4- B4 | A4----'],
+ ['bell',1,'D AC Bm Fsm G D9 Em7 A','A4 D5 E5 F#5-- | E5- C#5 A4-- | B4-- . F#4 A4 | C#5---- | B4 E5- D5 B4- | A4-- F#4- D4 | G4 A4 B4 E5- D5 | C#5----'],
+ ['flute',2,'Bm G9 D A Bm G6 Em7 A','F#4- A4 D5-- | . B4- A4 G4- | F#4 A4- E4 F#4- | C#4---- | D4 F#4 B4 D5- A4 | B4-- G4- D4 | E4- G4 A4- B4 | A4----'],
+ ['keys',1,'G DF Em7 Bm G9 D As A','D5-- B4 A4- | F#4-- . D4 E4 | G4-- B4 D5- | F#5---- | G5- E5 D5- B4 | F#4 A4- D5-- | E5--- D5- | C#5-- A4-'],
+ ['flute',0,'D AC Bm Fsm G9 DF Em7 As','A4 D5 E5 F#5-- | E5- C#5 A4-- | B4-- . F#4 A4 | C#5---- | B4- D5 G5- E5 | F#5-- A4-- | G4-- E4 F#4- | E4----']
+])
+const fire='C CE F7 G Am7 Em7 F G'
+song('Applewood & Ash','Sun Forge',102,8,'hearth',[
+ ['lute',1,fire,'E4 G4- C5 G4- E4- | . G4 A4 G4- E4 D4- | F4- A4 C5- D5- A4 | B4--- . G4 E4 D4 | C4 E4- A4 E4- C5- | . B4 D5- B4- G4- | A4 G4 F4- E4 F4 G4- | D4---- G4 A4 B4'],
+ ['reed',2,'C G Am7 F7 Dm CE F G','C5- E5- D5 C5 G4- | B4- G4- . G4 A4 B4 | C5- A4 C5- E5 D5- | A4---- . C4 E4 | F4- A4- C5 B4 A4- | G4- E4 G4--- C5 | A4- F4 G4 A4- C5- | B4--- G4--'],
+ ['harp',0,'Am Em7 F7 C Dm Am7 F Gs','A4-- C5 E5-- | D5- B4-- G4- | A4-- E4 F4- G4- | E4---- | D4 F4- A4 C5- A4- | E5---- . D5- | C5--- A4- F4- | G4----'],
+ ['flute',2,fire,'E4 G4- C5 G4- E4- | . G4 A4 G4- E4 D4- | F4- A4 C5- D5- A4 | B4--- . G4 E4 D4 | C4 E4- A4 E4- C5- | . B4 D5- B4- G4- | A4 G4 F4- E4 F4 G4- | D4---- G4 A4 B4'],
+ ['lute',1,'C GB Am7 G F G C C9','C5- E5 G5- E5 C5- | D5- B4- . G4 A4 G4 | E4- A4 C5--- B4 | G4--- . E4 F4 G4 | A4-- G4 E4- F4- | D4- G4- B4-- G4 | C5--- E4 G4- | C4---']
+])
+const mill='D G9 D A Bm G6 A D'
+const millTune='F#4 A4- D5- A4 | B4- A4 G4-- | . A4 D5 F#5- E5 | C#5-- A4- | F#4 B4 D5 B4- A4 | G4- E4 D4- B3 | C#4 E4- A4- G4 | F#4--- D4-'
+song('The Little Waterwheel','Clockwork Caverns',88,6,'mill',[
+ ['lute',1,mill,millTune],
+ ['reed',2,'G D Em7 A G DF Em7 A','B4-- D5 G5- | F#5- D5 A4-- | G4 B4- E5- B4 | C#5--- A4- | B4- A4 G4- D4 | F#4 A4- D5-- | E5- D5 G4 A4 B4 | A4----'],
+ ['keys',1,mill,'F#4- A4 D5- A4 | B4-- . G4 A4 | D5- A4 F#5-- | E5- C#5 A4- | B4- F#4 D5- B4 | G4-- E4 D4- | E4 A4 C#5 A4- G4 | F#4----'],
+ ['bell',0,'Bm Fsm G D Em7 Bm As A','D5--- B4- | A4- F#4- E4- | D4 E4 G4 B4-- | A4---- | E5--- B4- | F#5-- D5-- | E5- D5 A4-- | . . . A4 G4 E4'],
+ ['flute',2,mill,millTune],
+ ['harp',0,'G D A D','B4- G4 . D4 E4 | F#4 A4- D5- A4 | E5- C#5 A4-- | D5---']
+])
+song('A Pocketful of Stars','Daily Eclipse',80,8,'stars',[
+ ['bell',0,'Em7 C9 G9 D Em7 C9 Am7 B7','B4- E5--- . G5 | E5-- D5 B4-- | A4 B4- D5- G4-- | F#4---- | B4- G4- E4 B4- G4 | C5--- G4- E4- | A4- C5 E5- D5 C5- | B4----'],
+ ['keys',1,'C9 G Am7 Em7 C GB Am7 D','E4- G4- B4- C5- | D5---- . G4 B4 | C5-- A4 E4-- D4 | E4--- B3- D4- | E4 G4- C5- B4 G4- | D5--- G4--- | A4-- B4 C5- E5- | D5---- A4-'],
+ ['flute',2,'Em7 C9 G9 D Em7 C9 Am7 B7','B4 E5--- D5 B4- | G4---- . E4- | D4 G4- A4 B4- D5- | A4---- D4- | B4- G4- E4 B4- G4 | C5--- G4- E4- | A4- C5 E5- D5 C5- | B4----'],
+ ['harp',1,'Em7 G9 C9 Am7 Em7 C9 B7 Em','B4--- G4-- | . A4 B4- D5-- | E5-- G5- E5 D5- | C5---- A4- | G4- E4-- B3- D4 | E4 G4- C5- B4- G4 | F#4- D#4- B3-- | E4-----']
+])
+
+// Build a fixed performance once. Subtle timing and dynamics are part of
+// the score. No calls to the puzzle simulation's random generator.
+function performanceFor(song){
+ if(song.events)return song
+ const {bpm,meter,style}=song
+ const tick=30/bpm,events=[]
+ let state=1337,bar=0
+ const human=()=>((state=Math.imul(48271,state)>>>0)/4294967296)-.5
+ const lilting=meter===6,pick=style==='hearth'||style==='mill'
+ const strum=style==='rain'?'keys':style==='stars'?'harp':'guitar'
+ const swing=pick?.092:style==='brook'?.048:0
+ for(const {lead,energy,bars} of song.sections){
+   for(const [j,{chord:c,melody}] of bars.entries()){
+     const closing=j===bars.length-1
+     const play=(voice,i,n,d,v,pan,lag=0)=>{
+       const when=(bar*meter+i+(i%2===1?swing:0))*tick+lag+human()*.022
+       events.push({voice,time:Math.max(0,when),n,d:d*tick,v:v*(1+human()*.14),pan})
+     }
+     const beat=meter/2,soft=energy===0?.77:1
+     play('bass',0,c[0],beat-0.26,.84*soft,-.04)
+     if(energy||j%2===0)play('bass',beat,energy===2&&j%2?c[0]+12:c[0],beat-.75,.62*soft,-.04)
+     const pattern=lilting?(bar%2?[1,2,4,2,3,2]:[1,3,2,4,3,2]):
+       (bar%2?[1,2,3,4,2,3,4,3]:[1,3,2,4,1,2,4,3])
+     for(let i=0;i<meter;i++){
+       if(closing&&i>=meter-2||!energy&&[2,meter-1].includes(i))continue
+       const degree=pattern[i]
+       play(strum,i,c[degree],2.4,(i===0?.61:i%beat===0?.53:i%2?.34:.42)*soft,-.34)
+     }
+     if(energy>0||style==='stars'||style==='rain'){
+       for(const k of [2,3,4])play('bow',0,c[k],meter-.22,(energy===2?.33:.225),k===2?-.31:.41)
+     }
+     if(energy===2){
+       // Rolled off-beat answers, alternating with the lead.
+       for(const i of [1,beat+1])if(!closing)
+         for(const k of [2,3,4])play(pick?'guitar':'keys',i,c[k],1.7,.27,.44,k*.016)
+     }
+     if(energy&&style!=='stars'&&style!=='rain'){
+       for(const i of [0,beat]){
+         play('foot',i,48,1.2,i?.44:.65,-.08)
+         if(!closing)play('brush',i+beat-1,60,.5,.32,.38)
+       }
+       if(energy===2&&!closing)for(const i of lilting?[1,3,4]:[1,3,5,7])play('seed',i,60,.32,.36,-.52)
+     }
+     for(const [i,n,len] of melody){
+       const legato=lead==='flute'||lead==='reed'
+       play(lead,i,n,legato?len*.89:Math.max(1.6,len+.6),.88+(len>1?.09:0)-(n>76?.14:0),.08)
+     }
+     if(energy&&j%2===1&&!closing&&lead!=='bell'){
+       // Short replies of glass and wood above the last note.
+       play('bell',meter-2,c[3]+12,1.7,.36,.45)
+       play('bell',meter-1,c[2]+12,2.2,.26,.43)
+     }
+     bar++
+   }
+ }
+ song.duration=bar*meter*tick
+ song.events=events.sort((a,b)=>a.time-b.time)
+ return song
+}
+D.songs=songs
+D.performanceFor=performanceFor
+})(globalThis.Dust)
+
+</script>
+<script>
+/* Small Web Audio sampler. The strings, keys, air, percussion and stereo
+   room are synthesized locally, including in the standalone HTML file. */
+(function(D){
+'use strict'
+const hz=n=>440*Math.pow(2,(n-69)/12)
+const levels={guitar:.134,harp:.14,lute:.12,keys:.136,bass:.144,bell:.086,bow:.057,flute:.086,reed:.086,foot:.096,brush:.052,seed:.048}
+const partials={
+ // Harmonic weights, decay in seconds, damping of upper partials, stiffness.
+ guitar:[[1,.66,.36,.19,.061,.13,.09,.04,.07,.04,.02],.62,.56,.00006],
+ lute:[[1,.78,.51,.28,.21,.13,.11,.08,.06,.03],.49,.54,.00012],
+ harp:[[1,.39,.18,.23,.07,.03,.018],.72,.44,.00019],
+ keys:[[1,.41,.22,.046,.09,.043,.02],.96,.48,.00021],
+ bass:[[1,.6,.28,.12,.09,.09,.032,.018],.57,.37,.00004],
+ bell:[[1,.29,.28,.21,.057,.022],.88,.48,0]
+}
+function random(seed){
+ return ()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/2147483648-1}
+}
+// Damped resonators model each vibrating string. Slightly different
+// tunings on the two courses of the lute give it its shimmer.
+function partial(data,freq,rate,life,volume,phase){
+ const r=Math.exp(-1/(life*rate)),theta=2*Math.PI*freq/rate
+ const a=2*Math.cos(theta)*r,b=r*r
+ let p=volume*Math.sin(phase),q=volume*Math.sin(phase-theta)/r
+ const end=Math.min(data.length,Math.trunc(8*life*rate))
+ for(let i=0;i<end;i++){
+   data[i]+=p
+   const next=p*a-q*b;q=p;p=next
+ }
+}
+function sample(ctx,voice,root){
+ const rate=24000,strings=partials[voice],size=strings?3.45:voice==='air'?1:.44
+ const buffer=ctx.createBuffer(1,rate*size,rate),data=buffer.getChannelData(0)
+ const rand=random(root*349+voice.charCodeAt(0))
+ if(strings){
+   const [weights,decay,damp,stiff]=strings
+   const f=hz(root),pair=voice==='lute'||voice==='keys'
+   for(const [j,weight] of weights.entries()){
+     const h=j+1,ratio=voice==='bell'?[1,2.008,3.02,5.23,8.1,10.12][j]:h*Math.sqrt(1+stiff*h*h)
+     const freq=f*ratio
+     if(freq>9300)continue
+     const duration=decay/(1+damp*j)*Math.pow(2,(57-root)/63)
+     const start=rand()*.86,g=weight*(1+rand()*.06)
+     partial(data,freq,rate,duration,pair?g*.63:g,start)
+     if(pair)partial(data,freq*(voice==='lute'?1.0032:1.0017),rate,duration*.95,g*.45,start+.33)
+   }
+   const pluck=voice==='guitar'||voice==='lute'||voice==='bass'
+   if(pluck){
+     partial(data,194,rate,.045,.16,.5)
+     partial(data,327,rate,.025,.084,.4)
+   }
+   let noise=0
+   for(let i=0;i<data.length;i++){
+     const t=i/rate
+     if(i<2000){
+       noise+=.46*(rand()-noise)
+       data[i]+=noise*(pluck?.16:.045)*Math.exp(-t*95)
+     }
+     data[i]*=Math.min(1,t/(pluck?.003:.008),(data.length-i)/1200)
+   }
+ }else if(voice==='foot'){
+   for(let i=0;i<data.length;i++){
+     const t=i/rate
+     data[i]=(Math.sin(2*Math.PI*(79*t+.62*(1-Math.exp(-t*105))))+.09*rand()*Math.exp(-t*85))*Math.exp(-t*15)*Math.min(1,t*300)
+   }
+ }else{
+   let low=0,high=0
+   for(let i=0;i<data.length;i++){
+     const t=i/rate,white=rand()
+     low+=.19*(white-low);high+=.83*(white-high)
+     data[i]=voice==='air'?low:(high-low)*Math.min(1,t*(voice==='seed'?450:48))*Math.exp(-t*(voice==='seed'?45:21))
+   }
+ }
+ return buffer
+}
+function room(ctx){
+ const rate=ctx.sampleRate,impulse=ctx.createBuffer(2,Math.floor(rate*1.82),rate)
+ const rand=random(895)
+ for(let ch=0;ch<2;ch++){
+   const data=impulse.getChannelData(ch)
+   let last=0
+   for(let i=0;i<data.length;i++){
+     const t=i/rate-.026
+     last+=.31*(rand()-last)
+     if(t>0)data[i]=last*Math.min(1,t*58)*Math.exp(-t*3.52)
+   }
+ }
+ const space=ctx.createConvolver()
+ space.buffer=impulse
+ return space
+}
+function instrument(ctx,voice){
+ const shape=voice==='bow'?[1,.62,.37,.24,.16,.073,.052,.03]:voice==='reed'?[1,.17,.32,.056,.083,.018,.024]:[1,.21,.081,.026,.016,.012]
+ return ctx.createPeriodicWave(new Float32Array(shape.length+1),new Float32Array([0,...shape]))
+}
+function gain(ctx,dest,vol){
+ const node=ctx.createGain()
+ node.gain.value=vol;node.connect(dest)
+ return node
+}
+class Ensemble{
+ constructor(ctx,destination){
+   this.ctx=ctx
+   this.bank=new Map()
+   this.waves={}
+   this.out=gain(ctx,destination,1)
+   this.space=room(ctx)
+   this.space.connect(gain(ctx,this.out,.32))
+   this.bus=gain(ctx,this.out,1)
+   this.bus.connect(this.space)
+ }
+ buffer(voice,root){
+   const id=voice+root
+   if(!this.bank.has(id))this.bank.set(id,sample(this.ctx,voice,root))
+   return this.bank.get(id)
+ }
+ play(dest,e,t){
+   const {voice,n,d,v,pan}=e,ctx=this.ctx
+   const held=voice==='flute'||voice==='reed'||voice==='bow',bow=voice==='bow'
+   const attack=bow?.36:held?Math.min(.066,d*.26):.003
+   const release=bow?.49:held?.104:voice==='bass'?.09:voice==='bell'?.92:.32
+   const end=t+d+release,peak=levels[voice]*v
+   const stereo=ctx.createStereoPanner()
+   stereo.pan.value=pan;stereo.connect(dest)
+   const amp=gain(ctx,stereo,0)
+   amp.gain.setValueAtTime(0,t)
+   amp.gain.linearRampToValueAtTime(peak,t+attack)
+   amp.gain.linearRampToValueAtTime(held?peak*.83:peak,t+d)
+   amp.gain.setTargetAtTime(0,t+d,release/4)
+   if(!held){
+     const base=partials[voice]?Math.round(n/5)*5:60
+     const src=ctx.createBufferSource()
+     src.buffer=this.buffer(voice,base)
+     src.playbackRate.value=hz(n)/hz(base)
+     src.connect(amp);src.start(t);src.stop(end)
+     return
+   }
+   const wave=this.waves[voice]??=instrument(ctx,voice)
+   const vibrato=ctx.createOscillator(),amount=ctx.createGain()
+   vibrato.frequency.value=(bow?4.1:4.95)+(n%4)*.13
+   amount.gain.setValueAtTime(0,t);amount.gain.linearRampToValueAtTime(bow?4:10,t+.38)
+   vibrato.connect(amount);vibrato.start(t);vibrato.stop(end)
+   for(const cents of bow?[-5,6]:[0]){
+     const o=ctx.createOscillator()
+     o.setPeriodicWave(wave)
+     o.frequency.value=hz(n)
+     o.detune.setValueAtTime(cents-(bow?0:19),t)
+     o.detune.linearRampToValueAtTime(cents,t+.07)
+     amount.connect(o.detune)
+     o.connect(bow?gain(ctx,amp,.65):amp)
+     o.start(t);o.stop(end)
+   }
+   if(!bow){
+     const src=ctx.createBufferSource(),hiss=gain(ctx,amp,.042)
+     hiss.gain.setValueAtTime(.19,t);hiss.gain.exponentialRampToValueAtTime(.04,t+.12)
+     src.buffer=this.buffer('air',60);src.loop=true
+     src.connect(hiss);src.start(t);src.stop(end)
+   }
+ }
+}
+
+// Schedule on the audio clock. Simulation speed, pausing to draw, and a
+// pause between animation frames never change the tempo.
+function soundtrack(ctx,changed){
+ const band=new Ensemble(ctx,ctx.destination)
+ let index=-1,next=0,start=0,offset=0,fixed=false,channel,timer
+ const fade=(param,to,tau)=>param.setTargetAtTime(to,ctx.currentTime,tau)
+ function stop(){
+   if(!channel)return
+   offset=Math.max(0,ctx.currentTime-start)
+   fade(channel.gain,0,.19)
+   channel=null
+   clearInterval(timer)
+ }
+ function schedule(){
+   const now=ctx.currentTime
+   for(;;){
+     const song=D.performanceFor(D.songs[index])
+     if(next===song.events.length){
+       if(start+song.duration>now+.6)break
+       start+=song.duration;next=0
+       if(!fixed){index=(index+1)%D.songs.length;changed(index)}
+       continue
+     }
+     const e=song.events[next],t=start+e.time
+     if(t>now+.6)break
+     if(t>=now-.056)band.play(channel,e,Math.max(now,t))
+     next++
+   }
+ }
+ function set(id,lock,volume){
+   fixed=lock
+   if(index!==id){
+     stop();offset=0;index=id
+   }
+   fade(band.out.gain,volume,.035)
+   if(!volume){stop();return}
+   if(channel)return
+   channel=gain(ctx,band.bus,0)
+   start=ctx.currentTime+.07-offset
+   next=0
+   fade(channel.gain,1,.19)
+   schedule()
+   timer=setInterval(schedule,140)
+ }
+ return {set,stop}
+}
+Object.assign(D,{Ensemble,soundtrack})
+})(globalThis.Dust)
+
+</script>
+<script>
 (function(D){
 'use strict'
 const {STONE,SAND,WATER,FIRE,STEAM,WOOD,ICE,VENT,COLD,OIL,ACID,MIST,SPORE,FROST,LAVA,W,H,icon,base,rares,colors,names,info}=D
@@ -4242,17 +5110,88 @@ let run=load('',null)||fresh(),lab=false,backup,world,inventory,history=[],isPau
 const sizes=D.sizes
 let straight=false,touching=false,normalGuide
 let cursor=null,stroke=null,tipTimer,timer,winTimer,lastStage=0,saveTimer,canClose=true,moveTime=0,noSave=false
-let ac
+// Keep the old speaker preference as a master switch. In particular an
+// upgrade must never start music for someone who had muted the game.
+prefs.music??=65
+prefs.effects??=true
+if(!D.songs[prefs.track])prefs.track=null
+let ac,effects,player,theme=0,sceneSong=0,playing=prefs.track??0,background=document.hidden
+function mix(){
+ const active=prefs.sound&&!background
+ if(ac){
+   effects.gain.setTargetAtTime(active&&prefs.effects?1:0,ac.currentTime,.012)
+   if(active&&prefs.music&&!player)player=D.soundtrack(ac,id=>{playing=id;musicLabels()})
+   player?.set(playing,prefs.track!==null,active?prefs.music/100:0)
+ }
+ musicLabels()
+}
 function audioStart(){
- if(!prefs.sound)return
- try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume()}catch{}
+ if(!prefs.sound||background)return
+ try{
+   if(!ac){
+     ac=new (window.AudioContext||window.webkitAudioContext)()
+     effects=ac.createGain();effects.connect(ac.destination)
+     mix()
+   }
+   if(ac.state==='suspended'||ac.state==='interrupted')ac.resume().catch(()=>{})
+ }catch{}
+}
+function musicScene(index){
+ if(index===theme)return
+ theme=index
+ if(prefs.track===null){playing=index;mix()}
+}
+function musicLabels(){
+ const current=D.songs[playing],off=!prefs.music||!prefs.sound
+ for(const id of ['audio','homeAudio']){
+   const btn=$(id),action=prefs.sound?'Mute all audio':'Enable audio'
+   if(btn.dataset.tip!==action){
+     html(id,icon(prefs.sound?'sound':'mute',id==='audio'?21:20))
+     btn.dataset.tip=action;btn.setAttribute('aria-label',action)
+   }
+ }
+ if($('musicBox'))$('musicBox').textContent=off?'Off':prefs.music+'%'
+ if(!$('trackName'))return
+ $('trackName').textContent=current.title
+ $('musicStatus').textContent=!prefs.sound?'All audio muted':off?'Music off':prefs.track===null?'Following the map':'Repeat this song'
+ $('musicVolume').value=prefs.music
+ $('volReadout').textContent=prefs.music+'%'
+ $('mixMute').innerHTML=icon(off?'mute':'sound',21)
+ $('mixMute').setAttribute('aria-label',off?'Turn music on':'Mute music')
+ $('autoSong').setAttribute('aria-pressed',prefs.track===null)
+ for(const btn of modal.querySelectorAll('[data-song]')){
+   btn.setAttribute('aria-pressed',+btn.dataset.song===prefs.track)
+   btn.classList.toggle('playing',+btn.dataset.song===playing&&!off)
+ }
+}
+function musicBox(back=close){
+ const list=D.songs.map((s,i)=>'<button data-song="'+i+'">'+icon([SPORE,D.CRYSTAL,D.EMBER,D.DYNAMO,MIST][i],24)+'<span>'+s.title+'<small>'+s.scene+'</small></span><i></i></button>').join('')
+ show('Dustfall · Original score','Music box',
+   '<div class="mixer"><div class="nowPlaying"><small id="musicStatus"></small><b id="trackName"></b></div>'+
+   '<div class="volume"><button id="mixMute"></button><input id="musicVolume" aria-label="Music volume" type="range" min="0" max="100" step="1"><output for="musicVolume" id="volReadout"></output></div>'+
+   '<div class="tunes"><button id="autoSong">'+icon('map',22)+'<span>Follow the map<small>Start each area with its theme</small></span>'+icon('check',18)+'</button>'+list+'</div></div>',[['Back',back]])
+ const apply=()=>{
+   if(prefs.music)prefs.sound=true
+   audioStart();mix();store('.prefs',prefs)
+ }
+ const enable=()=>{prefs.music||=prefs.lastMusic||65;apply()}
+ $('musicVolume').oninput=e=>{prefs.music=+e.target.value;if(prefs.music)prefs.lastMusic=prefs.music;apply()}
+ $('mixMute').onclick=()=>{
+   if(prefs.sound&&prefs.music){prefs.lastMusic=prefs.music;prefs.music=0;apply()}
+   else enable()
+ }
+ $('autoSong').onclick=()=>{prefs.track=null;playing=theme;enable()}
+ for(const btn of modal.querySelectorAll('[data-song]'))btn.onclick=()=>{
+   prefs.track=playing=+btn.dataset.song;enable()
+ }
+ musicLabels()
 }
 function tone(freq,duration=.14,delay=0,amp=.042,wave='sine'){
- if(!prefs.sound||!ac)return
+ if(!prefs.sound||!prefs.effects||!ac||background)return
  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay
  o.type=wave;o.frequency.value=freq;g.gain.setValueAtTime(.0001,t)
  g.gain.exponentialRampToValueAtTime(amp,t+.013);g.gain.exponentialRampToValueAtTime(.0001,t+duration)
- o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+duration+.01)
+ o.connect(g);g.connect(effects);o.start(t);o.stop(t+duration+.01)
 }
 function arp(notes,b=.11){notes.forEach((n,i)=>{tone(n,.62,b*i);tone(n*2,.27,b*i,.012,'triangle')})}
 function notify(msg,duration=2600){
@@ -4282,14 +5221,14 @@ function homeMenu(){
  }
  finish();save();clearPower();close()
  $('home').hidden=false;$('game').hidden=true
- const active=run.depth>0||run.strokes>0
+ const active=run.depth>0||run.strokes>0||run.phase!=='play'
  const entry=(img,title,subtitle)=>icon(img,34)+'<span><b>'+title+'</b><small>'+subtitle+'</small></span>'+icon('next',20)
- html('playRun',entry('hour',active?'Continue descent':'Begin descent',active?'Chamber '+pad(run.depth+1)+' · '+roomName(run.id):'8 rooms · Draft elements'))
+ html('playRun',entry('hour',active?'Continue descent':'Campaign map',active?(run.phase==='route'?'Choose your next path':'Chamber '+pad(run.depth+1)+' · '+roomName(run.id)):'8 chambers · Branching paths'))
  const day=D.dayNumber(),same=daily?.day===day
  const n=same?daily.best.filter(Boolean).length:0
  html('playDaily',entry('sun','Daily Drift',n===3?(daily.eclipse?'Eclipse sealed':'Bonus unlocked')+' · '+totalStars()+' / 9':n?'Continue · '+n+' / 3 cleared':'3 daily puzzles · '+dateText(day)))
  html('records','<span>'+icon('crystal',15)+records.finds.length+' / '+D.recipes.length+' mixes</span><i></i><span>'+icon('trial',15)+records.trials.length+' / 6 trials</span><i></i><span>'+icon(FIRE,15)+streak(day)+' day streak</span>')
- html('homeAudio',icon(prefs.sound?'sound':'mute',20))
+ musicScene(0);musicLabels()
  D.sanctuary.render(performance.now(),prefs.motion)
 }
 function leaveHome(){
@@ -4307,9 +5246,11 @@ function homeInit(){
    '<div class="row">'+icon(STONE,30)+'<span><h3>Draw a path</h3><p>Pick a material, then drag in the cavern. Try a downhill stone bridge to catch the first spring.</p></span></div>'+
    '<div class="row">'+icon(SPORE,30)+'<span><h3>Feed the altar</h3><p>Follow the golden arrow. Fill its bar to open the next gate. Violet borders block your brush. Moving particles can cross.</p></span></div>'+
    '<div class="row">'+icon('wind',30)+'<span><h3>Play with powers</h3><p>Choose a relic after your second chamber. Practice its power in the Lab or play three daily puzzles.</p></span></div>'+
-   '<div class="row">'+icon('undo',23)+'<span><h3>Experiment freely</h3><p>Pause to draw, undo a stroke or reset the room. Try a live example in Lab → Mixes.</p></span></div></div>',[['Back',close],['Play',()=>{close();leaveHome();if(run.phase!=='play')phase()}]])
- $('homeAudio').onclick=()=>{toggleSound();html('homeAudio',icon(prefs.sound?'sound':'mute',20))}
- $('playRun').onclick=()=>{leaveHome();if(run.phase!=='play')phase();arp([330,494,659])}
+   '<div class="row">'+icon('undo',23)+'<span><h3>Experiment freely</h3><p>Pause to draw, undo a stroke or reset the room. Try a live example in Lab → Mixes.</p></span></div></div>',[['Back',close],['Play',()=>{close();startCampaign()}]])
+ html('homeMusic',icon('music',21))
+ $('homeMusic').onclick=()=>musicBox()
+ $('homeAudio').onclick=toggleSound
+ $('playRun').onclick=startCampaign
  $('playLab').onclick=()=>{leaveHome();playOutside(14)}
  $('playDaily').onclick=()=>dailyMap()
  $('playTrials').onclick=()=>masterTrials()
@@ -4555,7 +5496,7 @@ function applyDesign(lines){
  }
  return true
 }
-const pendingChoice=()=>!lab&&run.phase!=='play'
+const pendingChoice=()=>!lab&&!atHome()&&run.phase!=='play'
 function workshopMap(result=false){
  const cards=D.plans.map(([title,theme,badge,par],i)=>{
    const id=i+30,best=bestDesign(id)
@@ -4722,7 +5663,17 @@ function save(){
 }
 function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(save,450)}
 window.addEventListener('pagehide',save)
-document.addEventListener('visibilitychange',()=>{if(document.hidden){finish();save()}})
+function audioVisibility(hidden){
+ if(background===hidden)return
+ background=hidden;mix()
+ if(!hidden&&ac)audioStart()
+}
+window.addEventListener('pagehide',()=>audioVisibility(true))
+window.addEventListener('pageshow',()=>audioVisibility(document.hidden))
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){finish();save()}
+ audioVisibility(document.hidden)
+})
 function start(saved){
  touching=false;$('loupe').hidden=true
  clearTimeout(winTimer);clearTimeout(saveTimer);clearTimeout(timer);$('notice').classList.remove('on')
@@ -4733,6 +5684,8 @@ function start(saved){
  inventory=l.kit||(isFree()?D.shelves[shelf]:run.inventory)
  world=new D.World(l,isFree()?Object.values(D.shelves).flat():inventory,l.kit||lab?{}:run.bonuses,inShop()?137+l.id:inDaily()?daily.day*113+practice:lab?137+practice:run.seed+run.depth*181)
  const biome=inShop()?l.biome:inDaily()?D.dailyTier(practice):lab?(isFree()?0:Math.floor((practice-15)/2)):D.realm(run.depth)
+ sceneSong=inEclipse()?4:inShop()?3:biome
+ if(!atHome())musicScene(sceneSong)
  D.terrain(world,biome)
  if(!lab&&saved&&run.phase==='play'&&saved.seed===run.seed&&saved.depth===run.depth&&saved.id===run.id){
    if(inShop())applyDesign(saved.s.plan)
@@ -4843,7 +5796,7 @@ function controls(){
  const d=6+radius*3
  html('size','<i style="width:'+d+'px;height:'+d+'px"></i>'+(radius+1))
  $('smaller').disabled=radius===0;$('larger').disabled=radius===sizes.length-1
- html('audio',icon(prefs.sound?'sound':'mute',21));$('audio').dataset.tip=prefs.sound?'Mute sound':'Enable sound'
+ musicLabels()
 }
 function resize(d){radius=Math.max(0,Math.min(sizes.length-1,radius+d));tone(380+radius*70,.09);controls();queueSave()}
 function pause(){if(inShop()){testDesign();return}isPaused=!isPaused;controls();queueSave()}
@@ -5016,6 +5969,7 @@ document.addEventListener('touchstart',e=>{
  tapStart=e.touches.length===1&&e.target.closest('button')?e.touches[0]:null
 },{passive:true})
 document.addEventListener('touchend',e=>{
+ audioStart()
  const start=tapStart,button=e.target.closest('button')
  tapStart=null
  if(!button||!start||!e.cancelable||e.changedTouches.length!==1||e.touches.length)return
@@ -5055,6 +6009,9 @@ function conclude(){
  if(world.lost){
    run.hp--;run.phase='lost';arp([330,247,196,130])
  }else{
+   if(D.expedition(run.seed).byId.get(run.id)?.spring&&run.hp<5){
+     run.hp++;run.springHeal=true
+   }
    run.earned=Number(!!(world.level.kit||world.fulfilled))
    if(run.earned){
      run.shards=(run.shards||0)+1
@@ -5100,7 +6057,9 @@ function reward(){
  const wallet='<div class="wallet">'+icon('star',17)+'<span>'+bank+' shard'+(bank===1?'':'s')+(run.earned?' · +'+Number(run.earned)+' earned':'')+'</span>'+
    '<button class="action" id="redraw" '+(bank?'':'disabled')+'>Reroll · 1</button>'+
    '<button class="action" id="heal" '+(bank<2||run.hp>=5?'disabled':'')+'>Heart · 2</button></div>'
- show('Chamber '+pad(level)+' cleared',element?'Choose an element':'Choose a relic',body+(level>1?wallet:''),[],false,true)
+ const scout='<button class="scout" id="scout">'+icon('map',20)+'Scout routes'+icon('next',15)+'</button>'
+ show('Chamber '+pad(level)+' cleared'+(run.springHeal?' · +1 heart':''),element?'Choose an element':'Choose a relic',body+(level>1?wallet:'')+scout,[],false,true)
+ $('scout').onclick=()=>expedition('scout')
  if(level>1){
    $('redraw').onclick=()=>{
      run.shards--;run.rolls=rolls+1;run.lastHand=element?hand:choices.map(r=>r.name)
@@ -5120,31 +6079,38 @@ function reward(){
      run.powers??={}
      run.powers[power]=(run.powers[power]||0)+1
    }
-   delete run.rolls;delete run.lastHand;delete run.earned
+   delete run.rolls;delete run.lastHand;delete run.earned;delete run.springHeal
    arp([440,660,880]);run.phase='route';save();choosePath()
  })
 }
-function choosePath(replace=false){
- const d=replace?run.depth:run.depth+1,options=D.routes(run.seed,d)
- const id=28+d,machine=d>=2?D.workshop(id):null
- const next=id=>{
-   run.depth=d;run.id=id;run.phase='play';run.path[d]=id;speed=1
+function startCampaign(){
+ leaveHome();musicScene(sceneSong)
+ if(run.phase!=='play'){phase();return}
+ if(!run.depth&&!run.strokes&&!world.moves)expedition('begin')
+ arp([330,494,659])
+}
+function expedition(mode){
+ const changing=mode==='change',travel=mode==='travel'
+ const from=changing?run.path[run.depth-1]:run.id
+ const enter=id=>{
+   // The preview can inspect the entire graph. Only the next edges are playable.
+   if((!travel&&!changing)||!D.expedition(run.seed).byId.get(from).next.includes(id)||id===run.id)return
+   if(travel)run.depth++
+   run.id=id;run.phase='play';run.path[run.depth]=id;speed=1
    start();arp([294,440])
  }
- const body='<p>'+D.realms[D.realm(d)]+'</p><div class="choices">'+options.map(id=>{
-   const l=D.chamber(id,run.inventory)
-   return '<button class="choice" id="path'+id+'"><span class="reward">'+l.goals.map(g=>icon(g.t,26)).join('')+'</span>'+l.title+'<small>'+(l.kit?'Master trial · +1 shard<br>'+D.themes[id-15]:l.goals.length+' objective'+(l.goals.length>1?'s':'')+' · '+l.stock[STONE]+' stone'+(l.traps.length?' · Thorns':'')+(l.portals.length?' · Portal':''))+'</small></button>'
- }).join('')+'</div>'
- const extra=machine&&!replace?'<button class="choice detour" id="path'+id+'">'+icon('gear',30)+'<span>Workshop · '+machine.title+'<small>'+machine.theme+' · Build first, then run hands-free</small></span><em>+1 shard<br>+2 at par</em></button>':''
- const note=replace?'<p class="dayRules">Choosing another route discards this chamber’s design. Your hearts and earlier rewards stay with you.</p>':''
- show('Chamber '+pad(d+1)+' / 08',replace?'Change route':d===7?'The final descent':'Choose your path',body+extra+note,replace?[[world.lost?'Edit machine':'Keep building',world.lost?editDesign:close]]:[],false,true)
- if(extra)$('path'+id).onclick=()=>next(id)
- for(const id of options)$('path'+id).onclick=()=>next(id)
+ const back=mode==='scout'?reward:mode==='history'?()=>ending(run.phase==='end'):changing&&world.lost?editDesign:close
+ const extra=mode==='begin'||travel?homeMenu:mode==='browse'&&inShop()?()=>choosePath(true):null
+ const view=D.atlas(run,mode,enter,back,extra,prefs.motion)
+ const title=travel?'Choose your path':changing?'Change route':mode==='scout'?'Scout the descent':'The descent'
+ show('Run #'+run.seed,title,view.body,[],mode==='browse',true)
+ view.bind()
 }
+function choosePath(replace=false){expedition(replace?'change':'travel')}
 function ending(won){
- show('Run #'+run.seed,won?'Dawn returns':'The grove falls silent','<div class="bigIcon">'+icon(won?16:'hour',46)+'</div><p>'+(won?'The sun stirs. Far above the forge, the first spring runs clear again.':'The last heart has fallen to the thorns. Another path awaits.')+'</p><div class="panel">'+(won?8:run.depth)+' chambers · '+run.strokes+' strokes · '+run.hints+' hints · '+(run.collected||0)+' shards</div>',[['Replay seed',()=>newRun(run.seed)],['New run',()=>newRun()]],false)
+ show('Run #'+run.seed,won?'Dawn returns':'The grove falls silent','<div class="bigIcon">'+icon(won?16:'hour',46)+'</div><p>'+(won?'The sun stirs. Far above the forge, the first spring runs clear again.':'The last heart has fallen to the thorns. Another path awaits.')+'</p><div class="panel">'+(won?8:run.depth)+' chambers · '+run.strokes+' strokes · '+run.hints+' hints · '+(run.collected||0)+' shards</div>',[['View map',()=>expedition('history')],['Replay seed',()=>newRun(run.seed)],['New run',()=>newRun()]],false)
 }
-function newRun(s){lab=false;backup=null;cachedLab=cachedTrial=null;run=fresh(s);speed=1;start()}
+function newRun(s){lab=false;backup=null;cachedLab=cachedTrial=null;run=fresh(s);speed=1;start();expedition('begin')}
 function hint(i=0){
  if(isFree()){codex(2);return}
  const hints=world.level.hints[inEclipse()?0:world.stage]
@@ -5157,18 +6123,7 @@ function map(){
  if(inEclipse()){dailyMap();return}
  if(inPractice()){workshopMap();return}
  if(lab){toggleLab();return}
- let body='<div class="panel">'
- for(let i=0;i<8;i++){
-   const done=run.depth>i,here=run.depth===i
-   body+='<div class="row '+(here?'current':'')+'"><b>'+pad(i+1)+'</b><span>'+(done||here?roomName(run.path[i]):D.realms[D.realm(i)])+'</span>'+
-   (here?'<em>YOU ARE HERE</em>':done?icon('check',16):icon('lock',15))+'</div>'
- }
- body+='</div><p style="margin-top:18px">'+run.hints+' hints used · '+(run.shards||0)+' shards banked</p>'
- if(run.powers)for(const [p,n] of Object.entries(run.powers))body+='<div class="row">'+icon(p,26)+D.powers[p].name+' × '+n+'</div>'
- if(run.relics.length)body+='<p><strong>Relics</strong> · '+run.relics.join(' · ')+'</p>'
- const buttons=[['Back to chamber',close]]
- if(inShop())buttons.unshift(['Change route',()=>choosePath(true)])
- show('Run #'+run.seed,'The descent',body,buttons)
+ expedition('browse')
 }
 function codex(tab=0){
  const text=(title,content,t)=>'<div class="row">'+(t?icon(t,27):'')+'<span><h3>'+title+'</h3><p>'+content+'</p></span></div>'
@@ -5301,14 +6256,17 @@ function toggleLab(){
 }
 function settings(){
  const row=(label,id,value)=>'<div class="row"><span>'+label+'</span><button class="action" id="'+id+'">'+value+'</button></div>'
- show('Dustfall','Settings',row('Sound effects','sound',prefs.sound?'On':'Off')+
+ show('Dustfall','Settings',row(icon('music',19)+' Music box','musicBox',prefs.music+'%')+
+   row('Sound effects','sound',prefs.sound&&prefs.effects?'On':'Off')+
    row('Ambient motion','motion',prefs.motion?'On':'Off')+row('Straight stone lines','lineMode',straight?'On':'Off')+
    row('Fullscreen','screen',document.fullscreenElement?'Exit':'Enter')+
    row('Main menu','goHome','Home')+
    row('Free play · unlimited supplies','sandbox',lab?('Return to '+hName()):'Open lab')+
    '<div class="panel"><p>Best depth '+records.best+' / 8 · '+records.won+' victories · '+records.perfect+' without hints</p><p>Elements drafted '+records.seen.length+' / '+rares.length+' · Reactions '+records.finds.length+' / '+D.recipes.length+'</p></div>',
    [['New run',restart],['Resume',close]])
- $('sound').onclick=()=>{toggleSound();settings()}
+ $('musicBox').onclick=()=>musicBox(settings)
+ $('sound').onclick=()=>{prefs.effects=!(prefs.sound&&prefs.effects);prefs.sound=true;audioStart();mix();tone(588);store('.prefs',prefs);settings()}
+ musicLabels()
  $('lineMode').onclick=()=>{straight=!straight;settings()}
  $('motion').onclick=()=>{prefs.motion=!prefs.motion;store('.prefs',prefs);settings()}
  $('sandbox').onclick=toggleLab
@@ -5324,7 +6282,9 @@ function restart(){
  [['Cancel',settings],['Daily seed',()=>newRun(daily)],['New run',()=>newRun()]])
 }
 function toggleSound(){
- prefs.sound=!prefs.sound;audioStart();tone(588);controls();store('.prefs',prefs)
+ prefs.sound=!prefs.sound
+ if(prefs.sound&&!prefs.music&&!prefs.effects)prefs.effects=true
+ audioStart();mix();tone(588);store('.prefs',prefs)
 }
 function allow(fn){return ()=>{if(!modal.open&&!world.won&&!world.lost&&!atHome())fn()}}
 html('daily',icon('sun',23)+'<span>Daily</span>')
@@ -5344,6 +6304,7 @@ actions.power=()=>{
 }
 const shortcuts={q:'power',d:'daily',l:'lab',t:'trials',' ':'pause',tab:'speed','.':'step',z:'undo',r:'reset',m:'map',escape:'settings',c:'codex',e:'erase',h:'hint','+':'larger','=':'larger','-':'smaller','[':'smaller',']':'larger'}
 document.addEventListener('keydown',e=>{
+ if(!e.metaKey&&!e.altKey&&!e.ctrlKey)audioStart()
  if(atHome()){
    if(e.key==='Enter'&&!modal.open&&document.activeElement===document.body)$('playRun').click()
    return
@@ -5352,7 +6313,6 @@ document.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase()
  if(k==='escape'&&armed){clearPower();powerButtons();return}
  if(e.ctrlKey&&k!=='z')return
- audioStart()
  if(shortcuts[k]){
    e.preventDefault()
    if(!e.repeat||k==='.')actions[shortcuts[k]]()
@@ -5364,7 +6324,10 @@ function openSection(){
  if((modal.open||world.won||world.lost)&&!(pendingChoice()&&puzzleLink))return
  if(puzzleLink)clearTimeout(winTimer)
  if(location.hash==='#home')return homeMenu()
- if(location.hash)leaveHome()
+ if(location.hash&&location.hash!=='#music')leaveHome()
+ if(location.hash==='#music')homeMenu()
+ if(location.hash==='#map'&&!lab){musicScene(sceneSong);expedition(!run.depth&&!world.moves?'begin':'browse')}
+ if(location.hash==='#music')musicBox()
  if(location.hash==='#workshop')workshopMap()
  if(location.hash.startsWith('#blueprint='))visitDesign(location.hash)
  if(location.hash==='#daily')dailyMap()

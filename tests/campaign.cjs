@@ -53,12 +53,19 @@ async function run(){
      await p.reload()
      assert.equal(await p.locator('#redraw').isEnabled(),false)
    }
+   if(id===11){
+     const earned=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('dustfall.1')))
+     const reached=await earned()
+     assert(reached.hp===5||reached.springHeal)
+     await p.reload()
+     assert.equal((await earned()).hp,reached.hp,'A reload must not award another heart')
+   }
    await click('#choice0')
    if(process.env.GEARS&&id===3){
      await shot('Fork')
      await p.setViewportSize({width:390,height:844});await shot('ForkPhone')
      await p.setViewportSize({width:1280,height:760})
-     await click('#path30');await stroke(1,200,59,85,122)
+     await click('#path30');await click('#enterRoom');await stroke(1,200,59,85,122)
      await click('#lab');await click('#map')
      assert.match(await label('objLabel'),/Strokes 1/)
      await click('#brand')
@@ -80,8 +87,8 @@ async function run(){
      assert.equal((await run()).shards,2)
      await p.reload()
      assert.equal((await run()).shards,2)
-     await click('#choice0');await click('#path31');await click('#map');await click('#act0')
-     await click('#path5')
+     await click('#choice0');await click('#path31');await click('#enterRoom');await click('#map');await click('#act0')
+     await click('#path5');await click('#enterRoom')
      assert.equal(await label('title'),'Twin Tributaries')
      assert.deepEqual((await run()).path,[0,2,30,5])
      assert.equal((await run()).shards,2)
@@ -89,14 +96,14 @@ async function run(){
      console.log('Campaign workshop passed')
      return
    }
-   await click('#path'+id)
+   await click('#path'+id);assert.equal(await label('enterRoom'),'Enter chamber');await click('#enterRoom')
    await click('#pause')
    console.log('Room',await label('title'))
    await shot(id)
  }
  try{
    await p.goto(url)
-   await click('#playRun')
+   await click('#playRun');await click('#enterRoom')
    await click('#pause')
    await stroke(1,140,97,266,129)
    await wait();await arrive(2)
@@ -136,6 +143,11 @@ async function run(){
    await stroke('e',57,65,189,83,5);await stroke('e',196,77,196,113,5)
    await stroke(1,304,64,133,104,1);await stroke(1,304,58,304,64)
    await wait();await arrive(0)
+   assert.equal(await label('modalTitle'),'Dawn returns')
+   await click('#act0')
+   assert.equal(await p.locator('.stop.passed').count(),8)
+   assert.equal(await p.locator('.traveled').count(),7)
+   await click('#enterRoom')
    assert.equal(await label('modalTitle'),'Dawn returns')
    assert.equal(errors.length,0)
    await shot('end')

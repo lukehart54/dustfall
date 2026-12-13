@@ -33,7 +33,7 @@ async function play(){
  const stars=async()=>{await p.waitForSelector('#modal[open] .dayWin');assert.equal(await p.locator('.dayWin .lit').count(),3)}
  await p.goto(url)
  assert((await p.locator('#home').evaluate(el=>getComputedStyle(el).backgroundImage.startsWith('url'))))
- await click('playRun');await click('pause');await drag(176,101,198,125)
+ await click('playRun');await click('enterRoom');await click('pause');await drag(176,101,198,125)
  const remaining=await p.textContent('#stock2')
  await click('brand');await click('playDaily');await click('act1')
  assert.equal(await title(),'Updraft')

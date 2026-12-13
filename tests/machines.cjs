@@ -28,7 +28,7 @@ async function test(){
      const move=(x,y)=>p.mouse.move(box.x+(x+.5)*box.width/400,box.y+(y+.5)*box.height/180)
      await move(x,y);await p.mouse.down();await move(u,v);await p.mouse.up()
    }
-   await p.goto(url);await click('#playRun');await click('#pause')
+   await p.goto(url);await click('#playRun');await click('#enterRoom');await click('#pause')
    await stroke([D.STONE,137,123,166,113]);await click('#brand')
    const board=await storage('.board')
    await click('#playShop');await click('#act1')
