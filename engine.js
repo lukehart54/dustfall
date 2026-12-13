@@ -2,7 +2,7 @@
 (function (root) {
 'use strict'
 const W=400,H=180,N=W*H
-const [AIR,ROCK,STONE,SAND,WATER,FIRE,STEAM,WOOD,ICE,GLASS,VENT,COLD,GATE,OIL,FROST,ACID,SPORE,VINE,MIST,LAVA,SALT,BRINE,SNOW,SKY,DUST,CLOUD,GALE,SPARK,COPPER,WET,MAGNET,IRON,VOID,SIEVE,ECHO,SPRING,RAY,MIRROR,PRISM,SPONGE,NECTAR,POLLEN,BLOOM,EMBER,AMBER,PHOENIX,SKYSEED,CRYSTAL] = Array.from({length:48},(_,i)=>i)
+const [AIR,ROCK,STONE,SAND,WATER,FIRE,STEAM,WOOD,ICE,GLASS,VENT,COLD,GATE,OIL,FROST,ACID,SPORE,VINE,MIST,LAVA,SALT,BRINE,SNOW,SKY,DUST,CLOUD,GALE,SPARK,COPPER,WET,MAGNET,IRON,VOID,SIEVE,ECHO,SPRING,RAY,MIRROR,PRISM,SPONGE,NECTAR,POLLEN,BLOOM,EMBER,AMBER,PHOENIX,SKYSEED,CRYSTAL,DYNAMO,PLATE,BOILER,SLUICE,LIFT,BELT,RETURN] = Array.from({length:55},(_,i)=>i)
 const names=['Air','Bedrock','Stone','Sand','Water','Fire','Steam','Timber','Ice','Glass','Vent','Rime','Gate','Oil','Frost','Acid','Spore','Vine','Aether','Lava']
 const colors=['','#17273e','#b6c5dc','#ffce65','#5fd5ff','#ff8952','#e2f8ff','#dd9457','#79ecff','#b5ffd9','#ff704a','#7ed6ff','#fcc863','#c194ff','#8ffaff','#bcfb54','#94eb6f','#81d97e','#ff9ced','#ff642f']
 const base=[STONE,SAND,WATER,FIRE], rares=[OIL,FROST,ACID,SPORE,MIST,LAVA]
@@ -59,6 +59,10 @@ class World{
     for(const [x,y,w,h,t] of level.blocks)this.rect(x,y,w,h,t)
     for(const [x,y,w,h] of level.wards)this.rect(x,y,w,h,1,this.ward)
     for(const [x,y,w,h] of level.gates)this.rect(x,y,w,h,GATE)
+    if(level.machine){
+      this.fixed=this.a.slice()
+      this.beats=0;this.bestBeats=0;this.plan=[]
+    }
     this.fulfilled=false
     this.casts=[];this.charges={...level.charges};this.moves=0
     if(level.lab)this.charges={wind:Infinity,sun:Infinity,gate:Infinity}
@@ -74,7 +78,7 @@ class World{
     for(let j=Math.max(y,0);j<Math.min(y+h,H);j++)a.fill(t,j*W+Math.max(0,x),j*W+Math.min(x+w,W))
   }
   snapshot(){
-    return {a:this.a.slice(),life:this.life.slice(),flow:this.flow.slice(),seed:this.seed,time:this.time,
+    return {...(this.fixed?{beats:this.beats,bestBeats:this.bestBeats,plan:this.plan.slice()}:{}),a:this.a.slice(),life:this.life.slice(),flow:this.flow.slice(),seed:this.seed,time:this.time,
       fulfilled:this.fulfilled,moves:this.moves,casts:this.casts.map(c=>({...c})),charges:{...this.charges},
       goals:this.goals.map(g=>({...g})),danger:this.danger.map(g=>({...g})),stage:this.stage,stock:{...this.stock},lost:this.lost}
   }
@@ -96,11 +100,13 @@ class World{
       const i=yy*W+xx,b=this.a[i]
       if((xx-x)**2+(yy-y)**2>r*r||this.ward[i])continue
       if(!t){
-        if(b===STONE||this.level.lab&&b!==ROCK&&b){
+        if(this.fixed){
+          if(b&&!this.fixed[i]){this.set(i,AIR);this.stock[b]++;changed++}
+        }else if(b===STONE||this.level.lab&&b!==ROCK&&b){
           this.set(i,AIR);changed++
           if(b===STONE)this.stock[STONE]++
         }
-      }else if(this.stock[t]>0 && (!b || (t===STONE&&(liquid(b)||gas(b))) || (b===STEAM && t!==STEAM))){
+      }else if(this.stock[t]>0 && (!b || !this.fixed&&((t===STONE&&(liquid(b)||gas(b))) || (b===STEAM && t!==STEAM)))){
         this.set(i,t,t===FIRE?62+this.random()%45:t===MIST?220:t===SPARK?75:t===POLLEN?320:0)
         this.stock[t]--;changed++
       }
@@ -178,6 +184,24 @@ class World{
   }
   fall(i,t){
     const a=this.a,down=i+W,b=a[down]
+    if(b===BELT||b===RETURN){
+      const dir=b===BELT?1:-1
+      // Follow a conveyor over single-cell steps and eject off its end.
+      let j=i
+      for(let n=0;n<2;n++){
+        let q=j+dir
+        if(a[q]===b&&!a[j-W])q-=W
+        if(a[q]||q<W||q%W===0||q%W===W-1)break
+        j=q
+        if(a[j+W]!==b)break
+      }
+      if(j!==i){this.move(i,j,dir);return}
+    }
+    if(b===SLUICE&&this.life[down]){
+      let j=down
+      while(a[j]===SLUICE&&this.life[j])j+=W
+      if(j<N-W&&!a[j]){this.move(i,j,0);return}
+    }
     if(b===SIEVE&&liquid(t)){
       let j=down
       while(a[j]===SIEVE)j+=W
@@ -271,6 +295,7 @@ class World{
       if(a[x]!==ROCK)a[x]=0
       if(a[N-W+x]!==ROCK)a[N-W+x]=0
     }
+    if(l.machine){this.checkMachine();return}
     for(const g of this.danger)if(this.collect(g))this.lost=true
     if(!this.lost&&this.goals[this.stage]&&this.collect(this.goals[this.stage])){
       // The basin takes the offering, including persistent generators and
@@ -285,5 +310,5 @@ class World{
     }
   }
 }
-root.Dust={W,H,N,AIR,ROCK,STONE,SAND,WATER,FIRE,STEAM,WOOD,ICE,GLASS,VENT,COLD,GATE,OIL,FROST,ACID,SPORE,VINE,MIST,LAVA,SALT,BRINE,SNOW,SKY,DUST,CLOUD,GALE,SPARK,COPPER,WET,MAGNET,IRON,VOID,SIEVE,ECHO,SPRING,RAY,MIRROR,PRISM,SPONGE,NECTAR,POLLEN,BLOOM,EMBER,AMBER,PHOENIX,SKYSEED,CRYSTAL,names,colors,base,rares,supply,info,rng,shuffle,World,liquid,gas,fuel,neighbors}
+root.Dust={W,H,N,AIR,ROCK,STONE,SAND,WATER,FIRE,STEAM,WOOD,ICE,GLASS,VENT,COLD,GATE,OIL,FROST,ACID,SPORE,VINE,MIST,LAVA,SALT,BRINE,SNOW,SKY,DUST,CLOUD,GALE,SPARK,COPPER,WET,MAGNET,IRON,VOID,SIEVE,ECHO,SPRING,RAY,MIRROR,PRISM,SPONGE,NECTAR,POLLEN,BLOOM,EMBER,AMBER,PHOENIX,SKYSEED,CRYSTAL,DYNAMO,PLATE,BOILER,SLUICE,LIFT,BELT,RETURN,names,colors,base,rares,supply,info,rng,shuffle,World,liquid,gas,fuel,neighbors}
 })(globalThis)

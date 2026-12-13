@@ -28,18 +28,18 @@ async function test(){
  const stock=await p.textContent('#stock2')
  await click('#lab');await click('#pause')
  const seen=new Set()
- for(const name of ['Basics','Sky','Garden','Forge','Arcana']){
+ for(const name of ['Basics','Sky','Garden','Forge','Machines','Arcana']){
    await click('[data-shelf="'+name+'"]')
    for(const button of await p.locator('#belt button').all()){
      const t=await button.getAttribute('data-tool')
      seen.add(t);await button.click()
    }
  }
- assert.equal(seen.size,35)
+ assert.equal(seen.size,42)
  await stroke(5,67,122);await stroke(6,189,122);await stroke(6,188,87);await stroke(7,276,88)
  await wait(5);await shot('Prism')
  await click('#codex');await click('#tab2')
- assert((await p.textContent('.fieldbook')).includes('1 / 23 discoveries'))
+ assert((await p.textContent('.fieldbook')).includes('1 / 27 discoveries'))
  await shot('Codex');await click('[data-mix="46"]');await wait(220);await shot('Skyseed');await click('#undo')
  await click('#trials');await shot('Choose')
  await click('#trial15');await shot('Garden')

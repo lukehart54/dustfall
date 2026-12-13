@@ -4,7 +4,7 @@
 'use strict'
 const {W,H,N,AIR,ROCK,STONE,SAND,WATER,FIRE,STEAM,WOOD,ICE,GLASS,VENT,COLD,GATE,OIL,FROST,ACID,SPORE,VINE,MIST,LAVA,
  SALT,BRINE,SNOW,SKY,DUST,CLOUD,GALE,SPARK,COPPER,WET,MAGNET,IRON,VOID,SIEVE,ECHO,SPRING,RAY,MIRROR,PRISM,
- SPONGE,NECTAR,POLLEN,BLOOM,EMBER,AMBER,PHOENIX,SKYSEED,CRYSTAL,neighbors,liquid,gas,fuel,World}=D
+ SPONGE,NECTAR,POLLEN,BLOOM,EMBER,AMBER,PHOENIX,SKYSEED,CRYSTAL,DYNAMO,PLATE,BOILER,SLUICE,LIFT,BELT,RETURN,neighbors,liquid,gas,fuel,World}=D
 const catalog=[
  ['Salt','fff3cf',160,'Dissolves into conductive brine. Carve channels through ice and snow even when you have no fire.'],
  ['Brine','50ffc5',0,'Saltwater carries sparks like a copper wire. Boil it to recover the salt.'],
@@ -33,7 +33,14 @@ const catalog=[
  ['Amber','ffc340',0,'Heat seals nectar into a solid golden barrier. Acid can carve it open.'],
  ['Phoenix','ff7dad',0,'Aether touching flame hatches a fiery bird. It flies right over gaps, seeding fire as it goes.'],
  ['Skyseed','f0bdff',0,'A spore carried by Aether. It floats up to the roof, then takes root and sends flowering branches downward.'],
- ['Crystal','94fff6',0,'Frost awakens crystal spires in Spore. The growing tips freeze water. Heat turns the branches into water.']
+ ['Crystal','94fff6',0,'Frost awakens crystal spires in Spore. The growing tips freeze water. Heat turns the branches into water.'],
+ ['Dynamo','ffdf61',3,'A clockwork heart. Touch it with Copper to send a pulse along the wire every second.'],
+ ['Sensor','76ffe1',130,'When liquid or loose grains touch this plate, it sends power into adjacent Copper or machinery.'],
+ ['Boiler','ff814b',140,'Wire this strip to power. Its hot surface boils water, melts snow and ice, and ignites fuel.'],
+ ['Sluice','84baff',155,'A sealed hatch. A pulse opens the connected strip for falling grains and liquids. Feed it power to keep it open.'],
+ ['Lift','ef9cff',3,'Connect a wire to the base of this fan. Power raises loose matter up to 92 cells in a narrow column.'],
+ ['East belt','8eff97',490,'Draw a horizontal conveyor. Anything falling onto it rides to the right, even dry sand.'],
+ ['West belt','ffa3bc',490,'Carries falling matter to the left. Stack opposing belts to make a switchback.']
 ]
 catalog.forEach(([name,color,n,description],i)=>{
  const t=SALT+i;D.names[t]=name;D.colors[t]='#'+color;D.supply[t]=n;D.info[t]=description
@@ -43,10 +50,11 @@ const shelves={
  Sky:[FROST,MIST,SNOW,CLOUD,GALE,SPARK,COLD],
  Garden:[SPORE,NECTAR,POLLEN,SPONGE,VINE,BLOOM,EMBER],
  Forge:[LAVA,ACID,SALT,COPPER,MAGNET,IRON,VENT],
- Arcana:[SPRING,SIEVE,VOID,ECHO,RAY,MIRROR,PRISM]
+ Arcana:[SPRING,SIEVE,VOID,ECHO,RAY,MIRROR,PRISM],
+ Machines:[DYNAMO,PLATE,BOILER,SLUICE,LIFT,BELT,RETURN]
 }
 D.rares.push(SALT,SPARK,SNOW,NECTAR,EMBER,POLLEN,CLOUD,SPONGE,ECHO)
-const nodes=new Set([MAGNET,VOID,GALE,SPRING,RAY])
+const nodes=new Set([MAGNET,VOID,GALE,SPRING,RAY,DYNAMO,LIFT])
 const recipes=[
  [ICE,FROST,WATER,'Flash freeze'],[SNOW,FROST,STEAM,'Snowfall'],[CLOUD,MIST,FROST,'Cloud cradle'],
  [SKY,MIST,WATER,'Inverted tide'],[DUST,MIST,SAND,'Stardust'],[PHOENIX,MIST,FIRE,'Phoenix flight'],
@@ -54,7 +62,8 @@ const recipes=[
  [AMBER,NECTAR,FIRE,'Amber casting'],[WET,SPONGE,WATER,'Capillary rise'],[BRINE,SALT,ICE,'Salt thaw'],
  [COPPER,SPARK,COPPER,'Live wire'],[PRISM,RAY,PRISM,'Spectrum'],[IRON,MAGNET,IRON,'Magnetic lift'],
  [ECHO,ECHO,SAND,'Replication'],[SPARK,SPARK,CLOUD,'Thunderhead'],
- [SKYSEED,MIST,SPORE,'Hanging garden'],[CRYSTAL,FROST,SPORE,'Crystal forest']
+ [SKYSEED,MIST,SPORE,'Hanging garden'],[CRYSTAL,FROST,SPORE,'Crystal forest'],
+ [PLATE,PLATE,WATER,'Water switch'],[SLUICE,DYNAMO,SLUICE,'Open sesame'],[BOILER,DYNAMO,BOILER,'Steam engine'],[LIFT,DYNAMO,LIFT,'Sand fountain']
 ]
 Object.assign(D,{nodes,shelves,recipes})
 const conductor=t=>t===COPPER||t===IRON||t===BRINE
@@ -75,14 +84,19 @@ P.ignite=function(i){
  if(this.a[i]===OIL)this.countReaction(i,OIL)
  this.set(i,FIRE,88)
 }
-P.pulse=function(i){
+const motor=t=>t===BOILER||t===SLUICE||t===LIFT
+P.pulse=function(i,signal=false){
  const a=this.a,l=this.life
  for(const d of neighbors){
    const j=i+d,b=a[j]
    if(conductor(b)&&!l[j]){
      l[j]=22;this.visited[j]=1
      if(b===COPPER)this.flash(j,COPPER)
-   }else if(fuel(b))this.ignite(j)
+   }else if(motor(b)&&l[j]<40){
+     if(!l[j])this.flash(j,b)
+     l[j]=84;this.visited[j]=1
+   }else if(signal)continue
+   else if(fuel(b))this.ignite(j)
    else if(b===WATER){this.earn(SPARK);this.set(j,STEAM,510)}
    else if(b===CLOUD&&!l[j]){l[j]=145;this.flash(j,SPARK)}
    else if(b===MIST)this.hatch(j)
@@ -116,6 +130,35 @@ P.grow=function(i,stem=VINE){
 }
 P.special=function(i,t){
  const a=this.a,l=this.life,age=l[i]
+ if(t===DYNAMO){
+   if(this.time%60===1){this.pulse(i,true);l[i]=15}
+   else if(age)l[i]--
+   return true
+ }
+ if(t===PLATE){
+   if(age)l[i]--
+   else for(const d of neighbors)if(loose(a[i+d])&&!gas(a[i+d])||a[i+d]===PLATE&&l[i+d]===36){
+     this.flash(i,PLATE);this.pulse(i,true);l[i]=36;break
+   }
+   return true
+ }
+ if(motor(t)){
+   if(age){
+     l[i]--
+     // A single contact drives a connected bank. The pulse front cannot
+     // loop back through a freshly energized cell.
+     if(t!==LIFT)for(const d of neighbors){
+       const j=i+d,b=a[j]
+       if(age===84&&b===t&&l[j]<40){l[j]=84;this.visited[j]=1}
+       if(t===BOILER){
+         if(b===WATER)this.set(j,STEAM,520)
+         else if(b===SNOW||b===ICE)this.set(j,WATER)
+         else if(fuel(b))this.ignite(j)
+       }
+     }
+   }
+   return true
+ }
  if(t===VINE){this.grow(i);return true}
  if(t===CRYSTAL){this.grow(i,t);return true}
  if(t===SKYSEED){
@@ -250,6 +293,7 @@ P.trace=function(i,d=1,color=RAY,bounces=0){
    const left=Math.abs(d)===1?-d*W:d/W
    this.flash(i,PRISM);send(left,FROST);send(-left,SPORE);send(d,FIRE);return
  }
+ if(this.fixed&&!this.time)return
  if(color===FROST){
    if(b===WATER)this.create(i,ICE,95)
    if(b===LAVA)this.set(i,GLASS)
@@ -296,6 +340,22 @@ P.fields=function(){
  for(const t of nodes)for(let i=a.indexOf(t);i!==-1;i=a.indexOf(t,i+1)){
    if(t===RAY)this.trace(i)
    else if(t===MAGNET||t===VOID)this.pull(i,t)
+   else if(t===LIFT&&this.life[i]){
+     // Sweep from the top down so even a packed column can rise. Each
+     // streamline ends at the first obstacle above its base.
+     for(let u=-8;u<=8;u++){
+       const base=i+u
+       if(base%W-i%W!==u||!inside(base))continue
+       let top=base
+       while(base-top<92*W&&inside(top-W)&&(!a[top-W]||loose(a[top-W])))top-=W
+       if(!u)this.beams.push([i,top,LIFT])
+       for(let j=top;j<base;j+=W)if(a[j]&&!this.visited[j]){
+         if(j>top&&!a[j-W])this.move(j,j-W,0)
+         else if(j===top&&!a[j+(u<0?-1:1)])this.move(j,j+(u<0?-1:1),u<0?-1:1)
+         else this.visited[j]=1
+       }
+     }
+   }
    else if(t===SPRING){
      for(let u=-1;u<=1;u++){
        let j=i+u

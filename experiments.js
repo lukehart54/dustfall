@@ -2,7 +2,7 @@
 (function(D){
 'use strict'
 const {W,STONE,SAND,WATER,FIRE,STEAM,WOOD,ICE,VENT,FROST,SPORE,VINE,MIST,SALT,BRINE,SNOW,SKY,DUST,CLOUD,SPARK,COPPER,
- WET,MAGNET,IRON,ECHO,RAY,MIRROR,PRISM,SPONGE,NECTAR,POLLEN,BLOOM,AMBER,PHOENIX,SKYSEED,CRYSTAL}=D
+ WET,MAGNET,IRON,ECHO,RAY,MIRROR,PRISM,SPONGE,NECTAR,POLLEN,BLOOM,AMBER,PHOENIX,SKYSEED,CRYSTAL,DYNAMO,PLATE,BOILER,SLUICE,LIFT,BELT,RETURN}=D
 D.experiment=function(w,product){
  const box=(x,y,width,height,t,life=0)=>{
    w.rect(x,y,width,height,t)
@@ -33,6 +33,22 @@ D.experiment=function(w,product){
    }
    box(239,70,7,75,WOOD);box(246,70,56,6,WOOD)
    w.cast('sun',147,87)
+   break
+ case PLATE:
+   box(130,63,31,4,CLOUD);box(110,114,70,3,PLATE)
+   box(110,117,143,3,COPPER);box(253,75,3,45,COPPER);box(256,75,47,3,WOOD)
+   break
+ case SLUICE:case BOILER:
+   box(100,128,1,1,DYNAMO);box(101,127,72,3,COPPER)
+   box(173,126,62,4,product)
+   box(173,76,4,50,STONE);box(231,76,4,50,STONE)
+   box(178,93,52,29,product===SLUICE?SAND:WATER)
+   box(176,159,106,4,BELT)
+   break
+ case LIFT:
+   box(200,151,1,1,LIFT);box(200,152,98,3,COPPER);box(298,153,1,1,DYNAMO)
+   box(114,132,80,4,BELT);box(127,78,60,38,SAND)
+   box(211,124,63,4,RETURN);box(204,50,54,4,BELT)
    break
  case ICE:
    pool(WATER);box(194,57,12,3,FROST);break

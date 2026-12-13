@@ -478,3 +478,95 @@ nav{gap:clamp(10px,1.03vw,22px)}
  .menuPair button{font-size:15px}
  .menuPair button img{height:14px}
 }
+
+/* Clockwork workshop */
+#playShop{flex:1.24;border-color:#957652;color:#ffe7ad}
+.machines .choice{background:radial-gradient(ellipse at 50% 0,#254258,transparent 85%),#111e33}
+.machines em{display:flex;align-items:center;justify-content:center;gap:5px}
+.machines .reward{height:34px}
+.workshop #actions #pause{
+ width:auto;min-width:95px;gap:8px;padding:0 17px;
+ background:linear-gradient(#ffedaa,#f6ac44);color:#36231f;
+ text-shadow:0 1px #ffecb566;box-shadow:inset 0 -3px #a84b25;border-radius:3px
+}
+.workshop.testing #actions #pause{background:linear-gradient(#cdfff2,#50cec3);box-shadow:inset 0 -3px #218790;color:#102942}
+.workshop.testing #field{cursor:default}
+.workshop #objective{min-width:0}
+.workshop #objLabel{white-space:nowrap}
+.workshop #coach{max-width:74%;width:max-content}
+.workshop #belt .name{white-space:nowrap}
+.workshop #coach:not([hidden])~#notice{bottom:16%;white-space:normal;width:max-content;max-width:min(90%,480px)}
+@media(max-width:900px),(max-height:550px){
+ .workshop #actions #pause{min-width:60px;padding:0 9px;gap:4px}
+ .workshop #coach{font-size:16px}
+ .menuPair button{gap:5px}
+}
+@media(max-aspect-ratio:1/1){
+ .workshop #field{height:min(72vw,calc(100% - 142px));bottom:50px}
+ .workshop #coach:not(.aimHelp){white-space:normal;max-width:97%;padding:5px 9px;bottom:8px}
+ #playShop{flex:1.45}
+ .menuPair button{font-size:clamp(16px,5.2vw,24px);gap:5px}
+ .menuPair{gap:9px}
+ .menuPair button img{height:4.9vw;max-height:25px}
+ .machines .reward{height:23px}
+ .machines .choice{gap:5px;padding:10px 3px}
+ .workshop #objLabel{letter-spacing:.5px}
+}
+@media(max-width:480px){
+ #shelves{gap:1.8vw}
+ #shelves button{padding:1px 2px 3px;font-size:4.3vw}
+ .workshop #actions #pause{min-width:0;padding:0 8px}
+ .workshop #actions{gap:5px}
+ .workshop #objective{padding:7px}
+ .workshop #goal{font-size:4.6vw}
+ .workshop #objLabel{letter-spacing:0}
+ .workshop #objLabel img{display:none}
+ .workshop #location{left:38%}
+ .workshop h1{font-size:5.4vw}
+ .workshop .slot .name{font-size:3.25vw}
+ .workshop #coach:not([hidden])~#notice{bottom:57%}
+}
+@media(max-width:365px){
+ .workshop #actions #pause svg{display:none}
+ .workshop #actions #pause{padding:0 6px}
+ .workshop #objective{max-width:45%}
+ .workshop #goal{font-size:4.35vw}
+}
+@media(max-height:550px) and (min-aspect-ratio:1/1){
+ .workshop #coach:not(.aimHelp){bottom:4px;padding:3px 7px;font-size:15px}
+ .machines .choice{padding:7px;gap:4px}
+ .machines .reward{height:25px}
+ .menuPair{gap:7px}
+ .menuPair button{font-size:min(4.2vh,2.58vw)}
+ .menuPair button img{height:min(4.4vh,2.9vw)}
+}
+
+.detour.choice{flex-direction:row;width:100%;gap:18px;align-items:center;justify-content:flex-start;text-align:left;padding:13px 21px;margin-top:13px;background:linear-gradient(115deg,#352635,#17213a 70%);border-color:#aa7e47;font-size:25px}
+.detour span{flex:1}
+.detour small{display:block;margin-top:5px}
+.detour em{color:#ffe19d;font:12px/1.7 var(--mono);text-align:right;text-transform:uppercase}
+#gauges{display:none}
+@media(min-width:701px) and (min-height:551px) and (min-aspect-ratio:1/1){
+ .workshop #coach:not(.aimHelp){bottom:5px;font-size:20px;padding:4px 11px}
+}
+@media(max-width:700px),(max-height:550px){
+ .detour.choice{padding:10px;font-size:20px;gap:9px}
+ .detour small{font-size:12px}
+ .detour em{font-size:10px}
+}
+@media(max-aspect-ratio:1/1) and (min-height:650px){
+ .workshop #field{height:min(72vw,calc(100% - 194px))}
+ .workshop #gauges{display:flex;position:absolute;left:0;right:0;top:105px;justify-content:center;font-size:clamp(15px,4.5vw,23px);gap:1.5vw;pointer-events:none}
+ #gauges span{display:flex;align-items:center;gap:4px;background:#071429e6;padding:5px 6px;color:#e6f0ff;border:1px solid #57748b;border-radius:4px}
+ #gauges b{font-weight:400;color:#ffda8b}
+ #gauges .lit{border-color:#70d7a6}
+ #gauges .lit b{color:#84fbc3}
+}
+@media(max-width:385px){
+ #gauges span img{display:none}
+ .workshop #gauges{font-size:4.3vw}
+}
+@media(max-width:500px){
+ .lab .slot .name{white-space:nowrap;font-size:3.15vw}
+ .lab .key,.workshop .key{display:none}
+}

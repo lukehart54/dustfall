@@ -56,19 +56,31 @@ Earn a star for each of the following in every room.
 
 Undo is free. Replay to improve your best result. Finish all three to extend your streak. **Share result** copies the stars, strokes and a link without revealing a solution. The daily card has its own save and leaves the campaign untouched.
 
+## Clockwork Caverns
+
+[Open the Workshop](https://lukehart54.github.io/dustfall/#workshop) to build six machines. **Twin Falls** shows the first two slopes. Drag each line from the top of the dotted roof toward one of the water altars. Press **Run** and watch both streams.
+
+- Build while time stands still. Nearly horizontal belts straighten automatically. Wire ends snap to nearby contacts. Bright dots show possible power paths while you build. Wet a Sensor or let grains hit it to start the flow of power.
+- Each altar lists how many particles it needs per second. During a test, the bar shows this second’s deliveries. The numbers show the last full second and the target. Fill every altar for three consecutive seconds within a 20-second test.
+- Press **Edit** or Space to rewind to your design. Erasing refunds every part you drew. Undo a stroke with Z. Your last design in each practice room and your best solutions stay in this browser.
+- Match par to earn a gold star. **Share replay** copies a link for solutions up to 200 strokes. The link includes the drawing commands. Friends can watch or edit a temporary copy. They keep their own designs and records.
+
+From chamber three onward, a Workshop route also appears in the descent. Start with a fresh design and a fixed kit. Win one shard for solving, or two for matching par. Testing costs no hearts. To leave an unfinished machine, open the run map and choose **Change route**. Choosing another room discards this design. Campaign designs and Workshop practice saves are independent.
+
 ## The Lab
 
-Open the [Lab](https://lukehart54.github.io/dustfall/#lab) to try all 35 tools. Switch shelves above the belt. Use **Mixes** or [Codex → Reactions](https://lukehart54.github.io/dustfall/#mixes) for 23 live examples. Select **Watch** and the game builds a working setup. Pause and edit it, or undo to restore your previous Lab board.
+Open the [Lab](https://lukehart54.github.io/dustfall/#lab) to try all 42 tools. Switch shelves above the belt. Use **Mixes** or [Codex → Reactions](https://lukehart54.github.io/dustfall/#mixes) for 27 live examples. Select **Watch** and the game builds a working setup. Pause and edit it, or undo to restore your previous Lab board.
 
 - **Basics** has stone, sand, water, fire, timber, ice and oil.
 - **Sky** has frost, aether, snow, cloud, gale, spark and rime.
 - **Garden** has spore, nectar, pollen, sponge, vine, bloom and ember.
 - **Forge** has lava, acid, salt, copper, magnet, iron and vent.
 - **Arcana** has geyser, sieve, void, echo, sunray, mirror and prism.
+- **Machines** has dynamo, sensor, boiler, sluice, lift and two conveyor directions. Try drawing a Copper wire from a Dynamo to a Lift, then feeding it sand from a conveyor.
 
 Try Spore on a pond, then see how it changes when it meets Aether or Frost instead. Test an electrical circuit with a break in the copper and find a liquid that will carry the spark. Use mirrors to turn a sunray and see how the three colors leaving a prism affect water.
 
-Settings also offers a date-seeded version of the full campaign. Starting it replaces your campaign. Daily Drift is separate. The active run, discoveries and records are stored in the browser. Keep using the same file path and browser profile to resume. Moving the standalone file or switching editions can start a separate save. The Lab and practice boards are temporary.
+Settings also offers a date-seeded version of the full campaign. Starting it replaces your campaign. Daily Drift is separate. The active run, discoveries and records are stored in the browser. Keep using the same file path and browser profile to resume. Moving the standalone file or switching editions can start a separate save. The Lab and master trial practice boards are temporary.
 
 ## Development
 
@@ -85,6 +97,10 @@ The source uses Canvas 2D, Web Audio and plain JavaScript. The simulation has a 
 - `node tests/campaign.cjs` plays all eight depths in the source edition. Set both `RUN_SEED` and `SHARDS` to 1 to also test the shard economy and power rewind.
 - `node tests/lab.cjs` checks the Lab, discovery journal, practice rooms, return to run and migration of older saves.
 
-The four browser checks require Playwright on the Node module path and an installed Chrome browser. Neither is a dependency for players.
+- `node tests/workshop.cjs` checks all six machines, beat scoring, blueprint round trips, unsuccessful designs and rewind.
+- `node tests/machines.cjs` solves the six machines in the portable game and checks saves, revisions and shared replays. Run `tests/campaign.cjs` with `GEARS=1` to check campaign rewards and route changes.
+- `node tests/touch.cjs` checks touch gestures in emulated portrait and landscape views.
+
+The browser checks require Playwright on the Node module path and an installed Chrome browser. Neither is a dependency for players.
 
 The backgrounds are original generated artwork. See [the art prompts](assets/art.md). The interface, sprites and moving scenery are drawn in code. Jersey 10 and IBM Plex Mono are included under their respective open font licenses in `assets/fonts`.

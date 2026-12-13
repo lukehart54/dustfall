@@ -9,8 +9,8 @@ const prefs=load('.prefs',{sound:true,motion:!matchMedia('(prefers-reduced-motio
 const seed=()=>1+Math.floor(Math.random()*999999)
 const fresh=(s=seed())=>({seed:s,depth:0,id:0,path:[0],hp:3,inventory:base.slice(),bonuses:{},relics:[],phase:'play',hints:0,strokes:0})
 let run=load('',null)||fresh(),lab=false,backup,world,inventory,history=[],isPaused=false,speed=1,tool=STONE,radius=1
-const sizes=[1,1.55,2.55,3.55,5.1]
-let straight=false,touching=false
+const sizes=D.sizes
+let straight=false,touching=false,normalGuide
 let cursor=null,stroke=null,tipTimer,timer,winTimer,lastStage=0,saveTimer,canClose=true,moveTime=0,noSave=false
 let ac
 function audioStart(){
@@ -35,11 +35,14 @@ function store(k,data){
 // Daily progress is independent of the long descent. A day already in play
 // stays valid after midnight, and starting the next card rolls the date over.
 let daily=load('.daily',null),dailyHint=false,armed='',aim=null
-const inDaily=()=>lab&&practice>=21
+const inDaily=()=>lab&&practice>=21&&practice<30
+const inShop=()=>lab?practice>=30:run.id>=30
+const inPractice=()=>lab&&inShop()
+const roomName=id=>id>=30?D.plans[id-30][0]:D.titles[id]
 const intro=()=>!lab&&run.id===0&&!records.best&&!world.moves&&!world.won&&!stroke
 const atHome=()=>!$('home').hidden
 const sigils=Object.keys(D.powers)
-const hName=()=>cachedTrial?(cachedTrial.practice>=21?'daily':'trial'):'run'
+const hName=()=>cachedTrial?(cachedTrial.practice>=30?'workshop':cachedTrial.practice>=21?'daily':'trial'):'run'
 function homeMenu(){
  if(lab){
    if(inDaily())save()
@@ -50,7 +53,7 @@ function homeMenu(){
  $('home').hidden=false;$('game').hidden=true
  const active=run.depth>0||run.strokes>0
  const entry=(img,title,subtitle)=>icon(img,34)+'<span><b>'+title+'</b><small>'+subtitle+'</small></span>'+icon('next',20)
- html('playRun',entry('hour',active?'Continue descent':'Begin descent',active?'Chamber '+pad(run.depth+1)+' · '+D.titles[run.id]:'8 rooms · Draft elements'))
+ html('playRun',entry('hour',active?'Continue descent':'Begin descent',active?'Chamber '+pad(run.depth+1)+' · '+roomName(run.id):'8 rooms · Draft elements'))
  const day=D.dayNumber(),same=daily?.day===day
  const n=same?daily.best.filter(Boolean).length:0
  html('playDaily',entry('sun','Daily Drift',n===3?'Cleared · '+totalStars()+' / 9 stars':n?'Continue · '+n+' / 3 cleared':'3 daily puzzles · '+dateText(day)))
@@ -64,21 +67,24 @@ function leaveHome(){
 function homeInit(){
  D.sanctuary.init(t=>tone(392+sigils.length+t*41,.35))
  html('wordmark',icon('logo',90))
- html('playLab',icon('flask',25)+'Element Lab')
- html('playTrials',icon('trial',25)+'Master Trials')
+ html('playLab',icon('flask',25)+'Lab')
+ html('playTrials',icon('trial',25)+'Trials')
+ html('playShop',icon('gear',25)+'Workshop')
+ $('playShop').onclick=()=>workshopMap()
  html('homeHelp',icon('book',23))
  $('homeHelp').onclick=()=>show('Field guide','How to play','<div class="fieldbook">'+
    '<div class="row">'+icon(STONE,30)+'<span><h3>Draw a path</h3><p>Pick a material, then drag in the cavern. Try a downhill stone bridge to catch the first spring.</p></span></div>'+
    '<div class="row">'+icon(SPORE,30)+'<span><h3>Feed the altar</h3><p>Follow the golden arrow. Fill its bar to open the next gate. Violet borders block your brush. Moving particles can cross.</p></span></div>'+
    '<div class="row">'+icon('wind',30)+'<span><h3>Play with powers</h3><p>Choose a relic after your second chamber. Practice its power in the Lab or play three daily puzzles.</p></span></div>'+
-   '<div class="row">'+icon('undo',23)+'<span><h3>Experiment freely</h3><p>Pause to draw, undo a stroke or reset the room. Try a live example in Lab → Mixes.</p></span></div></div>',[['Back',close],['Play',()=>{close();leaveHome()}]])
+   '<div class="row">'+icon('undo',23)+'<span><h3>Experiment freely</h3><p>Pause to draw, undo a stroke or reset the room. Try a live example in Lab → Mixes.</p></span></div></div>',[['Back',close],['Play',()=>{close();leaveHome();if(run.phase!=='play')phase()}]])
  $('homeAudio').onclick=()=>{toggleSound();html('homeAudio',icon(prefs.sound?'sound':'mute',20))}
- $('playRun').onclick=()=>{leaveHome();arp([330,494,659])}
+ $('playRun').onclick=()=>{leaveHome();if(run.phase!=='play')phase();arp([330,494,659])}
  $('playLab').onclick=()=>{leaveHome();playOutside(14)}
  $('playDaily').onclick=()=>dailyMap()
  $('playTrials').onclick=()=>masterTrials()
 }
 function helpPower(){
+ if(inShop()){workshopHud();return}
  const help=armed?D.powers[armed].short:''
  const first=intro()
  $('coach').hidden=!help&&!first
@@ -231,6 +237,160 @@ async function shareDaily(){
  }
 }
 
+// Workshop designs survive a failed test, a trip to the Lab or a reload.
+// Shared designs stay in a separate session, including after edits.
+const workshopKey=id=>'.workshop.'+id
+const bestDesign=id=>records.workshop?.[id]
+function saveDesign(){
+ if(inPractice()&&!world.visitor)store(workshopKey(practice),world.plan)
+}
+function applyDesign(lines){
+ if(!Array.isArray(lines))return false
+ const empty=world.snapshot()
+ for(const line of lines){
+   if(!Array.isArray(line)||!D.buildPiece(world,line)){world.restore(empty);return false}
+ }
+ return true
+}
+const pendingChoice=()=>!lab&&run.phase!=='play'
+function workshopMap(result=false){
+ const cards=D.plans.map(([title,theme,badge,par],i)=>{
+   const id=i+30,best=bestDesign(id)
+   const mark=best?icon(best.length<=par?'star':'check',15)+' Best '+best.length+' · Par '+par:
+     load(workshopKey(id),[]).length?'Resume design':'Build · Par '+par
+   return '<button class="choice" data-plan="'+id+'"><span class="reward">'+icon(badge,29)+'</span>'+title+'<small>'+theme+'</small><em>'+mark+'</em></button>'
+ }).join('')
+ const count=D.plans.filter((_,i)=>bestDesign(i+30)).length
+ const actions=[]
+ if(inPractice()){
+   actions.push(['Return to run',toggleLab])
+   if(bestDesign(practice))actions.push(['Load best',()=>launchPlan(practice,bestDesign(practice))])
+   if(!result)actions.push(['Resume',close])
+ }else actions.push(['Back',pendingChoice()?phase:close])
+ const next=D.plans.findIndex((_,i)=>!bestDesign(30+i))
+ if(!inPractice()&&next>=0)actions.push([next?'Build next':'Start Twin Falls',()=>launchPlan(next+30)])
+ show('Workshop · '+count+' / 6 solved','Clockwork Caverns',
+   '<p>Draw your machine while time stands still. Press <strong>Run</strong> and feed every altar for three seconds in a row. Press <strong>Edit</strong> to rewind and adjust.</p><div class="trialList machines">'+cards+'</div>'+
+   '<p class="dayRules">Your designs save on this device. Match par to earn a gold star.</p>',actions,!result&&!pendingChoice(),true)
+ for(const b of modal.querySelectorAll('[data-plan]'))b.onclick=()=>{
+   if(inPractice()&&practice===+b.dataset.plan&&!world.won&&!world.lost&&!world.visitor)close()
+   else launchPlan(+b.dataset.plan)
+ }
+}
+function launchPlan(id,lines,visitor=false){
+ playOutside(id)
+ if(lines){
+   start({blank:true})
+   if(!applyDesign(lines)){notify('This blueprint could not be loaded.');start();return}
+   world.visitor=visitor;hud();controls()
+   if(!visitor)saveDesign()
+ }
+ arp([330,494,659],.07)
+}
+function workshopHud(){
+ const l=world.level
+ $('meter').hidden=false
+ html('objLabel',icon('gear',15)+(world.visitor?'Guest blueprint':world.design?'Test in progress':'Build · '+world.moves+' / '+l.par))
+ $('goal').textContent='Feed '+(world.goals.length===2?'both':'all 3')+' for 3 seconds'
+ html('symbol',icon('hour',17))
+ $('fill').style.backgroundColor='#81f6cb'
+ $('coach').hidden=false
+ $('coach').style.opacity=''
+ $('coach').textContent=world.design?'Testing · Edit to rewind':l.tip
+ if(world.design)clockReadout()
+}
+function clockReadout(){
+ if(!world.time||world.time%60===0)html('gauges',world.goals.map((g,i)=>{
+   const name=g.label+(world.goals[0].t===world.goals[1].t?(i?' R':' L'):'')
+   return '<span class="'+(g.last>=g.max?'lit':'')+'">'+icon(g.t,18)+name+' <b>'+(g.last==null?'':g.last+'/')+g.max+'</b></span>'
+ }).join(''))
+ if(!world.design){
+   const {missing}=D.connections(world)
+   $('coach').textContent=world.moves&&missing.length?'No power path to '+missing.join(' + '):world.level.tip
+ }
+ if(!world.design&&!world.visitor)html('objLabel',icon('gear',15)+'Strokes '+world.moves+' · Par '+world.level.par)
+ $('amount').textContent=world.beats+' / 3 s'
+ $('fill').style.width=(world.beats/3*100)+'%'
+ if(world.design){
+   const left=Math.ceil((world.level.limit-world.time)/60)
+   const needed=world.goals.filter(g=>!(g.last>=g.max))
+   $('coach').textContent=left+'s left  ·  '+(world.time<60?'Watching the flow':!needed.length?'All flowing together':needed.map(g=>g.label+(world.goals[0].t===world.goals[1].t?(g===world.goals[0]?' left':' right'):'')).join(' + ')+' low')
+ }
+}
+function testDesign(){
+ if(world.design){editDesign();return}
+ finish()
+ if(!world.moves){notify('Draw your first piece in the cavern');return}
+ save()
+ world.design=world.snapshot();isPaused=false;elapsed=0
+ cursor=null;hideTip();hud();controls()
+ arp([294,440,587],.05)
+}
+function editDesign(){
+ close();clearTimeout(winTimer)
+ world.restore(world.design);delete world.design
+ isPaused=true;lastStage=0;cursor=null;hud();controls();tone(294)
+}
+function workshopResult(){
+ const l=world.level,win=world.won,guest=world.visitor
+ if(win&&!guest){
+   records.workshop??={}
+   const best=bestDesign(l.id)
+   if(!best||world.moves<best.length)records.workshop[l.id]=world.plan
+   if(!lab){
+     run.earned=world.moves<=l.par?2:1
+     run.shards=(run.shards||0)+run.earned
+     run.collected=(run.collected||0)+run.earned
+     run.phase='reward';save()
+   }
+   store('.records',records)
+ }
+ if(win)arp([330,494,659,784,988,1318],.09)
+ else arp([392,330,294],.13)
+ winTimer=setTimeout(()=>{
+   const earned=win&&world.moves<=l.par
+   const score=world.moves+' stroke'+(world.moves===1?'':'s')+' · Par '+l.par
+   const rows=world.goals.map((g,i)=>{
+     const side=world.goals[0].t===world.goals[1].t?(i?' right':' left'):''
+     return '<div class="row">'+icon(g.t,24)+'<span>'+g.label+side+'</span><b>'+g.last+' / '+g.max+'</b>'+icon(g.last>=g.max?'check':'reset',17)+'</div>'
+   }).join('')
+   const actions=!lab&&win?[]:[['Edit',editDesign]]
+   if(win&&world.moves<=200)actions.push(['Share replay',shareDesign])
+   if(!lab){
+     if(win)actions.push([run.depth===7?'Finish run':'Claim reward',reward])
+     else actions.unshift(['Change route',()=>choosePath(true)])
+   }else if(guest)actions.push(['My designs',()=>workshopMap(true)])
+   else if(win&&practice<35)actions.push(['Next machine',()=>launchPlan(practice+1)])
+   else actions.push(['Workshop',()=>workshopMap(true)])
+   show(guest?'Guest blueprint · Progress unchanged':l.title,win?(earned?'Gold blueprint':'Machine online'):'Flow interrupted',
+     (win?'<div class="bigIcon">'+icon(earned?'star':'gear',46)+'</div><p>'+score+' · '+(world.time/60)+'s'+(lab?'':' · +'+run.earned+' shard'+(earned?'s':''))+'</p>':
+       '<p>Best streak '+world.bestBeats+' / 3 seconds. Check the last second below, then edit your design.</p>')+
+     '<div class="panel">'+rows+'</div>'+(win?'':('<p>'+l.tip+'</p>')),actions,false)
+ },win?770:330)
+}
+async function shareDesign(){
+ const url='https://lukehart54.github.io/dustfall/#blueprint='+D.blueprint(world.level.id,world.plan)
+ const button=modal.querySelector('.buttons button:nth-last-child(2)')
+ try{await navigator.clipboard.writeText(url);button.textContent='Link copied'}
+ catch{
+   const el=document.createElement('textarea');el.value=url;el.readOnly=true;el.className='shareText'
+   modal.querySelector('.shareText')?.remove();$('inside').append(el);el.select()
+ }
+}
+function visitDesign(hash){
+ const back=pendingChoice()?phase:close
+ const data=D.readBlueprint(hash.slice(11))
+ if(data){
+   const l=D.workshop(data.id),check=new D.World(l,l.kit,{},137+data.id)
+   if(data.plan.every(line=>D.buildPiece(check,line))){
+     show('Workshop · Shared blueprint',l.title,'<div class="bigIcon">'+icon(l.badge,42)+'</div><p>Watch this '+data.plan.length+'-stroke machine, then experiment with it. Your own designs stay saved.</p>',
+       [['Back',back],['Watch replay',()=>{launchPlan(data.id,data.plan,true);testDesign()}]],!pendingChoice())
+     return
+   }
+ }
+ show('Workshop','Unknown blueprint','<p>This replay link is incomplete or uses another version of Dustfall.</p>',[['Back',back],['Workshop',()=>workshopMap()]],!pendingChoice())
+}
+
 function pack(w){
  const s=w.snapshot(),data=[]
  for(let i=0;i<D.N;i++)if(s.a[i]>1)data.push(i,s.a[i],s.life[i],s.flow[i])
@@ -244,11 +404,12 @@ function unpack(w,s){
  Object.assign(w,state)
 }
 function save(){
+ if(inPractice())saveDesign()
  if(inDaily()&&!world.won)store('.driftBoard',{day:daily.day,id:practice,s:pack(world),isPaused,tool,radius,armed,hinted:dailyHint})
  if(lab)return
  clearTimeout(saveTimer)
  store('',run)
- if(run.phase==='play')store('.board',{seed:run.seed,depth:run.depth,id:run.id,s:pack(world),isPaused,tool,radius})
+ if(run.phase==='play')store('.board',{seed:run.seed,depth:run.depth,id:run.id,s:inShop()?{plan:world.plan}:pack(world),isPaused,tool,radius})
 }
 function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(save,450)}
 window.addEventListener('pagehide',save)
@@ -258,32 +419,39 @@ function start(saved){
  clearTimeout(winTimer);clearTimeout(saveTimer);clearTimeout(timer);$('notice').classList.remove('on')
  hideTip();close();history=[];cursor=stroke=null
  clearPower();dailyHint=false
- const l=inDaily()?D.dailyRoom(practice,daily.day):D.chamber(lab?practice:run.id,run.inventory)
+ const l=inShop()?D.workshop(lab?practice:run.id):inDaily()?D.dailyRoom(practice,daily.day):D.chamber(lab?practice:run.id,run.inventory)
  if(!lab&&!l.kit){l.charges=run.powers||{};l.contract=D.contract(l,run.inventory)}
  inventory=l.kit||(isFree()?D.shelves[shelf]:run.inventory)
- world=new D.World(l,isFree()?Object.values(D.shelves).flat():inventory,l.kit||lab?{}:run.bonuses,inDaily()?daily.day*113+practice:lab?137+practice:run.seed+run.depth*181)
- const biome=inDaily()?Math.floor((practice-21)/3):lab?(isFree()?0:Math.floor((practice-15)/2)):D.realm(run.depth)
+ world=new D.World(l,isFree()?Object.values(D.shelves).flat():inventory,l.kit||lab?{}:run.bonuses,inShop()?137+l.id:inDaily()?daily.day*113+practice:lab?137+practice:run.seed+run.depth*181)
+ const biome=inShop()?l.biome:inDaily()?Math.floor((practice-21)/3):lab?(isFree()?0:Math.floor((practice-15)/2)):D.realm(run.depth)
  D.terrain(world,biome)
  if(!lab&&saved&&run.phase==='play'&&saved.seed===run.seed&&saved.depth===run.depth&&saved.id===run.id){
-   unpack(world,saved.s)
+   if(inShop())applyDesign(saved.s.plan)
+   else unpack(world,saved.s)
    // Keep old boards, including a partly filled Aether basin.
    world.goals.forEach((g,i)=>{if(g.reagent===MIST&&g.t===STEAM)Object.assign(g,l.goals[i],{n:Math.min(g.n,l.goals[i].max-1)})})
-   isPaused=saved.isPaused;tool=saved.tool;radius=saved.radius
+   isPaused=inShop()||saved.isPaused;tool=saved.tool;radius=saved.radius
  }else{
-   for(let j=0;j<185;j++)world.step()
-   isPaused=false;tool=inventory[0];radius=1
+   if(inShop()){
+     if(lab&&!saved?.blank)applyDesign(load(workshopKey(practice),[]))
+   }else for(let j=0;j<185;j++)world.step()
+   isPaused=inShop();tool=inventory[0];radius=1
  }
  lastStage=world.stage
  $('game').classList.toggle('lab',isFree())
+ $('game').classList.toggle('workshop',inShop())
+ if(!normalGuide)normalGuide=$('guide').innerHTML
+ html('guide',inShop()?'<span>'+icon('mouse',15)+'Drag straight pieces</span><i></i><span><kbd>Space</kbd>Run or edit</span><i></i><span><kbd>Z</kbd>Undo</span><i></i><span><kbd>M</kbd>'+(lab?'Designs':'Run map')+'</span>':normalGuide)
+ $('erase').dataset.tip=inShop()?'Reclaim drawn parts [E]':isFree()?'Erase materials [E]':'Reclaim drawn stone [E]'
  $('objective').classList.toggle('tight',l.sources.some(s=>s.x<100&&s.y<=54))
  $('scene').className=['grove','vault','forge'][biome]
  $('title').textContent=l.title
- $('depth').textContent=isFree()?'35 elements':inDaily()?'Daily Drift · '+(D.dailyRoute(daily.day).indexOf(practice)+1)+' / 3':lab?'Trial '+pad(practice-14)+' / 06':'Chamber '+pad(run.depth+1)+' / 08'
+ $('depth').textContent=isFree()?Object.values(D.shelves).flat().length+' elements':inPractice()?'Workshop · '+pad(practice-29)+' / 06':inDaily()?'Daily Drift · '+(D.dailyRoute(daily.day).indexOf(practice)+1)+' / 3':lab?'Trial '+pad(practice-14)+' / 06':'Chamber '+pad(run.depth+1)+' / 08'
  $('lab').hidden=isFree()
- $('trials').hidden=inDaily()
+ $('trials').hidden=inDaily()||inShop()
  $('daily').hidden=lab&&!inDaily()
- $('map').dataset.tip=lab?('Return to '+hName()):'Run map [M]'
- html('map',icon(lab?'next':'map',23)+'<span>'+(lab?'Return':'Map')+'</span>')
+ $('map').dataset.tip=inPractice()?'Workshop designs [M]':lab?('Return to '+hName()):'Run map [M]'
+ html('map',inPractice()?icon('gear',23)+'<span>Designs</span>':icon(lab?'next':'map',23)+'<span>'+(lab?'Return':'Map')+'</span>')
  $('hearts').hidden=lab
  html('hearts',Array.from({length:Math.max(3,run.hp)},(_,i)=>'<span class="'+(i>=run.hp?'empty':'')+'">'+icon('heart',22)+'</span>').join(''))
  $('hearts').setAttribute('aria-label',run.hp+' hearts')
@@ -302,6 +470,7 @@ function start(saved){
 function belt(){
  html('belt',Array.from({length:7},(_,i)=>{
    const t=inventory[i]
+   if(!t&&inShop())return ''
    if(!t)return '<button class="slot locked" aria-label="Locked slot" data-lock="'+(i*2-7)+'" data-tip="Choose a new element after chamber '+(i*2-7)+'">'+icon('lock',27)+'</button>'
    return '<button class="slot" data-tool="'+t+'" data-tip="'+info[t]+'"><span class="key">'+(i+1)+'</span>'+icon(t,36)+'<span class="name">'+names[t]+'</span><span class="qty" id="stock'+t+'"></span></button>'
  }).join(''))
@@ -313,12 +482,14 @@ function belt(){
 }
 function select(t,sound=true){
  tool=t;clearPower();powerButtons()
+ if(sound&&inShop()&&t&&!world.design&&matchMedia('(pointer:coarse)').matches)notify(info[t],3300)
  if(sound){tone(330+(inventory.indexOf(t)+1)*55,.16);queueSave()}
 }
 function hud(){
  sideTask()
  const g=world.goals[world.stage]||world.goals.at(-1)
- if(isFree()){
+ if(inShop())workshopHud()
+ else if(isFree()){
    labInfo();$('meter').hidden=true
  }else{
    html('objLabel',icon('target',15)+'Objective'+(world.goals.length>1?' '+Math.min(world.stage+1,world.goals.length)+' / '+world.goals.length:''))
@@ -329,7 +500,8 @@ function hud(){
 }
 function update(){
  const g=world.goals[world.stage]||world.goals.at(-1)
- if(g){
+ if(inShop())clockReadout()
+ else if(g){
    $('amount').textContent=g.n+' / '+g.max
    $('fill').style.width=Math.floor(g.n/g.max*100)+'%'
  }
@@ -337,7 +509,8 @@ function update(){
    const k=$('stock'+t)
    if(k)k.textContent=isFree()?'∞':world.stock[t]
  }
- progress();$('undo').disabled=!history.length
+ progress();$('undo').disabled=!history.length||!!world.design
+ $('reset').disabled=!!world.design
 }
 function controls(){
  html('pause',icon(isPaused?'play':'pause',19))
@@ -346,23 +519,32 @@ function controls(){
  $('step').hidden=!isPaused;html('step',icon('next',19))
  $('status').hidden=!isPaused
  $('speed').textContent=speed+'×'
+ if(inShop()){
+   const label=world.design?'Edit':'Run'
+   $('step').hidden=$('status').hidden=true
+   html('pause',icon(world.design?'undo':'play',17)+label)
+   $('pause').setAttribute('aria-label',label)
+   $('pause').dataset.tip=(world.design?'Rewind and edit':'Run machine')+' [Space]'
+ }
+ $('game').classList.toggle('testing',!!world.design)
  const d=6+radius*3
  html('size','<i style="width:'+d+'px;height:'+d+'px"></i>'+(radius+1))
  $('smaller').disabled=radius===0;$('larger').disabled=radius===sizes.length-1
  html('audio',icon(prefs.sound?'sound':'mute',21));$('audio').dataset.tip=prefs.sound?'Mute sound':'Enable sound'
 }
 function resize(d){radius=Math.max(0,Math.min(sizes.length-1,radius+d));tone(380+radius*70,.09);controls();queueSave()}
-function pause(){isPaused=!isPaused;controls();queueSave()}
+function pause(){if(inShop()){testDesign();return}isPaused=!isPaused;controls();queueSave()}
 function cycle(){speed=({1:2,2:4,4:.5,.5:1})[speed];controls()}
 function undo(){
- if(!history.length||world.lost||world.won)return
+ if(!history.length||world.lost||world.won||world.design)return
  finish();world.restore(history.pop());lastStage=world.stage;clearPower();powerButtons();hud();tone(260);queueSave()
 }
 function reset(){
- if(world.won||world.lost)return
+ if(world.won||world.lost||world.design)return
  if(lab||history.length||world.stage){
    const old=world.snapshot(),past=history,was=isPaused,t=tool,r=radius
-   start();history=past.slice(-19);history.push(old);isPaused=was;radius=r;select(t,false);if(inDaily()&&practice<=23)setPower(world.level.power);controls();update();queueSave()
+   const guest=world.visitor
+   start({blank:true});world.visitor=guest;history=past.slice(-19);history.push(old);isPaused=was;radius=r;select(t,false);if(inDaily()&&practice<=23)setPower(world.level.power);controls();update();queueSave()
  }else{start()}
  tone(240);notify(isFree()?'Lab cleared':'Chamber reset',1200)
 }
@@ -410,6 +592,7 @@ function finish(){
  }
 }
 field.onpointerdown=e=>{
+ if(world.design){notify('Press Edit to change the machine',1300);return}
  if(aim||stroke||modal.open||world.won||world.lost||e.button===1)return
  touching=e.pointerType==='touch'||e.pointerType==='pen'
  audioStart();field.setPointerCapture(e.pointerId);e.preventDefault();cursor=locationOf(e)
@@ -421,10 +604,12 @@ field.onpointerdown=e=>{
  if(t&&world.stock[t]<=0){notify('No '+names[t].toLowerCase()+' left · Undo or reset');return}
  if(world.ward[cursor.x+cursor.y*W])notify('Warded · Only moving particles can enter')
  stroke={id:e.pointerId,t,pourAt:performance.now()+180,line:(t===STONE&&straight||e.shiftKey)&&!D.nodes.has(t),anchor:cursor,r:t?sizes[radius]:Math.max(3,sizes[radius]),before:world.snapshot(),changed:false}
+ if(inShop()){stroke.line=true;stroke.size=radius}
  if(stroke.line)stroke.last=cursor
  else paintTo(cursor)
 }
 field.onpointermove=e=>{
+ if(inShop())$('coach').style.opacity=locationOf(e).y>151&&!world.design?'.16':''
  const b=$('objective').getBoundingClientRect()
  $('objective').style.opacity=e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom?'.15':''
  cursor=locationOf(e);if(stroke?.id===e.pointerId&&!stroke.line)paintTo(cursor)}
@@ -432,10 +617,17 @@ field.onpointerup=e=>{
  if(aim?.id===e.pointerId){releasePower(locationOf(e));finish()}
  if(stroke?.id===e.pointerId){
  const pos=locationOf(e)
- if(stroke.line||!stroke.last||stroke.last.x!==pos.x||stroke.last.y!==pos.y)paintTo(pos)
+ if(inShop()){
+   const {t,size,anchor,before}=stroke
+   if(D.buildPiece(world,[t,size,anchor.x,anchor.y,pos.x,pos.y])){
+     history.push(before);if(history.length>20)history.shift()
+     if(!lab)run.strokes++
+     stroke.changed=true;tone(298+inventory.indexOf(t)*54,.12);update()
+   }else if(!world.ward[pos.x+W*pos.y])notify(t?'Place on open space':'Only your pieces can be erased',1200)
+ }else if(stroke.line||!stroke.last||stroke.last.x!==pos.x||stroke.last.y!==pos.y)paintTo(pos)
  finish()
 }if(e.pointerType==='touch')cursor=null}
-field.onpointerleave=()=>{cursor=null;$('objective').style.opacity=''}
+field.onpointerleave=()=>{cursor=null;$('objective').style.opacity='';$('coach').style.opacity=''}
 field.onlostpointercapture=field.onpointercancel=finish
 field.oncontextmenu=e=>e.preventDefault()
 field.addEventListener('wheel',e=>{e.preventDefault();resize(e.deltaY<0?1:-1)},{passive:false})
@@ -445,6 +637,14 @@ function tick(){
  if(stroke&&stroke.t!==STONE&&stroke.t&&cursor&&!stroke.line&&performance.now()>=stroke.pourAt)paintTo(cursor)
  const g=world.goals[world.stage],n=g?.n,previouslyEarned=world.fulfilled
  world.step();discoveries()
+ if(inShop()){
+   if(world.time%60===0){
+     clockReadout()
+     if(world.beats)tone([0,392,523,659][world.beats],.33)
+     if(world.won||world.lost)conclude()
+   }
+   return
+ }
  if(!previouslyEarned&&world.fulfilled){
    sideTask();arp([784,988,1318],.08);queueSave()
  }
@@ -469,7 +669,7 @@ function frame(now){
      while(elapsed>=1000/60){tick();elapsed-=1000/60}
    }
    if(prefs.motion)moveTime+=dt*.001
-   D.draw(ctx,world,moveTime,cursor&&(!armed||!aim&&armed!=='sun')?{...cursor,anchor:stroke?.line?stroke.anchor:null,r:stroke?.r??sizes[radius],type:stroke?.t??tool}:null,previewPower(),intro())
+   D.draw(ctx,world,moveTime,cursor&&!world.design&&(!armed||!aim&&armed!=='sun')?{...cursor,anchor:stroke?.line&&!D.nodes.has(stroke.t)?stroke.anchor:null,r:stroke?.r??sizes[radius],type:stroke?.t??tool}:null,previewPower(),intro())
    magnify()
  }
  requestAnimationFrame(frame)
@@ -489,6 +689,16 @@ document.addEventListener('pointerover',e=>{
 })
 document.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]'))hideTip()})
 document.addEventListener('pointerdown',()=>{audioStart();hideTip()})
+// Browsers can suppress the first synthetic click after a fast canvas drag.
+// Resolve taps on game controls at touch release and cancel the compatibility
+// click. Sliding a finger away from the pressed button still cancels the tap.
+$('game').addEventListener('touchend',e=>{
+ const button=e.target.closest('button')
+ if(!button||!e.cancelable||e.changedTouches.length!==1||e.touches.length)return
+ const {clientX,clientY}=e.changedTouches[0]
+ e.preventDefault()
+ if(button.contains(document.elementFromPoint(clientX,clientY)))button.click()
+},{passive:false})
 function close(){modal.close();canClose=true;hideTip();cursor=null}
 function show(label,title,body,actions=[],dismiss=true,wide=false){
  finish();hideTip();canClose=dismiss
@@ -505,6 +715,7 @@ modal.addEventListener('cancel',e=>{e.preventDefault();if(canClose)close()})
 modal.addEventListener('click',e=>{if(e.target===modal&&canClose)close()})
 function conclude(){
  finish();hud();world.cleared=moveTime;clearPower();helpPower()
+ if(inShop()){workshopResult();return}
  if(inDaily()){dailyWin();return}
  if(world.won&&world.level.kit){
    if(!records.trials.includes(world.level.id))records.trials.push(world.level.id)
@@ -520,7 +731,7 @@ function conclude(){
  if(world.lost){
    run.hp--;run.phase='lost';arp([330,247,196,130])
  }else{
-   run.earned=!!(world.level.kit||world.fulfilled)
+   run.earned=Number(!!(world.level.kit||world.fulfilled))
    if(run.earned){
      run.shards=(run.shards||0)+1
      run.collected=(run.collected||0)+1
@@ -562,7 +773,7 @@ function reward(){
    '<button id="choice'+i+'" class="choice powerReward" style="--tone:'+D.powers[power].color+'"><span class="crest">'+icon(power,33)+'</span>'+D.powers[power].name+'<small>'+D.powers[power].desc+'</small><span class="boon">'+icon(t==='shield'?'crystal':t,21)+name+'</span><small>'+desc+'</small></button>':
    '<button id="choice'+i+'" class="choice">'+icon(t==='shield'?'crystal':t,41)+name+'<small>'+desc+'</small></button>').join('')+'</div>'
  const bank=run.shards||0
- const wallet='<div class="wallet">'+icon('star',17)+'<span>'+bank+' shard'+(bank===1?'':'s')+(run.earned?' · +1 earned':'')+'</span>'+
+ const wallet='<div class="wallet">'+icon('star',17)+'<span>'+bank+' shard'+(bank===1?'':'s')+(run.earned?' · +'+Number(run.earned)+' earned':'')+'</span>'+
    '<button class="action" id="redraw" '+(bank?'':'disabled')+'>Reroll · 1</button>'+
    '<button class="action" id="heal" '+(bank<2||run.hp>=5?'disabled':'')+'>Heart · 2</button></div>'
  show('Chamber '+pad(level)+' cleared',element?'Choose an element':'Choose a relic',body+(level>1?wallet:''),[],false,true)
@@ -589,17 +800,21 @@ function reward(){
    arp([440,660,880]);run.phase='route';save();choosePath()
  })
 }
-function choosePath(){
- const d=run.depth+1,options=D.routes(run.seed,d)
+function choosePath(replace=false){
+ const d=replace?run.depth:run.depth+1,options=D.routes(run.seed,d)
+ const id=28+d,machine=d>=2?D.workshop(id):null
  const next=id=>{
-   run.depth=d;run.id=id;run.phase='play';run.path.push(id);speed=1
+   run.depth=d;run.id=id;run.phase='play';run.path[d]=id;speed=1
    start();arp([294,440])
  }
  const body='<p>'+D.realms[D.realm(d)]+'</p><div class="choices">'+options.map(id=>{
    const l=D.chamber(id,run.inventory)
    return '<button class="choice" id="path'+id+'"><span class="reward">'+l.goals.map(g=>icon(g.t,26)).join('')+'</span>'+l.title+'<small>'+(l.kit?'Master trial · +1 shard<br>'+D.themes[id-15]:l.goals.length+' objective'+(l.goals.length>1?'s':'')+' · '+l.stock[STONE]+' stone'+(l.traps.length?' · Thorns':'')+(l.portals.length?' · Portal':''))+'</small></button>'
  }).join('')+'</div>'
- show('Chamber '+pad(d+1)+' / 08',options.length===1?'The final descent':'Choose your path',body,[],false,true)
+ const extra=machine&&!replace?'<button class="choice detour" id="path'+id+'">'+icon('gear',30)+'<span>Workshop · '+machine.title+'<small>'+machine.theme+' · Build first, then run hands-free</small></span><em>+1 shard<br>+2 at par</em></button>':''
+ const note=replace?'<p class="dayRules">Choosing another route discards this chamber’s design. Your hearts and earlier rewards stay with you.</p>':''
+ show('Chamber '+pad(d+1)+' / 08',replace?'Change route':d===7?'The final descent':'Choose your path',body+extra+note,replace?[[world.lost?'Edit machine':'Keep building',world.lost?editDesign:close]]:[],false,true)
+ if(extra)$('path'+id).onclick=()=>next(id)
  for(const id of options)$('path'+id).onclick=()=>next(id)
 }
 function ending(won){
@@ -615,23 +830,27 @@ function hint(i=0){
  show('Hint '+(i+1)+' / 2',world.level.title,'<div class="bigIcon">'+icon('bulb',38)+'</div><p>'+hints[i]+'</p>',i?[['Try it',close]]:[['Another hint',()=>hint(1)],['Try it',close]])
 }
 function map(){
+ if(inPractice()){workshopMap();return}
  if(lab){toggleLab();return}
  let body='<div class="panel">'
  for(let i=0;i<8;i++){
    const done=run.depth>i,here=run.depth===i
-   body+='<div class="row '+(here?'current':'')+'"><b>'+pad(i+1)+'</b><span>'+(done||here?D.titles[run.path[i]]:D.realms[D.realm(i)])+'</span>'+
+   body+='<div class="row '+(here?'current':'')+'"><b>'+pad(i+1)+'</b><span>'+(done||here?roomName(run.path[i]):D.realms[D.realm(i)])+'</span>'+
    (here?'<em>YOU ARE HERE</em>':done?icon('check',16):icon('lock',15))+'</div>'
  }
  body+='</div><p style="margin-top:18px">'+run.hints+' hints used · '+(run.shards||0)+' shards banked</p>'
  if(run.powers)for(const [p,n] of Object.entries(run.powers))body+='<div class="row">'+icon(p,26)+D.powers[p].name+' × '+n+'</div>'
  if(run.relics.length)body+='<p><strong>Relics</strong> · '+run.relics.join(' · ')+'</p>'
- show('Run #'+run.seed,'The descent',body,[['Back to chamber',close]])
+ const buttons=[['Back to chamber',close]]
+ if(inShop())buttons.unshift(['Change route',()=>choosePath(true)])
+ show('Run #'+run.seed,'The descent',body,buttons)
 }
 function codex(tab=0){
  const text=(title,content,t)=>'<div class="row">'+(t?icon(t,27):'')+'<span><h3>'+title+'</h3><p>'+content+'</p></span></div>'
  let body='<div class="tabs">'+['How to play','Elements','Reactions','Mechanisms'].map((x,i)=>'<button id="tab'+i+'" class="'+(i===tab?'selected':'')+'">'+x+'</button>').join('')+'</div><div class="fieldbook">'
  if(tab===0){
-   body+=text('Follow the golden arrow','Feed the active altar with the element shown in the objective. The bar counts individual particles. Each completed offering opens the next gate.',16)+
+   if(inShop())body+=text('Run and revise','Each stroke builds a straight piece. Select Run or press Space to test for up to 20 seconds. Edit rewinds the flow. The eraser refunds every piece you draw.','gear')+text('Three seconds together','The number below each altar is its target per second. During a test, the bar counts this second’s grains. The numbers show the previous second’s delivery and target. Keep all altars green for three seconds in a row.',WATER)+text('Blueprints',lab?'Match par to earn a star. Your best design is available from Designs. Guest blueprints never replace your own.':'Solve for a shard or match par for two. You can change routes from the run map. Your best solution also unlocks in the Workshop.','star')
+   else body+=text('Follow the golden arrow','Feed the active altar with the element shown in the objective. The bar counts individual particles. Each completed offering opens the next gate.',16)+
    text('Draw in the cavern','Choose an element and drag. Stone stays in the air. Powders fall, liquids run and gases rise. Blue springs flow endlessly. A fine brush stretches supplies. Hold Shift when you start a stroke to preview a straight line. You can also turn this on in settings.',STONE)+
    text('Experiment freely','Space pauses the flow while you draw. Press period for one tick. Use Z to rewind, R to reset and E or right-click to reclaim stone. These actions are free.','hour')+
    text('Descend eight chambers','Draft three new elements and collect relics. From chamber 3, try a master trial for a special kit. You get your belt back afterward. Lose all your hearts and the run ends.','heart')+
@@ -645,7 +864,7 @@ function codex(tab=0){
    }
  }else if(tab===2){
    body+='<p>'+records.finds.length+' / '+D.recipes.length+' discoveries · Watch a mix in the Lab, then change it. Undo restores the last Lab board. Your run stays safe.</p>'
-   const results={[D.COPPER]:'Charged wire',[D.PRISM]:'Split light',[D.IRON]:'Floating iron',[D.SPARK]:'Storm',[D.ECHO]:'More sand'}
+   const results={[D.COPPER]:'Charged wire',[D.PRISM]:'Split light',[D.IRON]:'Floating iron',[D.SPARK]:'Storm',[D.ECHO]:'More sand',[D.BOILER]:'Hot surface',[D.PLATE]:'Power',[D.LIFT]:'Updraft',[D.SLUICE]:'Open gate'}
    for(const [t,a,b,name] of [...D.recipes].sort((u,v)=>Number(!!D.infusions[v[0]])-Number(!!D.infusions[u[0]]))){
      const found=records.finds.includes(t)
      body+='<div class="row reaction"><div>'+icon(a,24)+' + '+icon(b,24)+'</div><span><h3>'+name+'</h3><p>'+(D.powers[a]?.name||names[a])+' + '+names[b]+' → '+(D.infusions[t]?.result||results[t]||names[t])+'</p></span>'+(found?icon('check',17):'')+'<button class="action" data-mix="'+t+'">Watch</button></div>'
@@ -696,7 +915,7 @@ function discoveries(){
  if(!news.length)return
  records.finds.push(...news.map(([t])=>t))
  store('.records',records)
- if(isFree()||world.level.kit){
+ if(isFree()||world.level.kit&&!inShop()){
    arp([740,988,1245],.065)
    notify('Discovered · '+news.map(r=>r[3]).join(' + '),1850)
  }
@@ -725,7 +944,7 @@ function masterTrials(completed=false){
 }
 function playOutside(id){
  leaveHome();finish()
- if(inDaily())save()
+ if(inDaily()||inShop())save()
  if(!lab){
    save();backup={world,history,isPaused,tool,radius,speed}
  }else if(isFree()){
@@ -750,9 +969,9 @@ function toggleLab(){
    world=s.world;history=s.history;isPaused=s.isPaused;radius=s.radius;speed=s.speed
    select(s.tool,false);hud();controls();return
  }
- if(inDaily())save()
+ if(inDaily()||inShop())save()
  lab=false;speed=backup.speed;cachedLab=null
- const s={seed:run.seed,depth:run.depth,id:run.id,s:pack(backup.world),isPaused:backup.isPaused,tool:backup.tool,radius:backup.radius}
+ const s={seed:run.seed,depth:run.depth,id:run.id,s:backup.world.level.machine?{plan:backup.world.plan}:pack(backup.world),isPaused:backup.isPaused,tool:backup.tool,radius:backup.radius}
  start(s);history=backup.history;backup=null;update()
 }
 function settings(){
@@ -786,7 +1005,7 @@ function allow(fn){return ()=>{if(!modal.open&&!world.won&&!world.lost&&!atHome(
 html('daily',icon('sun',23)+'<span>Daily</span>')
 html('lab',icon('flask',23)+'<span>Lab</span>')
 html('trials',icon('trial',22)+'<span>Trials</span>')
-const actions={brand:homeMenu,daily:()=>dailyMap(),lab:()=>isFree()?toggleLab():playOutside(14),trials:()=>masterTrials(),pause,speed:cycle,step:()=>{isPaused=true;controls();tick();queueSave()},undo,reset,map,settings,audio:toggleSound,codex,erase:()=>select(tool?0:STONE),hint,larger:()=>resize(1),smaller:()=>resize(-1),size:()=>resize(radius===sizes.length-1?-radius:1)}
+const actions={brand:homeMenu,daily:()=>dailyMap(),lab:()=>isFree()?toggleLab():playOutside(14),trials:()=>masterTrials(),pause,speed:cycle,step:()=>{if(inShop())return;isPaused=true;controls();tick();queueSave()},undo,reset,map,settings,audio:toggleSound,codex,erase:()=>select(tool?0:inShop()?inventory[0]:STONE),hint,larger:()=>resize(1),smaller:()=>resize(-1),size:()=>resize(radius===sizes.length-1?-radius:1)}
 for(const [id,f] of Object.entries(actions))$(id).onclick=allow(f)
 for(const [id,sprite,size] of [['undo','undo',21],['reset','reset',19],['smaller','minus',13],['larger','plus',13],['settings','settings',22]])html(id,icon(sprite,size))
 html('erase',icon('eraser',18)+'Eraser')
@@ -816,9 +1035,13 @@ document.addEventListener('keydown',e=>{
 })
 homeInit();start(load('.board',null))
 function openSection(){
- if(modal.open||world.won||world.lost)return
+ const machineLink=location.hash==='#workshop'||location.hash.startsWith('#blueprint=')
+ if((modal.open||world.won||world.lost)&&!(pendingChoice()&&machineLink))return
+ if(machineLink)clearTimeout(winTimer)
  if(location.hash==='#home')return homeMenu()
  if(location.hash)leaveHome()
+ if(location.hash==='#workshop')workshopMap()
+ if(location.hash.startsWith('#blueprint='))visitDesign(location.hash)
  if(location.hash==='#daily')dailyMap()
  if(location.hash==='#trials')masterTrials()
  if(location.hash==='#lab'&&!isFree())playOutside(14)
