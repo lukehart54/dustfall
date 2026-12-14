@@ -121,6 +121,7 @@ The source uses Canvas 2D, Web Audio and plain JavaScript. The simulation has a 
 - `node build.cjs` rebuilds the portable edition with embedded resources.
 - `node tests/music.cjs` renders the full soundtrack and checks live sound, volume, mute migration, playback selection and tab visibility.
 - `node tests/expedition.cjs` checks connectivity, rewards and draft previews across 500 seeds. `node tests/map-ui.cjs` plays the first fork with touch controls, including previews, saving and returning to a draft.
+- `node tests/map-paint.cjs` checks screenshots of every campaign island before tapping in portrait and landscape. `node tests/share.cjs` checks text selection and copying. Set `WEBKIT=1` for either test to run it in Playwright WebKit.
 - `node tests/routes.cjs` replays 14 regular rooms. Set the environment variable `SEEDS` to 15 to cover all draft choices.
 - `node tests/trials.cjs` replays all six advanced rooms with their exact kits. It accepts the same `SEEDS` variable.
 - `node tests/alchemy.cjs` exercises the live reactions, field effects, drafts and rewind behavior.

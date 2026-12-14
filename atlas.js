@@ -7,10 +7,7 @@ const rowsY=[91,219,350,530,661,792,974,1106],height=1190
 const pct=y=>y/height*100+'%'
 const biomes=['grove','vault','forge']
 const colors=['#74e794','#d49afa','#ff9961']
-function shelf(n,mark){
- const key='shelf'+n.id+'-'+mark
- if(D.sheet[key])return key
- const c=document.createElement('canvas');c.width=64;c.height=47
+function shelf(c,n,mark){
  const ctx=c.getContext('2d'),rand=D.rng(4118+n.id*41431),realm=D.realm(n.d)
  ctx.imageSmoothingEnabled=false
  const tones=[['#143231','#26665a','#46ac72','#99e377','#fff4a0'],['#282448','#55407e','#8f67d3','#d6a4ff','#fdf3ff'],['#432237','#873844','#dd6342','#ffab50','#fff5a6']][realm]
@@ -70,8 +67,6 @@ function shelf(n,mark){
  const badge=D.sheet[mark]||D.sheet.crystal
  ctx.drawImage(badge,25,9,14,14)
  box(30,3,4,2,'#fff4b9')
- D.sheet[key]=c
- return key
 }
 const yOf=n=>rowsY[n.d]+n.y*7
 function road(a,b,state){
@@ -109,11 +104,11 @@ function atlas(run,mode,onTravel,onReturn,onChange,motion){
    }
  }
  const places=nodes.map(n=>{
-   const {mark,title,type}=info.get(n.id)
+   const {title,type}=info.get(n.id)
    const tag=past(n)?'Cleared':n===here?'Current':available(n)?'Open':'Preview'
    const badge=past(n)?'check':n===here?'hour':n.spring?'heart':n.kind==='trial'?'trial':n.kind==='workshop'?'gear':null
    return '<button class="stop '+stage(n)+' '+n.kind+'" style="left:'+n.x+'%;top:'+pct(yOf(n))+';--region:'+colors[D.realm(n.d)]+'" id="path'+n.id+'" data-place="'+n.id+'" aria-label="'+(n.d+1)+'. '+title+'. '+type+'. '+tag+'">'+
-     '<span class="island">'+icon(shelf(n,mark),47)+(badge?'<i>'+icon(badge,14)+'</i>':'')+'</span>'+
+     '<span class="island"><canvas class="pixel" width="64" height="47" aria-hidden="true"></canvas>'+(badge?'<i>'+icon(badge,14)+'</i>':'')+'</span>'+
      '<span class="stopName">'+title+'</span></button>'
  }).join('')
  const map='<div class="mapViewport" aria-label="Campaign paths"><div class="mapBoard">'+scenery()+
@@ -188,7 +183,12 @@ function atlas(run,mode,onTravel,onReturn,onChange,motion){
      button.textContent=travel?(reachable?change?'Switch route':'Enter chamber':'Return to fork'):mode==='begin'&&n!==here?'Start at spring':action
      button.onclick=travel?(reachable?()=>onTravel(id):()=>{center(byId.get(selection));preview(selection)}):onReturn
    }
-   for(const el of stops)el.onclick=()=>preview(+el.dataset.place,true)
+   // Paint every stop before the first scroll, without a separate PNG decode.
+   for(const el of stops){
+     const id=+el.dataset.place
+     shelf(el.querySelector('canvas'),byId.get(id),info.get(id).mark)
+     el.onclick=()=>preview(id,true)
+   }
    if(secondary)$('act0').onclick=onChange||onReturn
    $('pack').onclick=()=>{
      const inventory=run.inventory.map(t=>'<span>'+icon(t,21)+D.names[t]+'</span>').join('')

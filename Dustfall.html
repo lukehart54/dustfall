@@ -821,8 +821,8 @@ nav{gap:clamp(10px,1.03vw,22px)}
 }
 .stop:not(:disabled):active{transform:translate(-50%,-48%)}
 .stop:is(:hover,:focus-visible){z-index:2}
-.stop .island{display:block;position:relative;transform:translateY(-4px)}
-.island>img{width:86px;height:auto;filter:drop-shadow(0 5px 3px #010514bd)}
+.stop .island{display:block;position:relative;top:-4px}
+.island>canvas{width:86px;height:auto;filter:drop-shadow(0 5px 3px #010514bd)}
 .stop.later .island{filter:saturate(.78) brightness(.75)}
 .stop .island i{position:absolute;right:5%;top:-2%;width:22px;height:22px;border-radius:50%;background:#0f1a30;border:1px solid #bea277;display:grid;place-items:center;box-shadow:0 1px 4px #050a19}
 .stop.passed .island i{background:#12514c;border-color:#8afedd;color:#adffcb}
@@ -839,6 +839,13 @@ nav{gap:clamp(10px,1.03vw,22px)}
 .stop[aria-pressed=true] .island,.stop:hover .island{filter:brightness(1.17) drop-shadow(0 0 12px #ffdf78ed)}
 .stop[aria-pressed=true] .stopName{color:#251a0e;background:linear-gradient(#ffecaa,#ffc461);border-color:#fff4be;text-shadow:0 1px #fff4ad}
 .stop[aria-pressed=true]:before{content:"";position:absolute;border:solid transparent;border-width:10px 9px 0;border-top-color:#ffe291;top:-11px;filter:drop-shadow(0 2px 2px #312113)}
+/* Keep touch-map art out of nested filter layers while the map scrolls. */
+@media(hover:none),(any-pointer:coarse){
+ .atlas .stop:not(:disabled),.atlas .stop .island,.atlas .stop .pixel,.atlas .trails{filter:none}
+ .atlas .ready .island{animation:none}
+ .stop{background:radial-gradient(ellipse,#030816ce 18%,transparent 68%)}
+ .stop.ready,.stop.here,.stop[aria-pressed=true]{background:radial-gradient(ellipse,#ffcc64bc 14%,transparent 69%)}
+}
 .itinerary{position:relative;min-height:0;background:linear-gradient(#14253c,#0b1423);border-left:1px solid #846e54;display:flex;flex-direction:column}
 .journeyStats,.journeyActions,.stopType,.placeReward,.connections button,.packContents,.packContents span{display:flex;align-items:center}
 .journeyStats{gap:8px;padding:10px 20px;min-height:48px;font:14px var(--mono)}
@@ -885,7 +892,7 @@ nav{gap:clamp(10px,1.03vw,22px)}
  .mapBoard{height:1100px}
  .mapRegionName{font-size:9px;letter-spacing:1px}
  .stop{height:64px}
- .island>img{width:64px}
+ .island>canvas{width:64px}
  .stop .stopName{font-size:15.5px;top:79%;padding:2px 3px}
  .stop .island i{width:18px;height:18px;top:-6%}
  .stop[aria-pressed=true]:before{border-width:7px 6px 0;top:-8px}
@@ -930,7 +937,7 @@ nav{gap:clamp(10px,1.03vw,22px)}
  .placeReward{font-size:11px}
  .journeyActions .action{font-size:17px;min-height:32px}
  .stop{height:60px}
- .island>img{width:60px}
+ .island>canvas{width:60px}
  .stop .stopName{font-size:15px;top:77%}
  .stop[aria-pressed=true]:before{top:-7px;border-width:6px 5px 0}
  .mapRegionName{font-size:9px;padding:3px 18px}
@@ -4535,10 +4542,7 @@ const rowsY=[91,219,350,530,661,792,974,1106],height=1190
 const pct=y=>y/height*100+'%'
 const biomes=['grove','vault','forge']
 const colors=['#74e794','#d49afa','#ff9961']
-function shelf(n,mark){
- const key='shelf'+n.id+'-'+mark
- if(D.sheet[key])return key
- const c=document.createElement('canvas');c.width=64;c.height=47
+function shelf(c,n,mark){
  const ctx=c.getContext('2d'),rand=D.rng(4118+n.id*41431),realm=D.realm(n.d)
  ctx.imageSmoothingEnabled=false
  const tones=[['#143231','#26665a','#46ac72','#99e377','#fff4a0'],['#282448','#55407e','#8f67d3','#d6a4ff','#fdf3ff'],['#432237','#873844','#dd6342','#ffab50','#fff5a6']][realm]
@@ -4598,8 +4602,6 @@ function shelf(n,mark){
  const badge=D.sheet[mark]||D.sheet.crystal
  ctx.drawImage(badge,25,9,14,14)
  box(30,3,4,2,'#fff4b9')
- D.sheet[key]=c
- return key
 }
 const yOf=n=>rowsY[n.d]+n.y*7
 function road(a,b,state){
@@ -4637,11 +4639,11 @@ function atlas(run,mode,onTravel,onReturn,onChange,motion){
    }
  }
  const places=nodes.map(n=>{
-   const {mark,title,type}=info.get(n.id)
+   const {title,type}=info.get(n.id)
    const tag=past(n)?'Cleared':n===here?'Current':available(n)?'Open':'Preview'
    const badge=past(n)?'check':n===here?'hour':n.spring?'heart':n.kind==='trial'?'trial':n.kind==='workshop'?'gear':null
    return '<button class="stop '+stage(n)+' '+n.kind+'" style="left:'+n.x+'%;top:'+pct(yOf(n))+';--region:'+colors[D.realm(n.d)]+'" id="path'+n.id+'" data-place="'+n.id+'" aria-label="'+(n.d+1)+'. '+title+'. '+type+'. '+tag+'">'+
-     '<span class="island">'+icon(shelf(n,mark),47)+(badge?'<i>'+icon(badge,14)+'</i>':'')+'</span>'+
+     '<span class="island"><canvas class="pixel" width="64" height="47" aria-hidden="true"></canvas>'+(badge?'<i>'+icon(badge,14)+'</i>':'')+'</span>'+
      '<span class="stopName">'+title+'</span></button>'
  }).join('')
  const map='<div class="mapViewport" aria-label="Campaign paths"><div class="mapBoard">'+scenery()+
@@ -4716,7 +4718,12 @@ function atlas(run,mode,onTravel,onReturn,onChange,motion){
      button.textContent=travel?(reachable?change?'Switch route':'Enter chamber':'Return to fork'):mode==='begin'&&n!==here?'Start at spring':action
      button.onclick=travel?(reachable?()=>onTravel(id):()=>{center(byId.get(selection));preview(selection)}):onReturn
    }
-   for(const el of stops)el.onclick=()=>preview(+el.dataset.place,true)
+   // Paint every stop before the first scroll, without a separate PNG decode.
+   for(const el of stops){
+     const id=+el.dataset.place
+     shelf(el.querySelector('canvas'),byId.get(id),info.get(id).mark)
+     el.onclick=()=>preview(id,true)
+   }
    if(secondary)$('act0').onclick=onChange||onReturn
    $('pack').onclick=()=>{
      const inventory=run.inventory.map(t=>'<span>'+icon(t,21)+D.names[t]+'</span>').join('')
