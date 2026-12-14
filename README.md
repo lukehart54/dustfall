@@ -78,7 +78,7 @@ Earn a star for each of the following in every room.
 - Use no more strokes than the target.
 - Solve without opening a hint.
 
-Undo is free. Resetting preserves hint use for that attempt. Replay after solving to improve your best result. Finish all three to extend your streak. The seven-day strip marks completed days and gives a gold star for nine-star days. **Share result** copies the stars, strokes and a link without revealing a solution. The daily card has its own save and leaves the campaign untouched. If a room changes in an update, an incompatible unfinished board starts fresh. Stars already earned that day stay banked.
+Undo is free. Resetting preserves hint use for that attempt. Replay after solving to improve your best result. Finish all three to extend your streak. The seven-day strip marks completed days and gives a gold star for nine-star days. **Share result** copies a spoiler-free emoji grid, score, stroke count and play link. Each row is a room (🟩 Opening, 🟪 Ascent, 🟧 Finale). The columns show whether you solved it, met par and skipped hints. A ⬛ marks a missed star. Sealing the bonus adds a 🌘 Eclipse line. If the card includes a previous layout, rows show only the number of stars earned. The daily card has its own save and leaves the campaign untouched. If a room changes in an update, an incompatible unfinished board starts fresh. Stars already earned that day stay banked.
 
 ### Daily Eclipse
 

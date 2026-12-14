@@ -325,12 +325,21 @@ function dailyWin(){
  },820)
 }
 async function shareDaily(){
- const route=D.dailyRoute(daily.day)
- const previous=daily.best.some((r,i)=>r.legacy||(r.revision||1)<D.dailyRoom(route[i],daily.day).revision)
+ const rooms=D.dailyRoute(daily.day).map(id=>D.dailyRoom(id,daily.day))
+ const previous=daily.best.some((r,i)=>r.legacy||(r.revision||1)<rooms[i].revision)
+ const grid=daily.best.map(({stars,moves},i)=>{
+   const tile=['🟩','🟪','🟧'][i]
+   // Old layouts may have had different pars. Show only banked star counts then.
+   if(previous)return tile.repeat(stars)+'⬛'.repeat(3-stars)
+   const par=moves<=rooms[i].par
+   const noHints=stars===3||(stars===2&&!par)
+   return tile+(par?tile:'⬛')+(noHints?tile:'⬛')
+ })
  const result=['Dustfall · Daily Drift · '+D.dayLabel(daily.day),
-   daily.best.map(r=>'★'.repeat(r.stars)+'☆'.repeat(3-r.stars)).join('  '),
-   totalStars()+'/9 stars · '+(previous?'Includes a previous layout':daily.best.reduce((n,r)=>n+r.moves,0)+' strokes'),
-   ...(daily.eclipse?['☾ Eclipse sealed · '+daily.eclipse.moves+' strokes']:[]),
+   ...grid,
+   ...(previous?[]:['Solved · Par · No hints']),
+   '⭐ '+totalStars()+'/9 stars · '+(previous?'Includes a previous layout':daily.best.reduce((n,r)=>n+r.moves,0)+' strokes'),
+   ...(daily.eclipse?['🌘 Eclipse sealed · '+daily.eclipse.moves+' strokes']:[]),
    'https://lukehart54.github.io/dustfall/#daily'].join('\n')
  const btn=modal.querySelector('.buttons button:last-child')
  try{
@@ -338,7 +347,8 @@ async function shareDaily(){
    btn.textContent='Copied!'
  }catch{
    const el=document.createElement('textarea');el.value=result;el.className='shareText';el.readOnly=true
-   modal.querySelector('.shareText')?.remove();$('inside').append(el);el.select()
+   el.rows=result.split('\n').length+2;el.setAttribute('aria-label','Daily Drift result')
+   modal.querySelector('.shareText')?.remove();$('inside').append(el);el.focus();el.select()
  }
 }
 
