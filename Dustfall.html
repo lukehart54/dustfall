@@ -13,7 +13,7 @@
  --slot:clamp(76px,min(7.45vw,11.8vh),122px);--aside:clamp(135px,11vw,178px);
  --head:clamp(68px,9vh,96px);--gap:clamp(8px,.85vw,16px)
 }
-*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{padding:0;margin:0;background:#060c18;font:20px var(--ui);color:#edf4ff;overflow:hidden}
 button{display:inline-flex;align-items:center;justify-content:center;gap:10px;color:inherit;font:inherit;padding:0;margin:0;border:0;background:none;cursor:pointer;text-shadow:0 2px #020913;touch-action:manipulation}
 button:not(:disabled):hover{filter:brightness(1.23);color:var(--cream)}
@@ -340,7 +340,7 @@ nav{gap:clamp(10px,1.03vw,22px)}
 .boon{display:flex;align-items:center;gap:10px;padding:14px 0 0;margin-top:auto;border-top:1px solid #3c4c61;color:var(--tone);font-size:21px}
 .dayRules{margin-top:23px;font-size:14px}
 .dayWin .stars{gap:14px;margin:8px 0 21px}.dayWin .stars img{width:auto;height:40px}
-.shareText{width:100%;min-height:110px;user-select:text;color:white;background:#071122;font:14px var(--mono);margin-top:15px}
+.shareText{width:100%;min-height:110px;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;color:white;background:#071122;font:14px var(--mono);margin-top:15px}
 @media(max-width:1430px){
  #daily span{display:none}
 }
